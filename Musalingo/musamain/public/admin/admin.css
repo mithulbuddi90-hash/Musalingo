@@ -1,0 +1,146 @@
+:root {
+    color-scheme: dark;
+    font-family: Arial, sans-serif;
+    background: #100b1f;
+    color: #f5efff;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    min-width: 320px;
+    min-height: 100vh;
+    margin: 0;
+    padding: 32px 20px;
+    background:
+        radial-gradient(ellipse at top left, rgba(168, 85, 247, 0.18), transparent 45%),
+        #100b1f;
+}
+
+.shell {
+    width: min(840px, 100%);
+    margin: 0 auto;
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 24px;
+    border-bottom: 1px solid rgba(220, 200, 255, 0.16);
+}
+
+.brand {
+    color: #e3b7ff;
+    font-size: 1.3rem;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.badge {
+    padding: 6px 12px;
+    border: 1px solid rgba(216, 180, 254, 0.3);
+    border-radius: 999px;
+    color: #e9d5ff;
+    font-size: 0.8rem;
+}
+
+.status {
+    margin: 28px 0 16px;
+    color: #c9bddc;
+    line-height: 1.6;
+}
+
+.welcome {
+    margin: 34px 0 22px;
+}
+
+.eyebrow {
+    margin: 0 0 8px;
+    color: #d8b4fe;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+h1 {
+    margin: 0 0 8px;
+    font-size: clamp(1.8rem, 5vw, 2.5rem);
+}
+
+.welcome > p:last-child,
+.link-description {
+    color: #b7a9cc;
+    line-height: 1.5;
+}
+
+.links {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+}
+
+.link-card {
+    display: grid;
+    gap: 8px;
+    min-height: 110px;
+    padding: 18px;
+    border: 1px solid rgba(216, 180, 254, 0.18);
+    border-radius: 16px;
+    background: rgba(37, 25, 58, 0.82);
+    color: inherit;
+    text-decoration: none;
+    transition: border-color 150ms ease, transform 150ms ease;
+}
+
+.link-card:hover,
+.link-card:focus-visible {
+    transform: translateY(-2px);
+    border-color: #c084fc;
+}
+
+.link-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+.link-description {
+    font-size: 0.9rem;
+}
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 0 16px;
+    border: 1px solid rgba(216, 180, 254, 0.28);
+    border-radius: 10px;
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.secondary {
+    background: transparent;
+    color: #eadbff;
+}
+
+.button:hover,
+.button:focus-visible {
+    border-color: #c084fc;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+@media (max-width: 480px) {
+    body {
+        padding: 22px 16px;
+    }
+}

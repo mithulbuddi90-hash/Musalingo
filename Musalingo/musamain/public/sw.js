@@ -1,5 +1,5 @@
 ﻿/* ============================================================
-   Musalingo — Service Worker (v43)
+   Musalingo — Service Worker (v45)
    - Caches the app shell for offline use
    - Network-first for HTML (with 5s timeout)
    - Cache-first for static assets
@@ -7,7 +7,7 @@
    - Falls back to /offline.html when a page isn't cached
    ============================================================ */
 
-const CACHE_VERSION = 'musalingo-v43';  // Update this to force a new cache
+const CACHE_VERSION = 'musalingo-v45';  // Update this to force a new cache
 
 const APP_SHELL = [
     '/',
@@ -74,6 +74,43 @@ const APP_SHELL = [
     '/icons/icon-maskable-512.png',
     '/icons/logo.png',
     '/subscriptions.js',
+    '/admin/',
+    '/admin/index.html',
+    '/admin/admin.css',
+    '/admin/admin.js',
+    '/catalog.css',
+    '/catalog.js',
+    '/coming-soon.css',
+    '/coming-soon.js',
+    '/guidebook.css',
+    '/guidebook.js',
+    '/index.css',
+    '/leaderboards.css',
+    '/leaderboards-redirect.js',
+    '/leaderboards.js',
+    '/lesson-inline.css',
+    '/matches-init.js',
+    '/offline.css',
+    '/offline-theme.js',
+    '/offline.js',
+    '/practice.css',
+    '/privacy-policy.css',
+    '/profile.css',
+    '/profile.js',
+    '/sections.css',
+    '/settings.css',
+    '/settings.js',
+    '/shop.css',
+    '/shop.js',
+    '/signin.css',
+    '/signin.js',
+    '/signin-auth.js',
+    '/sounds.css',
+    '/sounds-page.js',
+    '/started.css',
+    '/started.js',
+    '/started-auth.js',
+    '/terms-of-service.css',
 ];
 
 // ---------- INSTALL ----------

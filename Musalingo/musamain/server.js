@@ -206,6 +206,31 @@ app.get('/api/firebase-config', (req, res) => {
     res.json(cfg);
 });
 
+app.get('/api/admin/access', async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+
+    if (!firebaseAdminApp) {
+        return res.status(503).json({ error: 'Firebase Admin not configured on server' });
+    }
+
+    const header = String(req.headers.authorization || '');
+    const idToken = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+    if (!idToken) return res.status(401).json({ error: 'Missing token' });
+
+    let decoded;
+    try {
+        decoded = await getAuth(firebaseAdminApp).verifyIdToken(idToken);
+    } catch {
+        return res.status(401).json({ error: 'Invalid or expired token' });
+    }
+
+    if (decoded.admin !== true) {
+        return res.status(403).json({ error: 'Administrator access required' });
+    }
+
+    return res.json({ authorized: true });
+});
+
 // ============================================================
 //  TEXT-TO-SPEECH PROXY
 // ============================================================

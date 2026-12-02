@@ -90,6 +90,7 @@ export {
     app,
     auth,
     db,
+    onAuthStateChanged,
     signInWithEmailAndPassword,
     createUserWithEmailAndPassword,
     updateProfile

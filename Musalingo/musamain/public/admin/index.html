@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Admin | Musalingo</title>
+    <link rel="icon" type="image/png" href="/icons/logo.png">
+    <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+    <main class="shell">
+        <header class="header">
+            <a class="brand" href="/" aria-label="Musalingo home">Musalingo</a>
+            <span class="badge">Admin</span>
+        </header>
+
+        <p id="access-status" class="status" role="status" aria-live="polite">
+            Checking admin access...
+        </p>
+        <a id="signin-link" class="button secondary" href="/signin.html" hidden>
+            Sign in with an admin account
+        </a>
+
+        <section id="admin-content" hidden aria-labelledby="welcome-title">
+            <div class="welcome">
+                <p class="eyebrow">Admin area</p>
+                <h1 id="welcome-title">Quick links</h1>
+                <p>Open public Musalingo pages from this admin landing page.</p>
+            </div>
+
+            <nav class="links" aria-label="Public pages">
+                <a class="link-card" href="/signin.html">
+                    <span class="link-title">Sign in</span>
+                    <span class="link-description">Open the public sign-in page</span>
+                </a>
+                <a class="link-card" href="/sounds.html">
+                    <span class="link-title">Sounds</span>
+                    <span class="link-description">Open the sounds page</span>
+                </a>
+                <a class="link-card" href="/dashboard.html">
+                    <span class="link-title">Dashboard</span>
+                    <span class="link-description">Open the learner dashboard</span>
+                </a>
+                <a class="link-card" href="/catalog.html">
+                    <span class="link-title">Course catalog</span>
+                    <span class="link-description">Browse public courses</span>
+                </a>
+            </nav>
+
+        </section>
+        <button id="signout-button" class="button secondary" type="button" hidden>Sign out</button>
+    </main>
+    <script type="module" src="/admin/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+window.location.replace('coming-soon.html?feature=leaderboards');
