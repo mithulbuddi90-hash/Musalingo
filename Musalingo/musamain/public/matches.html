@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <link rel="icon" type="image/png" href="/icons/logo.png">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Matches - Musalingo</title>
+    <link rel="manifest" href="/manifest.json">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="chessboard.css">
+    <link rel="stylesheet" href="matches.css">
+    <meta name="theme-color" content="#EC96C7">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Musalingo">
+    <meta name="description" content="Musalingo — free, open source language learning. Cheaper than chai.">
+</head>
+
+<body class="matches-page">
+    <header>
+        <a class="brand" href="dashboard.html">
+            <div class="brand-mark">♞</div>
+            <div class="brand-name">Musalingo<span class="brand-sub">Matches</span></div>
+        </a>
+        <a class="user-badge" id="userBadge" href="profile.html" title="View profile">@Guest</a>
+        <a class="back-link" href="dashboard.html">← Dashboard</a>
+    </header>
+
+    <div id="courseGuard" class="course-guard" style="display:none;">
+        <h2>🎯 Matches is a Chess-only feature</h2>
+        <p>Your active course isn't Chess. Switch to Chess in the dashboard to use matches and the AI coach.</p>
+        <a href="dashboard.html">Back to dashboard</a>
+    </div>
+
+    <main id="appMain">
+        <section id="play" class="view active">
+            <div id="playMenu" class="scroll-view">
+                <h1 style="margin-bottom:8px">Play Chess</h1>
+                <p class="muted" style="margin-bottom:14px">Choose game mode</p>
+                <div class="play-menu">
+                    <div class="play-mode-card" onclick="start1v1()">
+                        <div class="play-mode-icon">👥</div>
+                        <div class="play-mode-title">Play 1 vs 1</div>
+                        <div class="play-mode-desc">Same device.</div>
+                    </div>
+                    <a class="play-mode-card coming-soon" href="coming-soon.html?feature=online">
+                        <div class="play-mode-icon">🌐</div>
+                        <div class="play-mode-title">Play Online</div>
+                        <div class="play-mode-desc">Coming soon.</div>
+                    </a>
+                    <div class="play-mode-card" onclick="showBotMenu()">
+                        <div class="play-mode-icon">🤖</div>
+                        <div class="play-mode-title">Play vs Bot</div>
+                        <div class="play-mode-desc">6 levels: Beginner to Master.</div>
+                    </div>
+                    <div class="play-mode-card ai-coach" onclick="startAICoachGame()">
+                        <div class="play-mode-icon">🧠</div>
+                        <div class="play-mode-title">Play with AI Coach</div>
+                        <div class="play-mode-desc">Master-level engine + interactive board coach.</div>
+                    </div>
+                    <div class="play-mode-card friend" onclick="showFriendMenu()">
+                        <div class="play-mode-icon">👫</div>
+                        <div class="play-mode-title">Play with a Friend</div>
+                        <div class="play-mode-desc">Live chess with a Musalingo friend.</div>
+                    </div>
+                    <a href="https://astra.chessplay.workers.dev" target="_blank" rel="noopener noreferrer"
+                        class="play-mode-card tournament">
+                        <div class="play-mode-icon">🏆</div>
+                        <div class="play-mode-title">Play Tournament</div>
+                        <div class="play-mode-desc">Live tournaments on Astra.</div>
+                    </a>
+                </div>
+            </div>
+
+            <div id="botMenu" style="display:none" class="scroll-view">
+                <div class="bot-header">
+                    <div>
+                        <h1 class="bot-header-title">Choose Opponent</h1>
+                        <p class="muted" style="margin-top:4px">Pick a difficulty — all levels play instantly.</p>
+                    </div>
+                    <button class="back-btn" onclick="backToPlayMenu()">← Back</button>
+                </div>
+                <div class="bot-menu">
+                    <div class="bot-card" style="--bot-color:#4ade80" onclick="startBotGame('beginner')">
+                        <div class="bot-card-top">
+                            <div class="bot-icon">🌱</div><span class="bot-elo">~800</span>
+                        </div>
+                        <div class="bot-title">Beginner</div>
+                        <div class="bot-desc">Random moves. Great for learning the rules.</div>
+                        <button class="bot-play-btn">Play →</button>
+                    </div>
+                    <div class="bot-card" style="--bot-color:#facc15" onclick="startBotGame('intermediate1')">
+                        <div class="bot-card-top">
+                            <div class="bot-icon">⚔️</div><span class="bot-elo">~1200</span>
+                        </div>
+                        <div class="bot-title">Intermediate 1</div>
+                        <div class="bot-desc">2-move lookahead. Sees simple tactics.</div>
+                        <button class="bot-play-btn">Play →</button>
+                    </div>
+                    <div class="bot-card" style="--bot-color:#fb923c" onclick="startBotGame('intermediate2')">
+                        <div class="bot-card-top">
+                            <div class="bot-icon">🔥</div><span class="bot-elo">~1500</span>
+                        </div>
+                        <div class="bot-title">Intermediate 2</div>
+                        <div class="bot-desc">3-move + tactics. Punishes loose pieces.</div>
+                        <button class="bot-play-btn">Play →</button>
+                    </div>
+                    <div class="bot-card" style="--bot-color:#ef4444" onclick="startBotGame('expert')">
+                        <div class="bot-card-top">
+                            <div class="bot-icon">👑</div><span class="bot-elo">~1800</span>
+                        </div>
+                        <div class="bot-title">Expert</div>
+                        <div class="bot-desc">4-move + quiescence. Solid club-level play.</div>
+                        <button class="bot-play-btn">Play →</button>
+                    </div>
+                    <div class="bot-card" style="--bot-color:#a855f7" onclick="startBotGame('advanced1')">
+                        <div class="bot-card-top">
+                            <div class="bot-icon">🔮</div><span class="bot-elo">~2200</span>
+                        </div>
+                        <div class="bot-title">Advanced 1</div>
+                        <div class="bot-desc">5-move + iterative deepening. Deep calculation.</div>
+                        <button class="bot-play-btn">Play →</button>
+                    </div>
+                    <div class="bot-card" style="--bot-color:#06b6d4" onclick="startBotGame('advanced2')">
+                        <div class="bot-card-top">
+                            <div class="bot-icon">🌟</div><span class="bot-elo">~2600</span>
+                        </div>
+                        <div class="bot-title">Advanced 2</div>
+                        <div class="bot-desc">6-move master level. Brutal accuracy.</div>
+                        <button class="bot-play-btn">Play →</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="friendMenu" style="display:none" class="scroll-view">
+                <div class="bot-header">
+                    <div>
+                        <h1 class="bot-header-title">Play with a friend</h1>
+                        <p class="muted" style="margin-top:4px">Pick a friend to invite, or accept an incoming
+                            challenge.</p>
+                    </div>
+                    <button class="back-btn" onclick="backToPlayMenu()">← Back</button>
+                </div>
+                <div id="incomingInvites" style="margin-bottom:16px;"></div>
+                <div class="bot-menu" id="friendPickerList"></div>
+            </div>
+
+            <div id="gameView" style="display:none;flex:1;overflow:hidden">
+                <div
+                    style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;gap:8px;flex-wrap:wrap;flex-shrink:0">
+                    <h1 id="playTitle" style="margin:0;font-size:18px">Play Chess</h1>
+                    <div style="display:flex;gap:8px;align-items:center">
+                        <span class="lesson-badge" id="gameModeBadge" style="display:none">1v1</span>
+                        <button class="back-btn focus-btn" id="focusBtn" onclick="toggleBoardFocus()"
+                            title="Bigger board">⛶ Focus</button>
+                        <button class="back-btn" onclick="backToPlayMenu()">← Back</button>
+                    </div>
+                </div>
+                <div class="play-layout">
+                    <div class="board-card">
+                        <div class="clock-bar-top" id="clockBarTop" style="display:none">
+                            <div class="clock" id="clockTop">
+                                <span class="clock-name" id="clockTopName">BLACK</span>
+                                <span class="clock-time" id="clockTopTime">10:00</span>
+                                <span class="player-name-tag" id="clockTopPlayer"></span>
+                            </div>
+                        </div>
+                        <div class="board-wrap">
+                            <div class="board-container">
+                                <div class="board-ranks" id="boardRanks"></div>
+                                <div class="board" id="board"></div>
+                                <div class="board-files" id="boardFiles"></div>
+                            </div>
+                        </div>
+                        <div class="clock-bar-bottom" id="clockBarBottom" style="display:none">
+                            <div class="clock" id="clockBottom">
+                                <span class="clock-name" id="clockBottomName">WHITE</span>
+                                <span class="clock-time" id="clockBottomTime">10:00</span>
+                                <span class="player-name-tag" id="clockBottomPlayer"></span>
+                            </div>
+                        </div>
+                        <div class="actions">
+                            <button class="action" id="btnUndo" onclick="undoMove()">↶ Undo</button>
+                            <button class="action" id="btnNew" onclick="newGame()">↻ New</button>
+                            <button class="action" onclick="hintMove()">💡 Hint</button>
+                            <button class="action" onclick="offerDraw()">½ Draw</button>
+                            <button class="action resign" onclick="resignGame()">🏳️ Resign</button>
+                        </div>
+                        <div id="gameStatus" class="status"></div>
+                    </div>
+                    <div class="panel">
+                        <div class="control" id="opponentControl">
+                            <label>OPPONENT</label>
+                            <select id="opponent" onchange="setOpponent()">
+                                <option value="beginner">Beginner</option>
+                                <option value="intermediate1">Intermediate 1</option>
+                                <option value="intermediate2">Intermediate 2</option>
+                                <option value="expert">Expert</option>
+                                <option value="advanced1">Advanced 1</option>
+                                <option value="advanced2">Advanced 2</option>
+                                <option value="stockfish">Stockfish (WASM)</option>
+                            </select>
+                        </div>
+                        <div class="teacher">
+                            <div class="teacher-head">
+                                <strong>♟️ Game log</strong>
+                                <button class="btn-ask" style="width:auto;margin:0;padding:6px 12px;font-size:11px"
+                                    onclick="openChessCoach()">🤖 Open Coach</button>
+                            </div>
+                            <div class="chat" id="chat">
+                                <div class="msg ai">Hi! Ask me anything about chess!</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div class="result-modal" id="resultModal">
+        <div class="result-box">
+            <div class="result-icon" id="resultIcon">🏆</div>
+            <div class="result-title" id="resultTitle">Checkmate!</div>
+            <div class="result-sub" id="resultSub">White wins</div>
+            <div class="result-reward" id="resultReward" aria-live="polite" hidden></div>
+            <div class="result-buttons" id="resultButtons">
+                <button class="result-btn play" onclick="newGame();closeResultModal()">Play Again</button>
+                <button class="result-btn close" onclick="closeResultModal();backToPlayMenu()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="analysis-modal" id="analysisModal">
+        <div class="analysis-box">
+            <div class="analysis-head">
+                <h2>📊 Game Analysis</h2>
+                <button class="back-btn" onclick="closeAnalysis()">✕ Close</button>
+            </div>
+            <div class="analysis-progress" id="analysisProgress">
+                <div class="analysis-progress-track">
+                    <div class="analysis-progress-bar" id="analysisProgressBar"></div>
+                </div>
+                <div class="analysis-progress-text" id="analysisProgressText">Analyzing…</div>
+            </div>
+            <div class="analysis-content" id="analysisContent">
+                <div class="analysis-player-stats" id="analysisPlayerStats"></div>
+                <div class="analysis-move-list" id="analysisMoveList"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="promo-overlay" id="promoOverlay">
+        <div class="promo-box">
+            <h3>Promote to:</h3>
+            <div class="promo-pieces" id="promoPieces"></div>
+        </div>
+    </div>
+
+    <!-- ============ COACH PANEL (practice-style) ============ -->
+    <div class="coach-orb-wrap" id="coachOrbWrap" hidden>
+        <button type="button" class="coach-orb" id="coachOrb" aria-label="Talk to your coach">
+            <span class="orb-ring"></span><span class="orb-ring"></span>
+            <span class="orb-inner" id="coachOrbIcon">🎙️</span>
+        </button>
+        <span class="orb-label" id="coachOrbLabel">Talk to Coach</span>
+    </div>
+
+    <section class="coach-panel" id="coachPanel" hidden role="dialog" aria-label="AI coach">
+        <header class="coach-head">
+            <strong id="coachTitle">🤖 Chess coach</strong>
+            <span class="voice-status" id="coachStatus">Ready</span>
+            <button type="button" class="icon-btn" id="coachVoiceToggle" aria-pressed="true"
+                aria-label="Turn voice replies off">🔊</button>
+            <button id="coachClear" type="button" class="wb-chip" aria-label="Clear chat">🧹</button>
+            <button type="button" class="icon-btn" id="coachClose" aria-label="Close coach">✕</button>
+        </header>
+        <div class="coach-chat" id="coachChat" aria-live="polite"></div>
+        <div class="wb-chips coach-chips" id="coachChips"></div>
+        <div class="coach-input-row">
+            <select id="coachSpeakLang" aria-label="Language you will speak" hidden></select>
+            <input id="coachInput" type="text" placeholder="Ask about chess…" maxlength="500" autocomplete="off"
+                aria-label="Message to your coach">
+            <button type="button" class="icon-btn coach-mic" id="coachMic" aria-label="Speak to your coach">🎙️</button>
+            <button type="button" class="coach-send" id="coachSend">Send</button>
+        </div>
+    </section>
+
+    <script>
+        (function bridgeMusalingoIdentity() {
+            let profile = {};
+            try { profile = JSON.parse(localStorage.getItem('MusalingoProfile') || '{}') || {}; } catch (e) { }
+            const activeId = profile.activeCourseId || (profile.courses && profile.courses[0] && profile.courses[0].id) || null;
+            if (activeId && activeId !== 'chess') {
+                document.getElementById('courseGuard').style.display = 'block';
+                document.getElementById('appMain').style.display = 'none';
+            }
+            const displayName =
+                (profile.name && !/^guest( learner)?$/i.test(profile.name) && profile.name) ||
+                (localStorage.getItem('MusalingoUser') || '').split('@')[0] ||
+                'Player';
+            const badge = document.getElementById('userBadge');
+            if (badge) {
+                badge.textContent = '@' + displayName;
+                badge.title = displayName + ' — view profile';
+            }
+            window.__musalingoPlayerName = displayName;
+        })();
+    </script>
+
+    <script src="sounds.js"></script>
+    <script src="chessboard.js"></script>
+    <script src="coach.js"></script>
+    <script type="module" src="matches.js"></script>
+    <script src="theme.js"></script>
+    <script src="bloat.js"></script>
+    <script src="pwa.js" defer></script>
+</body>
+
+</html>
