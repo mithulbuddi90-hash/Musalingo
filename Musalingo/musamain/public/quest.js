@@ -9,6 +9,16 @@
     'use strict';
 
     const QUEST_STORAGE_KEY = 'MusalingoProfile';
+    const CHESS_QUEST_SCHEMA_VERSION = 2;
+    const DEFAULT_PROGRESS = {
+        lessons: 0,
+        xp: 0,
+        practice: 0,
+        accuracy: 0,
+        streak: 0,
+        chessMatches: 0,
+        chessWins: 0
+    };
 
     function getTodayKey() {
         const today = new Date();
@@ -19,11 +29,18 @@
     }
 
     function getProgress(profile) {
-        if (!profile) return { lessons: 0, xp: 0, practice: 0, accuracy: 0, streak: 0, chessWins: 0 };
+        if (!profile) return { ...DEFAULT_PROGRESS };
         if (profile.dailyQuestDate !== getTodayKey()) {
-            return { lessons: 0, xp: 0, practice: 0, accuracy: 0, streak: 0, chessWins: 0 };
+            return { ...DEFAULT_PROGRESS };
         }
-        return profile.dailyQuestProgress || { lessons: 0, xp: 0, practice: 0, accuracy: 0, streak: 0, chessWins: 0 };
+        const progress = profile.dailyQuestProgress || {};
+        return {
+            ...DEFAULT_PROGRESS,
+            ...progress,
+            ...(profile.dailyQuestSchemaVersion === CHESS_QUEST_SCHEMA_VERSION
+                ? {}
+                : { chessMatches: 0, chessWins: 0 })
+        };
     }
 
     function getPool() {
@@ -52,8 +69,8 @@
             { id: 'streak-keep', icon: '🔥', title: 'Keep your learning streak', detail: 'Complete a lesson today.', max: 1, type: 'streak' },
 
             // ---- Chess quests ----
-            { id: 'chess-1', icon: '♟️', title: 'Play 1 chess match', detail: 'Play a chess match today.', max: 1, type: 'chessWins' },
-            { id: 'chess-2', icon: '♞', title: 'Play 2 chess matches', detail: 'Play two chess matches today.', max: 2, type: 'chessWins' },
+            { id: 'chess-1', icon: '♟️', title: 'Play 1 chess match', detail: 'Play a chess match today.', max: 1, type: 'chessMatches' },
+            { id: 'chess-2', icon: '♞', title: 'Play 2 chess matches', detail: 'Play two chess matches today.', max: 2, type: 'chessMatches' },
             { id: 'chess-win-1', icon: '🏆', title: 'Win 1 chess match', detail: 'Beat your opponent in chess today.', max: 1, type: 'chessWins' },
             { id: 'chess-win-3', icon: '👑', title: 'Win 3 chess matches', detail: 'Win three chess matches today.', max: 3, type: 'chessWins' }
         ];
@@ -143,7 +160,15 @@
             const today = getTodayKey();
             if (profile.dailyQuestDate !== today) {
                 profile.dailyQuestDate = today;
-                profile.dailyQuestProgress = { lessons: 0, xp: 0, practice: 0, accuracy: 0, streak: 0, chessWins: 0 };
+                profile.dailyQuestProgress = { ...DEFAULT_PROGRESS };
+                profile.dailyQuestSchemaVersion = CHESS_QUEST_SCHEMA_VERSION;
+            } else if (profile.dailyQuestSchemaVersion !== CHESS_QUEST_SCHEMA_VERSION) {
+                profile.dailyQuestProgress = {
+                    ...profile.dailyQuestProgress,
+                    chessMatches: 0,
+                    chessWins: 0
+                };
+                profile.dailyQuestSchemaVersion = CHESS_QUEST_SCHEMA_VERSION;
             }
 
             profile.dailyQuestProgress = profile.dailyQuestProgress || {};

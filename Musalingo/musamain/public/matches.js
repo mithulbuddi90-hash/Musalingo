@@ -113,6 +113,17 @@ function getGamificationSettings() {
     }
 }
 
+function recordChessQuestProgress(humanWon = false) {
+    const quests = window.MUSALINGO_QUESTS;
+    if (typeof quests?.bumpDailyProgress !== 'function') {
+        console.warn('[matches] Daily quest tracking is unavailable.');
+        return;
+    }
+
+    quests.bumpDailyProgress('chessMatches');
+    if (humanWon) quests.bumpDailyProgress('chessWins');
+}
+
 async function showMatchReward(outcome) {
     const rewardMessage = document.getElementById('resultReward');
     if (!rewardMessage) return;
@@ -1205,6 +1216,10 @@ function showResultModal(isCheckmate, winner) {
         : gameMode === 'bot' && winner === 'White'
             ? 'won'
             : 'lost';
+    const humanWon = gameMode === 'bot'
+        ? winner === 'White'
+        : gameMode === 'friend' && winner === (myLiveColor === 'w' ? 'White' : 'Black');
+    recordChessQuestProgress(humanWon);
     showMatchReward(outcome);
 
     if (isCheckmate && gameMode !== "friend") {
@@ -1376,6 +1391,7 @@ function resignGame() {
     document.getElementById("resultSub").textContent = winner + " wins by resignation";
     document.getElementById("resultButtons").innerHTML = buildResultButtons();
     document.getElementById("resultModal").classList.add("active");
+    recordChessQuestProgress();
     showMatchReward('lost');
 }
 
@@ -1396,6 +1412,7 @@ function offerDraw() {
             document.getElementById("resultSub").textContent = "Bot accepted your draw offer";
             document.getElementById("resultButtons").innerHTML = buildResultButtons();
             document.getElementById("resultModal").classList.add("active");
+            recordChessQuestProgress();
             showMatchReward('drawn');
         } else {
             setStatus("Bot declined the draw.", "bad");
@@ -1410,6 +1427,7 @@ function offerDraw() {
             document.getElementById("resultSub").textContent = "Both players agreed to a draw";
             document.getElementById("resultButtons").innerHTML = buildResultButtons();
             document.getElementById("resultModal").classList.add("active");
+            recordChessQuestProgress();
             showMatchReward('drawn');
         }
     }
@@ -1930,6 +1948,7 @@ function showLiveResult(remote) {
         <button class="result-btn play" onclick="backToPlayMenu();closeResultModal()">Back to menu</button>
     `;
     document.getElementById("resultModal").classList.add("active");
+    recordChessQuestProgress(iWon);
     showMatchReward(isDraw ? 'drawn' : iWon ? 'won' : 'lost');
 
     if (window.SFX) {

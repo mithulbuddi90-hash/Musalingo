@@ -2387,7 +2387,7 @@ if (!course || !lesson) {
 
                 if (profile.dailyQuestDate !== today) {
                     profile.dailyQuestDate = today;
-                    profile.dailyQuestProgress = { lessons: 0, xp: 0, practice: 0, accuracy: 0, streak: 0, chessWins: 0 };
+                    profile.dailyQuestProgress = { lessons: 0, xp: 0, practice: 0, accuracy: 0, streak: 0, chessMatches: 0, chessWins: 0 };
                 }
                 const qp = profile.dailyQuestProgress;
                 if (!isCombineJump) qp.lessons = (qp.lessons || 0) + (isReview ? 0 : 1);
@@ -2395,8 +2395,6 @@ if (!course || !lesson) {
                 qp.practice = (qp.practice || 0) + 10;
                 qp.accuracy = Math.max(qp.accuracy || 0, accuracy);
                 qp.streak   = Math.max(qp.streak || 0, profile.streak > 0 ? 1 : 0);
-                if (course.id === 'chess' && !isReview) qp.chessWins = (qp.chessWins || 0) + 1;
-
                 saveProfile(profile);
 
                 if (window.MUSALINGO_QUESTS && typeof window.MUSALINGO_QUESTS.grantDailyRewards === 'function') {

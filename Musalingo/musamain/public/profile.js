@@ -31,20 +31,27 @@
         const profile = { ...DEFAULT_PROFILE, ...(stored || {}) };
         const courses = Array.isArray(profile.courses) ? profile.courses : [];
         const rawFriendUids = Array.isArray(profile.friends) ? profile.friends : [];
-        const isSignedIn = localStorage.getItem('MusalingoLoggedIn') === 'true'
+        let isSignedIn = localStorage.getItem('MusalingoLoggedIn') === 'true'
             && localStorage.getItem('MusalingoGuest') !== 'true';
-        const uid = localStorage.getItem('MusalingoUid') || '';
+        let uid = localStorage.getItem('MusalingoUid') || '';
 
-        const displayName = String(profile.name || 'Learner').trim() || 'Learner';
-        const email = profile.email || localStorage.getItem('MusalingoUser') || 'Guest account';
+        let displayName = String(profile.name || 'Learner').trim() || 'Learner';
+        let email = isSignedIn
+            ? profile.email || localStorage.getItem('MusalingoUser') || 'Account'
+            : 'Guest account';
+        let googlePhotoUrl = '';
 
         const completedLessons = courses.reduce((total, course) => {
             return total + (Array.isArray(course.lessons) ? course.lessons.filter(l => l && l.completed).length : 0);
         }, 0);
 
         // ── HEADER ──
-        document.getElementById('profileName').textContent = displayName;
-        document.getElementById('profileEmail').textContent = email;
+        function renderIdentity() {
+            document.getElementById('profileName').textContent = displayName;
+            document.getElementById('profileEmail').textContent = email;
+        }
+
+        renderIdentity();
 
         const avatar = document.getElementById('avatar');
         const avatarInput = document.getElementById('avatarInput');
@@ -62,7 +69,7 @@
             const photo = typeof profile.avatar === 'string'
                 && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(profile.avatar)
                 ? profile.avatar
-                : null;
+                : googlePhotoUrl;
 
             if (photo) {
                 const image = document.createElement('img');
@@ -244,6 +251,37 @@
             }
         }
 
+        async function syncAuthProfile() {
+            try {
+                const { auth, onAuthStateChanged } = await import('./firebase.js');
+                onAuthStateChanged(auth, user => {
+                    isSignedIn = Boolean(user) && localStorage.getItem('MusalingoGuest') !== 'true';
+                    uid = isSignedIn ? user.uid : '';
+
+                    if (isSignedIn) {
+                        displayName = String(user.displayName || profile.name || 'Learner').trim() || 'Learner';
+                        email = user.email || user.phoneNumber || 'Account';
+                        const signedInWithGoogle = user.providerData.some(
+                            provider => provider.providerId === 'google.com'
+                        );
+                        googlePhotoUrl = signedInWithGoogle && /^https:\/\//i.test(user.photoURL || '')
+                            ? user.photoURL
+                            : '';
+                    } else {
+                        displayName = String(profile.name || 'Learner').trim() || 'Learner';
+                        email = 'Guest account';
+                        googlePhotoUrl = '';
+                    }
+
+                    renderIdentity();
+                    renderAvatar();
+                    renderFriends();
+                });
+            } catch (error) {
+                console.warn('[profile] Could not sync Firebase account details:', error);
+            }
+        }
+
         function escapeHtml(s) {
             return String(s ?? '').replace(/[&<>"']/g, c => ({
                 '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'
@@ -251,4 +289,5 @@
         }
 
         renderFriends();
+        syncAuthProfile();
     
