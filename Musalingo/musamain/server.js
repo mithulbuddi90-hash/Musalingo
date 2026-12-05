@@ -1166,11 +1166,13 @@ function parseStructuredResponse(text) {
 // ============================================================
 const GEMINI_KEYS = (process.env.GEMINI_API_KEY || '').split(',').map(k => k.trim()).filter(Boolean);
 
-const DEFAULT_MODEL = 'gemini-2.0-flash';
-const GEMINI_MODELS = (process.env.GEMINI_MODELS || process.env.GEMINI_MODEL || DEFAULT_MODEL)
+const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
+const configuredModels = (process.env.GEMINI_MODELS || process.env.GEMINI_MODEL || '')
     .split(',')
     .map(m => m.trim())
     .filter(Boolean);
+const GEMINI_MODELS = [...new Set([DEFAULT_MODEL, ...configuredModels])];
+const AI_REQUEST_TIMEOUT_MS = 25000;
 
 console.log(`[gemini] Configured ${GEMINI_KEYS.length} key(s), models: ${GEMINI_MODELS.join(' → ')}`);
 
@@ -1197,9 +1199,9 @@ function getNextAvailableKey() {
 
 function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 
-async function requestGemini(model, key, payload) {
+async function requestGemini(model, key, payload, timeoutMs = 20000) {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 20000);
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
         const response = await fetch(
             `${process.env.GEMINI_PROXY_URL || 'https://generativelanguage.googleapis.com'}/v1beta/models/${model}:generateContent`,
@@ -1223,9 +1225,13 @@ async function callAI(prompt, language, topic, count) {
     }
 
     let lastError = 'Unknown';
+    const deadline = Date.now() + AI_REQUEST_TIMEOUT_MS;
 
     for (const model of GEMINI_MODELS) {
+        if (Date.now() >= deadline) break;
         for (let attempt = 0; attempt < GEMINI_KEYS.length * 2; attempt++) {
+            const remainingMs = deadline - Date.now();
+            if (remainingMs <= 0) break;
             const keyEntry = getNextAvailableKey();
             if (!keyEntry) {
                 console.warn('[gemini] All keys are cooling down. Using fallback.');
@@ -1239,7 +1245,7 @@ async function callAI(prompt, language, topic, count) {
                     systemInstruction: { parts: [{ text: 'You generate structured quiz data. Always respond with a valid JSON array or JSON object with a questions/items array only, no prose, no markdown.' }] },
                     contents: [{ role: 'user', parts: [{ text: prompt }] }],
                     generationConfig: { temperature: 0.7, responseMimeType: 'application/json', maxOutputTokens: 8192 }
-                });
+                }, Math.min(20000, remainingMs));
 
                 if (r.status === 200) {
                     let data;
@@ -1294,6 +1300,7 @@ async function callAI(prompt, language, topic, count) {
             } catch (error) {
                 lastError = error.name === 'AbortError' ? 'Timeout' : error.message;
                 console.warn(`[gemini] Exception on ${model}:`, lastError);
+                if (error.name === 'AbortError') break;
                 continue;
             }
         }

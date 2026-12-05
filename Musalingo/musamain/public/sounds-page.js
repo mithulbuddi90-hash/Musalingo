@@ -44,11 +44,14 @@ function refreshStatus() {
 
 const SFX_LABELS = {
     correct: 'Two-note ding', wrong: 'Sawtooth buzz', complete: 'Fanfare',
-    move: 'Own piece', moveOpponent: 'Opponent', capturePawn: 'Cap pawn',
+    move: 'Own piece', moveOpponent: 'Opponent', capture: 'Capture', capturePawn: 'Cap pawn',
     captureMinor: 'Cap knight/bishop', captureRook: 'Cap rook', captureQueen: 'Cap queen',
     check: 'Check', win: 'Win', lose: 'Lose', error: 'Error', click: 'Click',
     tap: 'Tap', heartsLost: 'Heart lost', gemEarned: 'Gem',
-    matchCorrect: 'Pair matched', matchWrong: 'Wrong pair', matchComplete: 'All pairs done'
+    matchCorrect: 'Pair matched', matchWrong: 'Wrong pair', matchComplete: 'All pairs done',
+    lessonStart: 'Lesson start', hint: 'Hint', xpEarned: 'XP earned', streak: 'Streak',
+    levelUp: 'Level up', achievement: 'Achievement', reward: 'Reward',
+    notification: 'Notification', heartRestored: 'Heart restored'
 };
 
 let isMuted = false;
@@ -152,6 +155,26 @@ const previewQuestions = [
         options: ['suis', 'es', 'est', 'sommes'],
         answer: 'suis',
         explanation: '"Je suis" = "I am". French verbs conjugate differently for each pronoun: je suis, tu es, il/elle est…'
+    },
+    {
+        type: 'chessMove',
+        subject: 'Chess',
+        prompt: 'Move the white knight from g1 to f3.',
+        from: 'g1',
+        answer: 'f3',
+        legalTargets: ['e2', 'f3', 'h3'],
+        pieces: { e1: 'wK', g1: 'wN', e8: 'bK' },
+        explanation: 'Knights move in an L-shape: two squares in one direction, then one square sideways.'
+    },
+    {
+        type: 'chessMove',
+        subject: 'Chess',
+        prompt: 'Capture the black rook with your white rook.',
+        from: 'a1',
+        answer: 'a8',
+        legalTargets: ['a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8'],
+        pieces: { a1: 'wR', e1: 'wK', a8: 'bR', e8: 'bK' },
+        explanation: 'The rook moves along a file or rank. The squares between the rooks are clear, so a1 to a8 captures the black rook.'
     }
 ];
 
@@ -176,6 +199,7 @@ function lpRender() {
     lpHeartsEl.textContent = `❤️ ${lpHearts}`;
     const q = previewQuestions[lpIdx];
     if (q.type === 'match') { lpRenderMatch(q); return; }
+    if (q.type === 'chessMove') { lpRenderChess(q, total); return; }
     lpMain.innerHTML = `
         <div class="lp-subject">${esc(q.subject)} • Question ${lpIdx + 1} of ${total}</div>
         <div class="lp-prompt">${esc(q.prompt)}</div>
@@ -195,6 +219,115 @@ function lpRender() {
         });
         opts.appendChild(btn);
     });
+}
+
+function lpRenderChess(q, total) {
+    const pieceNames = { K: 'king', Q: 'queen', R: 'rook', B: 'bishop', N: 'knight', P: 'pawn' };
+    const pieceFallbacks = {
+        wK: '♔', wQ: '♕', wR: '♖', wB: '♗', wN: '♘', wP: '♙',
+        bK: '♚', bQ: '♛', bR: '♜', bB: '♝', bN: '♞', bP: '♟'
+    };
+    lpMain.innerHTML = `
+        <div class="lp-subject">${esc(q.subject)} • Question ${lpIdx + 1} of ${total}</div>
+        <div class="lp-prompt">${esc(q.prompt)}</div>
+        <div class="chess-lesson-layout lp-chess-layout">
+            <div class="board-wrap lp-chess-board-wrap">
+                <div class="board-container">
+                    <div class="board-ranks" aria-hidden="true"></div>
+                    <div class="board lp-chess-board" role="group" aria-label="Interactive chess board"></div>
+                    <div class="board-files" aria-hidden="true"></div>
+                </div>
+            </div>
+            <div class="lp-chess-copy">
+                <p class="board-copy">Tap the highlighted piece, then choose a legal destination.</p>
+                <p class="board-feedback" id="lpChessFeedback" aria-live="polite"></p>
+            </div>
+        </div>`;
+
+    const ranks = lpMain.querySelector('.board-ranks');
+    const files = lpMain.querySelector('.board-files');
+    const board = lpMain.querySelector('.lp-chess-board');
+    const feedback = document.getElementById('lpChessFeedback');
+    const fileNames = 'abcdefgh';
+    const rankNames = ['8', '7', '6', '5', '4', '3', '2', '1'];
+    let sourceSelected = false;
+    rankNames.forEach(rank => {
+        const label = document.createElement('span');
+        label.className = 'coord-text';
+        label.textContent = rank;
+        ranks.appendChild(label);
+    });
+    fileNames.split('').forEach(file => {
+        const label = document.createElement('span');
+        label.className = 'coord-text';
+        label.textContent = file;
+        files.appendChild(label);
+    });
+
+    function renderSquare(square, row, column) {
+        const pieceCode = q.pieces[square];
+        const isLight = (column + Number(square[1])) % 2 === 1;
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.className = `square ${isLight ? 'light' : 'dark'} lp-chess-square`;
+        cell.dataset.square = square;
+        cell.setAttribute('aria-label', pieceCode
+            ? `${square}, ${pieceCode[0] === 'w' ? 'white' : 'black'} ${pieceNames[pieceCode[1]]}`
+            : `${square}, empty square`);
+        if (square === q.from) {
+            cell.classList.add('origin');
+            cell.title = 'Piece to move';
+        }
+        if (pieceCode) {
+            const piece = document.createElement('span');
+            piece.className = `piece lesson-piece-fallback ${pieceCode[0] === 'w' ? 'white-piece' : 'black-piece'}`;
+            const svg = window.SVG_PIECES && window.SVG_PIECES[pieceCode];
+            if (svg) {
+                piece.classList.remove('lesson-piece-fallback', 'white-piece', 'black-piece');
+                piece.innerHTML = svg;
+            } else {
+                piece.textContent = pieceFallbacks[pieceCode];
+            }
+            cell.appendChild(piece);
+        }
+        cell.addEventListener('click', () => {
+            if (lpChecked) return;
+            if (square === q.from) {
+                sourceSelected = true;
+                lpSelected = null;
+                board.querySelectorAll('.lp-chess-square').forEach(button => button.classList.remove('selected', 'legal'));
+                cell.classList.add('selected');
+                q.legalTargets.forEach(target => board.querySelector(`[data-square="${target}"]`)?.classList.add('legal'));
+                feedback.textContent = 'Now choose one of the highlighted legal squares.';
+                lpAction.disabled = true;
+                playSfxByName('tap');
+                return;
+            }
+            if (!sourceSelected) {
+                feedback.textContent = 'Tap the highlighted piece first.';
+                playSfxByName('click');
+                return;
+            }
+            if (!q.legalTargets.includes(square)) {
+                feedback.textContent = 'Choose a highlighted legal square.';
+                playSfxByName('click');
+                return;
+            }
+            lpSelected = square;
+            board.querySelectorAll('.lp-chess-square').forEach(button => button.classList.remove('selected'));
+            cell.classList.add('selected');
+            feedback.textContent = `Destination ${square} selected. Press Check.`;
+            lpAction.disabled = false;
+            playSfxByName('click');
+        });
+        board.appendChild(cell);
+    }
+
+    for (let row = 0; row < 8; row++) {
+        for (let column = 0; column < 8; column++) {
+            renderSquare(`${fileNames[column]}${8 - row}`, row, column);
+        }
+    }
 }
 
 function lpRenderMatch(q) {
@@ -277,22 +410,50 @@ function lpCheck() {
     if (lpChecked) return;
     const q = previewQuestions[lpIdx];
     lpChecked = true;
-    document.querySelectorAll('.lp-option').forEach(b => { b.disabled = true; });
+    document.querySelectorAll('.lp-option, .lp-chess-square').forEach(b => { b.disabled = true; });
     const ok = lpSelected === q.answer;
     if (ok) {
         lpCorrect++;
-        document.querySelector('.lp-option.selected')?.classList.add('correct');
+        if (q.type === 'chessMove') {
+            const from = document.querySelector(`.lp-chess-square[data-square="${q.from}"]`);
+            const to = document.querySelector(`.lp-chess-square[data-square="${q.answer}"]`);
+            const piece = from?.querySelector('.piece');
+            const pieceCode = q.pieces[q.from];
+            to?.querySelector('.piece')?.remove();
+            if (piece && to) to.appendChild(piece);
+            if (from) {
+                from.classList.remove('origin');
+                from.setAttribute('aria-label', `${q.from}, empty square`);
+            }
+            if (to && pieceCode) {
+                const color = pieceCode[0] === 'w' ? 'white' : 'black';
+                const name = { K: 'king', Q: 'queen', R: 'rook', B: 'bishop', N: 'knight', P: 'pawn' }[pieceCode[1]];
+                to.setAttribute('aria-label', `${q.answer}, ${color} ${name}`);
+            }
+            to?.classList.add('correct-square');
+            const capturedPiece = q.pieces[q.answer];
+            if (capturedPiece) playSfxByName('capture', capturedPiece[1]);
+            else playSfxByName('move');
+        } else {
+            document.querySelector('.lp-option.selected')?.classList.add('correct');
+        }
         lpBottom.dataset.state = 'correct';
-        lpFeed.innerHTML = `<div class="lp-feedback-title">Correct!</div><div class="lp-feedback-detail">${esc(q.explanation || '')}</div>`;
+        lpFeed.innerHTML = `<div class="lp-feedback-title">${q.type === 'chessMove' ? 'Correct move!' : 'Correct!'}</div><div class="lp-feedback-detail">${esc(q.explanation || '')}</div>`;
         playSfxByName('correct');
     } else {
-        document.querySelector('.lp-option.selected')?.classList.add('wrong');
-        const cb = [...document.querySelectorAll('.lp-option')].find(b => b.querySelector('span:last-child')?.textContent === q.answer);
-        if (cb) cb.classList.add('correct');
+        if (q.type === 'chessMove') {
+            document.querySelector(`.lp-chess-square[data-square="${lpSelected}"]`)?.classList.add('wrong-square');
+            document.querySelector(`.lp-chess-square[data-square="${q.answer}"]`)?.classList.add('correct-square');
+        } else {
+            document.querySelector('.lp-option.selected')?.classList.add('wrong');
+            const cb = [...document.querySelectorAll('.lp-option')].find(b => b.querySelector('span:last-child')?.textContent === q.answer);
+            if (cb) cb.classList.add('correct');
+        }
         lpHearts = Math.max(0, lpHearts - 1);
         lpHeartsEl.textContent = `❤️ ${lpHearts}`;
         lpBottom.dataset.state = 'wrong';
-        lpFeed.innerHTML = `<div class="lp-feedback-title">Correct answer: ${esc(q.answer)}</div><div class="lp-feedback-detail">${esc(q.explanation || '')}</div>`;
+        const answerText = q.type === 'chessMove' ? `${q.from} → ${q.answer}` : q.answer;
+        lpFeed.innerHTML = `<div class="lp-feedback-title">Correct answer: ${esc(answerText)}</div><div class="lp-feedback-detail">${esc(q.explanation || '')}</div>`;
         playSfxByName('wrong');
     }
     lpAction.textContent = lpIdx < previewQuestions.length - 1 ? 'Continue' : 'Finish';
@@ -318,12 +479,19 @@ function lpNext() {
             <div class="lp-stat"><span>Hearts Left</span><strong>❤️ ${lpHearts}</strong></div>
         </div>`;
     playSfxByName('complete');
+        window.setTimeout(() => playSfxByName('xpEarned'), 650);
     lpAction.disabled = false;
     lpAction.textContent = 'Practice Again';
-    lpAction.onclick = () => { lpIdx = 0; lpHearts = 5; lpCorrect = 0; lpRender(); };
+    lpAction.onclick = () => {
+        lpIdx = 0; lpHearts = 5; lpCorrect = 0; lpRender();
+        playSfxByName('lessonStart');
+    };
 }
 
-document.getElementById('lpRestart').addEventListener('click', () => { lpIdx = 0; lpHearts = 5; lpCorrect = 0; lpRender(); });
+document.getElementById('lpRestart').addEventListener('click', () => {
+    lpIdx = 0; lpHearts = 5; lpCorrect = 0; lpRender();
+    playSfxByName('lessonStart');
+});
 lpRender();
 
 /* ── boot ── */

@@ -109,7 +109,7 @@
             profile.diamonds = (Number(profile.diamonds) || 0) + 25;
             rewards.push(questId);
             changed = true;
-            window.SFX?.gemEarned?.();
+            window.SFX?.reward?.();
         });
 
         // Mega chest when ALL 3 quests done
@@ -118,7 +118,7 @@
             profile.diamonds = (Number(profile.diamonds) || 0) + 100;
             rewards.push('mega-chest');
             changed = true;
-            window.SFX?.win?.();
+            window.SFX?.achievement?.();
         }
 
         profile.dailyQuestRewards = rewards;

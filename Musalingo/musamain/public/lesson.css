@@ -336,3 +336,115 @@ body.dark-mode .translate-toast {
         transition: none;
     }
 }
+
+/* Match the sound page's card surfaces while preserving the lesson layout. */
+.lesson-page {
+    background: var(--bg);
+}
+
+.lesson-page .top-bar {
+    width: min(960px, calc(100% - 32px));
+    padding: 14px 18px;
+    margin: 20px auto 16px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--card);
+    box-shadow: 0 3px 0 var(--border);
+}
+
+.lesson-page .shell {
+    width: min(960px, calc(100% - 32px));
+    flex: 1;
+    padding: 24px 28px 0;
+    margin: 0 auto 20px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: var(--card);
+    box-shadow: 0 4px 0 var(--border);
+}
+
+.lesson-page .title {
+    color: var(--accent-dark);
+}
+
+.lesson-page .subtitle {
+    color: var(--muted);
+}
+
+.lesson-page .prompt-container {
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--bg);
+}
+
+.lesson-page .answer-grid {
+    gap: 10px;
+}
+
+.lesson-page .answer-btn {
+    border-color: var(--border);
+    background: var(--card);
+    box-shadow: 0 3px 0 var(--border);
+}
+
+.lesson-page .answer-btn:hover:not(:disabled) {
+    border-color: var(--blue);
+    background: var(--blue-soft);
+}
+
+.lesson-page .answer-btn.selected {
+    border-color: var(--blue);
+    background: var(--blue-soft);
+    color: var(--blue-dark);
+}
+
+.lesson-page .answer-btn.correct {
+    border-color: var(--green);
+    background: var(--accent-soft);
+    color: var(--green-dark);
+    box-shadow: 0 3px 0 var(--green-dark);
+}
+
+.lesson-page .answer-btn.wrong {
+    border-color: var(--red);
+    background: var(--red-soft);
+    color: var(--red-dark);
+    box-shadow: 0 3px 0 var(--red-dark);
+}
+
+.lesson-page .audio-btn,
+.lesson-page .translate-tile {
+    border-color: var(--border);
+    background: var(--card);
+}
+
+.lesson-page .audio-btn:hover,
+.lesson-page .translate-tile:hover:not(:disabled) {
+    border-color: var(--accent);
+}
+
+.lesson-page .bottom-bar {
+    z-index: 5;
+    border-top: 1px solid var(--border);
+    background: var(--card);
+}
+
+.lesson-page .completion-panel {
+    border-color: var(--border);
+    background: var(--card);
+    box-shadow: 0 4px 0 var(--border);
+}
+
+@media (max-width: 700px) {
+    .lesson-page .top-bar {
+        width: calc(100% - 24px);
+        margin-top: 12px;
+        padding: 12px;
+    }
+
+    .lesson-page .shell {
+        width: calc(100% - 24px);
+        padding: 18px 16px 0;
+    }
+}

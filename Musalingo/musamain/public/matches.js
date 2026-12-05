@@ -160,7 +160,8 @@ async function showMatchReward(outcome) {
                     ? `${result.streak}-day streak`
                     : `${result.streak}-day streak maintained`;
         rewardMessage.textContent = `${earned} · ${streak}`;
-        if (result.xpEarned > 0 && window.SFX?.gemEarned) SFX.gemEarned();
+        if (result.xpEarned > 0 && window.SFX?.xpEarned) SFX.xpEarned();
+        if (result.streakAdvanced && window.SFX?.streak) SFX.streak();
     } catch (error) {
         console.error('[matches] Could not save chess match rewards.', error);
         rewardMessage.textContent = 'Could not save match rewards. Check your connection and try again later.';

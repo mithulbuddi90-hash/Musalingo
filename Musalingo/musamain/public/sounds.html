@@ -12,6 +12,7 @@
     <meta name="apple-mobile-web-app-title" content="Musalingo">
     <meta name="description" content="Musalingo sound test bench — hear every SFX and pronunciation voice.">
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="chessboard.css">
         <link rel="stylesheet" href="sounds.css">
 </head>
 <body>
@@ -75,6 +76,40 @@
             <button class="sound-btn" data-sfx="matchComplete">
                 <span class="emoji">🏅</span>
                 <span class="label">All Pairs Done<span class="sub">Triple chime</span></span>
+            </button>
+        </div>
+    </section>
+
+    <!-- ── LEARNING & REWARDS ── -->
+    <section class="section">
+        <h2><span>🎓 Learning &amp; Rewards</span><span class="desc">Lesson, progress, and reward feedback</span></h2>
+        <div class="grid">
+            <button class="sound-btn" data-sfx="lessonStart">
+                <span class="emoji">🚀</span><span class="label">Lesson Start<span class="sub">Warm two-note pickup</span></span>
+            </button>
+            <button class="sound-btn" data-sfx="hint">
+                <span class="emoji">💡</span><span class="label">Hint<span class="sub">Soft guiding chime</span></span>
+            </button>
+            <button class="sound-btn" data-sfx="xpEarned">
+                <span class="emoji">⭐</span><span class="label">XP Earned<span class="sub">Bright ascending notes</span></span>
+            </button>
+            <button class="sound-btn" data-sfx="streak">
+                <span class="emoji">🔥</span><span class="label">Streak<span class="sub">Rising streak fanfare</span></span>
+            </button>
+            <button class="sound-btn" data-sfx="levelUp">
+                <span class="emoji">⬆️</span><span class="label">Level Up<span class="sub">Four-note level fanfare</span></span>
+            </button>
+            <button class="sound-btn" data-sfx="achievement">
+                <span class="emoji">🏅</span><span class="label">Achievement<span class="sub">Celebration arpeggio</span></span>
+            </button>
+            <button class="sound-btn" data-sfx="reward">
+                <span class="emoji">🎁</span><span class="label">Reward<span class="sub">Opening chime</span></span>
+            </button>
+            <button class="sound-btn" data-sfx="notification">
+                <span class="emoji">🔔</span><span class="label">Notification<span class="sub">Short double ping</span></span>
+            </button>
+            <button class="sound-btn" data-sfx="heartRestored">
+                <span class="emoji">❤️</span><span class="label">Heart Restored<span class="sub">Three-note recovery cue</span></span>
             </button>
         </div>
     </section>
@@ -202,6 +237,7 @@
 </div>
 
 <script src="sounds.js"></script>
+<script src="chessboard.js"></script>
 <script src="sounds-page.js"></script>
 <script src="theme.js"></script>
 </body>

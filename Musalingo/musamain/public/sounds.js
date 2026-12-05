@@ -12,7 +12,9 @@
         'check', 'win', 'lose', 'error', 'click', 'heartsLost', 'gemEarned',
         'pronounce', 'cancelSpeech', 'unlock', 'isEnabled',
         'isRemoteTtsAvailable', 'enableRemoteTts',
-        'matchCorrect', 'matchWrong', 'matchComplete'
+        'matchCorrect', 'matchWrong', 'matchComplete',
+        'lessonStart', 'hint', 'xpEarned', 'streak', 'levelUp',
+        'achievement', 'reward', 'notification', 'heartRestored'
     ];
     const makeFallback = () => {
         const fb = {};
@@ -216,6 +218,65 @@
             note(523.25, 0.14, 'sine', 0.20, 0);
             note(659.25, 0.14, 'sine', 0.20, 0.10);
             note(880.00, 0.22, 'sine', 0.22, 0.20);
+        };
+
+        SFX.lessonStart = function () {
+            if (!isEnabled()) return;
+            note(392.00, 0.12, 'sine', 0.16, 0);
+            note(523.25, 0.16, 'sine', 0.18, 0.10);
+        };
+        SFX.hint = function () {
+            if (!isEnabled()) return;
+            note(440.00, 0.10, 'sine', 0.12, 0);
+            note(587.33, 0.14, 'sine', 0.14, 0.12);
+        };
+        SFX.xpEarned = function () {
+            if (!isEnabled()) return;
+            note(659.25, 0.10, 'sine', 0.16, 0);
+            note(783.99, 0.12, 'sine', 0.18, 0.08);
+            note(1046.50, 0.18, 'sine', 0.18, 0.16);
+        };
+        SFX.streak = function () {
+            if (!isEnabled()) return;
+            sequence([
+                { freq: 523.25, dur: 0.11, vol: 0.18 },
+                { freq: 659.25, dur: 0.11, vol: 0.20 },
+                { freq: 783.99, dur: 0.18, vol: 0.22 },
+                { freq: 1046.50, dur: 0.22, vol: 0.20 }
+            ], 0.09);
+        };
+        SFX.levelUp = function () {
+            if (!isEnabled()) return;
+            sequence([
+                { freq: 392.00, dur: 0.13, vol: 0.18 },
+                { freq: 493.88, dur: 0.13, vol: 0.19 },
+                { freq: 587.33, dur: 0.13, vol: 0.20 },
+                { freq: 783.99, dur: 0.25, vol: 0.22 }
+            ], 0.10);
+        };
+        SFX.achievement = function () {
+            if (!isEnabled()) return;
+            note(523.25, 0.14, 'sine', 0.18, 0);
+            note(659.25, 0.14, 'sine', 0.18, 0.09);
+            note(783.99, 0.14, 'sine', 0.20, 0.18);
+            note(1046.50, 0.30, 'sine', 0.22, 0.27);
+        };
+        SFX.reward = function () {
+            if (!isEnabled()) return;
+            note(261.63, 0.10, 'triangle', 0.16, 0, 523.25);
+            note(783.99, 0.12, 'sine', 0.18, 0.11);
+            note(1046.50, 0.20, 'sine', 0.18, 0.20);
+        };
+        SFX.notification = function () {
+            if (!isEnabled()) return;
+            note(880.00, 0.08, 'sine', 0.12, 0);
+            note(1174.66, 0.10, 'sine', 0.12, 0.10);
+        };
+        SFX.heartRestored = function () {
+            if (!isEnabled()) return;
+            note(392.00, 0.12, 'sine', 0.16, 0);
+            note(523.25, 0.12, 'sine', 0.17, 0.10);
+            note(659.25, 0.18, 'sine', 0.18, 0.20);
         };
 
         /* ============ TEXT-TO-SPEECH ============ */

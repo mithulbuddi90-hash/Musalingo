@@ -672,7 +672,7 @@ function renderHeartGate() {
         profile.hearts += amount;
         if (profile.hearts === HEART_CAP) delete profile.heartRefillAt;
         saveProfile(profile);
-        playSound('gemEarned');
+        playSound('heartRestored');
         window.location.reload();
     };
     document.getElementById('buyOneHeartBtn').addEventListener('click', () => buyHearts(1));
@@ -2282,6 +2282,7 @@ if (!course || !lesson) {
                 if (!q) return;
                 feedback.textContent = '💡 ' + (q.hint || lessonText('takeYourTime'));
                 feedback.style.color = 'var(--blue)';
+                playSound('hint');
             });
 
             checkBtn.addEventListener('click', () => {
@@ -2343,6 +2344,7 @@ if (!course || !lesson) {
 
                 if (!savedTheme.noGamification) profile.xp = (Number(profile.xp) || 0) + rewardXp;
 
+                const streakBeforeLesson = Number(profile.streak) || 0;
                 if (!isReview) {
                     if (!savedTheme.noGamification) { profile.diamonds += 20; playSound('gemEarned'); }
                     profile.practiceMinutes = (Number(profile.practiceMinutes) || 0) + 10;
@@ -2375,6 +2377,9 @@ if (!course || !lesson) {
                         profile.lastActiveDate = today;
                         profile.streakStatus = 'active';
                     }
+                }
+                if (profile.streak > streakBeforeLesson) {
+                    window.setTimeout(() => playSound('streak'), 650);
                 }
 
                 profile.lessonDates = Array.isArray(profile.lessonDates) ? profile.lessonDates : [];

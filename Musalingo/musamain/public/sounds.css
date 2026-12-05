@@ -100,6 +100,19 @@
         .lp-subject { font-size: .75rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--blue); margin-bottom: 10px; }
         .lp-prompt  { font-size: 1.45rem; font-weight: 800; line-height: 1.35; margin-bottom: 28px; color: var(--text); }
 
+        .lp-chess-layout { grid-template-columns: minmax(220px, 360px) minmax(0, 1fr); align-items: center; }
+        .lp-chess-board-wrap { min-width: 0; width: 100%; }
+        .lp-chess-board-wrap .board-container {
+            grid-template-columns: 14px minmax(0, 1fr);
+            grid-template-rows: minmax(0, 1fr) 14px;
+            width: min(100%, 360px);
+            height: auto;
+            aspect-ratio: 1 / 1;
+        }
+        .lp-chess-board .square { min-width: 0; border: 0; padding: 0; font: inherit; appearance: none; }
+        .lp-chess-board .square:focus-visible { z-index: 4; outline: 3px solid var(--blue-dark); outline-offset: -3px; }
+        .lp-chess-copy { min-width: 0; }
+
         /* choice options */
         .lp-options { display: flex; flex-direction: column; gap: 12px; }
         .lp-option {
@@ -174,5 +187,7 @@
             .lp-main { padding: 20px 16px 16px; }
             .lp-bottom { padding: 16px; }
             .lp-stats { gap: 10px; }
+            .lp-chess-layout { grid-template-columns: 1fr; }
+            .lp-chess-board-wrap .board-container { margin: 0 auto; }
         }
     
