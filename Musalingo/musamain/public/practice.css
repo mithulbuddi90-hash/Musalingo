@@ -154,6 +154,10 @@
             text-transform: uppercase;
         }
 
+        .nav-item[hidden] {
+            display: none;
+        }
+
         .nav-item:hover {
             background: var(--panel-2);
             color: var(--text);
@@ -169,6 +173,13 @@
             width: 24px;
             text-align: center;
             font-size: 1.25rem;
+        }
+
+        .musalingo-svg-icon {
+            display: block;
+            width: 24px;
+            height: 24px;
+            object-fit: contain;
         }
 
         .sidebar-spacer {
@@ -220,6 +231,13 @@
             font-size: .96rem;
             font-weight: 850;
             cursor: pointer;
+        }
+
+        .top-stat .musalingo-svg-icon,
+        .streak-banner .musalingo-svg-icon {
+            width: 22px;
+            height: 22px;
+            object-fit: contain;
         }
 
         .top-stat span:first-child {
@@ -293,6 +311,11 @@
             font-size: 0.82rem;
             font-weight: 800;
             color: var(--text);
+        }
+
+        .course-chip .musalingo-svg-icon {
+            width: 28px;
+            height: 28px;
             margin-top: 12px;
         }
 
@@ -486,6 +509,11 @@
             border-radius: 14px;
             background: color-mix(in srgb, var(--card-color) 14%, var(--panel));
             font-size: 1.45rem;
+        }
+
+        .card-icon .musalingo-svg-icon {
+            width: 34px;
+            height: 34px;
         }
 
         .practice-card strong {

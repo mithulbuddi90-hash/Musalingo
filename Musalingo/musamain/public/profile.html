@@ -22,7 +22,15 @@
 
         <!-- ============ HEADER ============ -->
         <header class="profile-header">
-            <div class="avatar" id="avatar" aria-hidden="true">L</div>
+            <div class="avatar-wrap">
+                <div class="avatar" id="avatar" role="img" aria-label="Profile initial">L</div>
+                <div class="avatar-actions">
+                    <input id="avatarInput" type="file" accept="image/*" capture="user" hidden>
+                    <button class="btn secondary" id="chooseAvatarBtn" type="button">Add photo</button>
+                    <button class="btn danger" id="removeAvatarBtn" type="button" hidden>Remove photo</button>
+                </div>
+                <p class="avatar-message" id="avatarMessage" role="status" aria-live="polite"></p>
+            </div>
             <div class="identity">
                 <h1 id="profileName">Learner</h1>
                 <p id="profileEmail">Guest account</p>
@@ -82,6 +90,7 @@
         <script src="profile.js"></script>
     <script src="theme.js"></script>
     <script src="bloat.js"></script>
+        <script src="musalingo-icons.js"></script>
     <script type="module" src="account-actions.js"></script>
     <script src="pwa.js" defer></script>
 </body>

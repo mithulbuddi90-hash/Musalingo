@@ -38,5 +38,29 @@
   {
     "name": "Settings",
     "file": "/icons/settings.svg"
+  },
+  {
+    "name": "Matches",
+    "file": "/icons/matches.svg"
+  },
+  {
+    "name": "Sounds",
+    "file": "/icons/sounds.svg"
+  },
+  {
+    "name": "Letters",
+    "file": "/icons/letters.svg"
+  },
+  {
+    "name": "Math",
+    "file": "/icons/math.svg"
+  },
+  {
+    "name": "Addition",
+    "file": "/icons/math-add.svg"
+  },
+  {
+    "name": "Multiplication",
+    "file": "/icons/math-multiply.svg"
   }
 ]

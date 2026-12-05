@@ -203,6 +203,40 @@
     function renderCourseChip() {
         $('courseChipIcon').textContent = courseIcon;
         $('courseChipName').textContent = courseName;
+        if (window.MUSALINGO_ICONS?.courseIcon) {
+            window.MUSALINGO_ICONS.replaceContainer(
+                $('courseChipIcon'),
+                window.MUSALINGO_ICONS.courseIcon(courseId),
+                `${courseName} course`
+            );
+        }
+    }
+
+    function renderDynamicCourseNav() {
+        const item = $('dynamicNavItem');
+        if (!item) return;
+
+        const label = $('dynamicNavText');
+        const icon = $('dynamicNavIcon');
+        if (!label || !icon || !courseId) return;
+
+        if (courseType === 'chess') {
+            if (label.textContent !== 'Matches') label.textContent = 'Matches';
+            item.href = 'matches.html';
+            window.MUSALINGO_ICONS?.replaceContainer(icon, 'icons/matches.svg', 'Matches');
+        } else {
+            const isLatin = ['spanish', 'french', 'german', 'italian', 'english', 'portuguese', 'dutch', 'latin', 'swahili'].includes(courseId);
+            if (isLatin) {
+                if (label.textContent !== 'Sounds') label.textContent = 'Sounds';
+                item.href = 'coming-soon.html?feature=sounds';
+                window.MUSALINGO_ICONS?.replaceContainer(icon, 'icons/sounds.svg', 'Sounds');
+            } else if (courseId) {
+                if (label.textContent !== 'Letters') label.textContent = 'Letters';
+                item.href = 'coming-soon.html?feature=letters';
+                window.MUSALINGO_ICONS?.replaceContainer(icon, 'icons/letters.svg', 'Letters');
+            }
+        }
+        item.hidden = false;
     }
 
     function renderHero() {
@@ -939,6 +973,7 @@
     initWordBank();
     initCoach();
     renderCourseChip();
+    renderDynamicCourseNav();
     renderHero();
     renderPracticeGrid();
     renderSkills();

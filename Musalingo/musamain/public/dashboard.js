@@ -160,7 +160,12 @@ function renderCourseDropdown() {
     }
 
     const C = window.MUSALINGO_CURRICULUM;
-    iconDisplay.textContent = (C?.courses?.[activeCourse.id]?.icon) || '📘';
+    const activeIcon = window.MUSALINGO_ICONS?.courseIcon(activeCourse.id);
+    if (activeIcon) {
+        window.MUSALINGO_ICONS.replaceContainer(iconDisplay, activeIcon, `${activeCourse.name || activeCourse.id} course`);
+    } else {
+        iconDisplay.textContent = (C?.courses?.[activeCourse.id]?.icon) || '📘';
+    }
 
     if (profile.courses.length === 0) {
         list.innerHTML = `<div style="padding:16px;color:var(--muted);font-size:0.9rem;text-align:center;">No courses added.</div>`;
@@ -219,7 +224,7 @@ function updateSidebarNav() {
 
     if (activeCourse.id === 'chess') {
         navText.textContent = 'Matches';
-        navIcon.textContent = '⚔️';
+        window.MUSALINGO_ICONS?.replaceContainer(navIcon, 'icons/matches.svg', 'Matches');
         navItem.href = 'matches.html';
         return;
     }
@@ -229,11 +234,11 @@ function updateSidebarNav() {
 
     if (isLatin) {
         navText.textContent = 'Sounds';
-        navIcon.textContent = '🎧';
+        window.MUSALINGO_ICONS?.replaceContainer(navIcon, 'icons/sounds.svg', 'Sounds');
         navItem.href = 'coming-soon.html?feature=sounds';
     } else {
         navText.textContent = 'Letters';
-        navIcon.textContent = '🔤';
+        window.MUSALINGO_ICONS?.replaceContainer(navIcon, 'icons/letters.svg', 'Letters');
         navItem.href = 'coming-soon.html?feature=letters';
     }
 }

@@ -126,6 +126,19 @@ a {
     font-size: 1.2rem;
 }
 
+.musalingo-svg-icon {
+    display: block;
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+}
+
+.course-item-icon .musalingo-svg-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+}
+
 /* ===== MAIN ===== */
 .main-content {
     min-width: 0;
@@ -179,6 +192,12 @@ button.stat-pill {
 
 .stat-pill .icon {
     font-size: 1.2rem;
+}
+
+.stat-pill .icon .musalingo-svg-icon,
+.top-stats .musalingo-svg-icon {
+    width: 24px;
+    height: 24px;
 }
 
 /* Heart warning animation */

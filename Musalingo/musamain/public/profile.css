@@ -88,6 +88,57 @@
             z-index: 1;
         }
 
+        .avatar-wrap {
+            display: grid;
+            justify-items: center;
+            gap: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            border-radius: inherit;
+            object-fit: cover;
+        }
+
+        .avatar-actions {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .avatar-actions .btn {
+            padding: 8px 10px;
+            font-size: 0.68rem;
+        }
+
+        .avatar-message {
+            max-width: 180px;
+            margin: 0;
+            color: var(--muted);
+            font-size: 0.75rem;
+            text-align: center;
+        }
+
+        .avatar-message:empty {
+            display: none;
+        }
+
+        .avatar-message[data-state="success"] {
+            color: var(--green-dark);
+        }
+
+        .avatar-message[data-state="error"] {
+            color: var(--danger);
+        }
+
+        .avatar-actions [hidden] {
+            display: none;
+        }
+
         .identity {
             flex: 1;
             min-width: 0;
@@ -274,6 +325,13 @@
             place-items: center;
             font-size: 1.5rem;
             background: var(--accent-soft);
+        }
+
+        .course-icon .musalingo-svg-icon {
+            width: 100%;
+            height: 100%;
+            border-radius: inherit;
+            object-fit: cover;
         }
 
         .course-info {

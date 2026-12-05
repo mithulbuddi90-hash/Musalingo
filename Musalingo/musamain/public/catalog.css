@@ -225,6 +225,14 @@
             user-select: none;
         }
 
+        .course-flag .musalingo-svg-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 8px;
+            object-fit: cover;
+            box-shadow: 0 2px 0 var(--border);
+        }
+
         .course-name {
             font-size: 1.05rem;
             font-weight: 900;
