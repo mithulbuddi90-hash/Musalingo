@@ -1,0 +1,42 @@
+[
+  {
+    "name": "Home",
+    "file": "/icons/home.svg"
+  },
+  {
+    "name": "Learn",
+    "file": "/icons/learn.svg"
+  },
+  {
+    "name": "Practice",
+    "file": "/icons/practice.svg"
+  },
+  {
+    "name": "Profile",
+    "file": "/icons/profile.svg"
+  },
+  {
+    "name": "Leaderboard",
+    "file": "/icons/leaderboard.svg"
+  },
+  {
+    "name": "Shop",
+    "file": "/icons/shop.svg"
+  },
+  {
+    "name": "Achievements",
+    "file": "/icons/achievements.svg"
+  },
+  {
+    "name": "Chess",
+    "file": "/icons/chess.svg"
+  },
+  {
+    "name": "Music",
+    "file": "/icons/music.svg"
+  },
+  {
+    "name": "Settings",
+    "file": "/icons/settings.svg"
+  }
+]

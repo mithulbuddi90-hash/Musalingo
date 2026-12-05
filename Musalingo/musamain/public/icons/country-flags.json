@@ -1,0 +1,992 @@
+[
+  {
+    "code": "AF",
+    "name": "Afghanistan",
+    "file": "/icons/flags/af.svg"
+  },
+  {
+    "code": "AL",
+    "name": "Albania",
+    "file": "/icons/flags/al.svg"
+  },
+  {
+    "code": "DZ",
+    "name": "Algeria",
+    "file": "/icons/flags/dz.svg"
+  },
+  {
+    "code": "AD",
+    "name": "Andorra",
+    "file": "/icons/flags/ad.svg"
+  },
+  {
+    "code": "AO",
+    "name": "Angola",
+    "file": "/icons/flags/ao.svg"
+  },
+  {
+    "code": "AG",
+    "name": "Antigua & Barbuda",
+    "file": "/icons/flags/ag.svg"
+  },
+  {
+    "code": "AR",
+    "name": "Argentina",
+    "file": "/icons/flags/ar.svg"
+  },
+  {
+    "code": "AM",
+    "name": "Armenia",
+    "file": "/icons/flags/am.svg"
+  },
+  {
+    "code": "AU",
+    "name": "Australia",
+    "file": "/icons/flags/au.svg"
+  },
+  {
+    "code": "AT",
+    "name": "Austria",
+    "file": "/icons/flags/at.svg"
+  },
+  {
+    "code": "AZ",
+    "name": "Azerbaijan",
+    "file": "/icons/flags/az.svg"
+  },
+  {
+    "code": "BS",
+    "name": "Bahamas",
+    "file": "/icons/flags/bs.svg"
+  },
+  {
+    "code": "BH",
+    "name": "Bahrain",
+    "file": "/icons/flags/bh.svg"
+  },
+  {
+    "code": "BD",
+    "name": "Bangladesh",
+    "file": "/icons/flags/bd.svg"
+  },
+  {
+    "code": "BB",
+    "name": "Barbados",
+    "file": "/icons/flags/bb.svg"
+  },
+  {
+    "code": "BY",
+    "name": "Belarus",
+    "file": "/icons/flags/by.svg"
+  },
+  {
+    "code": "BE",
+    "name": "Belgium",
+    "file": "/icons/flags/be.svg"
+  },
+  {
+    "code": "BZ",
+    "name": "Belize",
+    "file": "/icons/flags/bz.svg"
+  },
+  {
+    "code": "BJ",
+    "name": "Benin",
+    "file": "/icons/flags/bj.svg"
+  },
+  {
+    "code": "BT",
+    "name": "Bhutan",
+    "file": "/icons/flags/bt.svg"
+  },
+  {
+    "code": "BO",
+    "name": "Bolivia",
+    "file": "/icons/flags/bo.svg"
+  },
+  {
+    "code": "BA",
+    "name": "Bosnia & Herzegovina",
+    "file": "/icons/flags/ba.svg"
+  },
+  {
+    "code": "BW",
+    "name": "Botswana",
+    "file": "/icons/flags/bw.svg"
+  },
+  {
+    "code": "BR",
+    "name": "Brazil",
+    "file": "/icons/flags/br.svg"
+  },
+  {
+    "code": "BN",
+    "name": "Brunei",
+    "file": "/icons/flags/bn.svg"
+  },
+  {
+    "code": "BG",
+    "name": "Bulgaria",
+    "file": "/icons/flags/bg.svg"
+  },
+  {
+    "code": "BF",
+    "name": "Burkina Faso",
+    "file": "/icons/flags/bf.svg"
+  },
+  {
+    "code": "BI",
+    "name": "Burundi",
+    "file": "/icons/flags/bi.svg"
+  },
+  {
+    "code": "KH",
+    "name": "Cambodia",
+    "file": "/icons/flags/kh.svg"
+  },
+  {
+    "code": "CM",
+    "name": "Cameroon",
+    "file": "/icons/flags/cm.svg"
+  },
+  {
+    "code": "CA",
+    "name": "Canada",
+    "file": "/icons/flags/ca.svg"
+  },
+  {
+    "code": "CV",
+    "name": "Cape Verde",
+    "file": "/icons/flags/cv.svg"
+  },
+  {
+    "code": "CF",
+    "name": "Central African Republic",
+    "file": "/icons/flags/cf.svg"
+  },
+  {
+    "code": "TD",
+    "name": "Chad",
+    "file": "/icons/flags/td.svg"
+  },
+  {
+    "code": "CL",
+    "name": "Chile",
+    "file": "/icons/flags/cl.svg"
+  },
+  {
+    "code": "CN",
+    "name": "China",
+    "file": "/icons/flags/cn.svg"
+  },
+  {
+    "code": "CO",
+    "name": "Colombia",
+    "file": "/icons/flags/co.svg"
+  },
+  {
+    "code": "KM",
+    "name": "Comoros",
+    "file": "/icons/flags/km.svg"
+  },
+  {
+    "code": "CG",
+    "name": "Congo - Brazzaville",
+    "file": "/icons/flags/cg.svg"
+  },
+  {
+    "code": "CD",
+    "name": "Congo - Kinshasa",
+    "file": "/icons/flags/cd.svg"
+  },
+  {
+    "code": "CR",
+    "name": "Costa Rica",
+    "file": "/icons/flags/cr.svg"
+  },
+  {
+    "code": "CI",
+    "name": "Côte d’Ivoire",
+    "file": "/icons/flags/ci.svg"
+  },
+  {
+    "code": "HR",
+    "name": "Croatia",
+    "file": "/icons/flags/hr.svg"
+  },
+  {
+    "code": "CU",
+    "name": "Cuba",
+    "file": "/icons/flags/cu.svg"
+  },
+  {
+    "code": "CY",
+    "name": "Cyprus",
+    "file": "/icons/flags/cy.svg"
+  },
+  {
+    "code": "CZ",
+    "name": "Czechia",
+    "file": "/icons/flags/cz.svg"
+  },
+  {
+    "code": "DK",
+    "name": "Denmark",
+    "file": "/icons/flags/dk.svg"
+  },
+  {
+    "code": "DJ",
+    "name": "Djibouti",
+    "file": "/icons/flags/dj.svg"
+  },
+  {
+    "code": "DM",
+    "name": "Dominica",
+    "file": "/icons/flags/dm.svg"
+  },
+  {
+    "code": "DO",
+    "name": "Dominican Republic",
+    "file": "/icons/flags/do.svg"
+  },
+  {
+    "code": "EC",
+    "name": "Ecuador",
+    "file": "/icons/flags/ec.svg"
+  },
+  {
+    "code": "EG",
+    "name": "Egypt",
+    "file": "/icons/flags/eg.svg"
+  },
+  {
+    "code": "SV",
+    "name": "El Salvador",
+    "file": "/icons/flags/sv.svg"
+  },
+  {
+    "code": "GQ",
+    "name": "Equatorial Guinea",
+    "file": "/icons/flags/gq.svg"
+  },
+  {
+    "code": "ER",
+    "name": "Eritrea",
+    "file": "/icons/flags/er.svg"
+  },
+  {
+    "code": "EE",
+    "name": "Estonia",
+    "file": "/icons/flags/ee.svg"
+  },
+  {
+    "code": "SZ",
+    "name": "Eswatini",
+    "file": "/icons/flags/sz.svg"
+  },
+  {
+    "code": "ET",
+    "name": "Ethiopia",
+    "file": "/icons/flags/et.svg"
+  },
+  {
+    "code": "FJ",
+    "name": "Fiji",
+    "file": "/icons/flags/fj.svg"
+  },
+  {
+    "code": "FI",
+    "name": "Finland",
+    "file": "/icons/flags/fi.svg"
+  },
+  {
+    "code": "FR",
+    "name": "France",
+    "file": "/icons/flags/fr.svg"
+  },
+  {
+    "code": "GA",
+    "name": "Gabon",
+    "file": "/icons/flags/ga.svg"
+  },
+  {
+    "code": "GM",
+    "name": "Gambia",
+    "file": "/icons/flags/gm.svg"
+  },
+  {
+    "code": "GE",
+    "name": "Georgia",
+    "file": "/icons/flags/ge.svg"
+  },
+  {
+    "code": "DE",
+    "name": "Germany",
+    "file": "/icons/flags/de.svg"
+  },
+  {
+    "code": "GH",
+    "name": "Ghana",
+    "file": "/icons/flags/gh.svg"
+  },
+  {
+    "code": "GR",
+    "name": "Greece",
+    "file": "/icons/flags/gr.svg"
+  },
+  {
+    "code": "GD",
+    "name": "Grenada",
+    "file": "/icons/flags/gd.svg"
+  },
+  {
+    "code": "GT",
+    "name": "Guatemala",
+    "file": "/icons/flags/gt.svg"
+  },
+  {
+    "code": "GN",
+    "name": "Guinea",
+    "file": "/icons/flags/gn.svg"
+  },
+  {
+    "code": "GW",
+    "name": "Guinea-Bissau",
+    "file": "/icons/flags/gw.svg"
+  },
+  {
+    "code": "GY",
+    "name": "Guyana",
+    "file": "/icons/flags/gy.svg"
+  },
+  {
+    "code": "HT",
+    "name": "Haiti",
+    "file": "/icons/flags/ht.svg"
+  },
+  {
+    "code": "HN",
+    "name": "Honduras",
+    "file": "/icons/flags/hn.svg"
+  },
+  {
+    "code": "HK",
+    "name": "Hong Kong",
+    "file": "/icons/flags/hk.svg"
+  },
+  {
+    "code": "HU",
+    "name": "Hungary",
+    "file": "/icons/flags/hu.svg"
+  },
+  {
+    "code": "IS",
+    "name": "Iceland",
+    "file": "/icons/flags/is.svg"
+  },
+  {
+    "code": "IN",
+    "name": "India",
+    "file": "/icons/flags/in.svg"
+  },
+  {
+    "code": "ID",
+    "name": "Indonesia",
+    "file": "/icons/flags/id.svg"
+  },
+  {
+    "code": "IR",
+    "name": "Iran",
+    "file": "/icons/flags/ir.svg"
+  },
+  {
+    "code": "IQ",
+    "name": "Iraq",
+    "file": "/icons/flags/iq.svg"
+  },
+  {
+    "code": "IE",
+    "name": "Ireland",
+    "file": "/icons/flags/ie.svg"
+  },
+  {
+    "code": "IL",
+    "name": "Israel",
+    "file": "/icons/flags/il.svg"
+  },
+  {
+    "code": "IT",
+    "name": "Italy",
+    "file": "/icons/flags/it.svg"
+  },
+  {
+    "code": "JM",
+    "name": "Jamaica",
+    "file": "/icons/flags/jm.svg"
+  },
+  {
+    "code": "JP",
+    "name": "Japan",
+    "file": "/icons/flags/jp.svg"
+  },
+  {
+    "code": "JO",
+    "name": "Jordan",
+    "file": "/icons/flags/jo.svg"
+  },
+  {
+    "code": "KZ",
+    "name": "Kazakhstan",
+    "file": "/icons/flags/kz.svg"
+  },
+  {
+    "code": "KE",
+    "name": "Kenya",
+    "file": "/icons/flags/ke.svg"
+  },
+  {
+    "code": "KI",
+    "name": "Kiribati",
+    "file": "/icons/flags/ki.svg"
+  },
+  {
+    "code": "XK",
+    "name": "Kosovo",
+    "file": "/icons/flags/xk.svg"
+  },
+  {
+    "code": "KW",
+    "name": "Kuwait",
+    "file": "/icons/flags/kw.svg"
+  },
+  {
+    "code": "KG",
+    "name": "Kyrgyzstan",
+    "file": "/icons/flags/kg.svg"
+  },
+  {
+    "code": "LA",
+    "name": "Laos",
+    "file": "/icons/flags/la.svg"
+  },
+  {
+    "code": "LV",
+    "name": "Latvia",
+    "file": "/icons/flags/lv.svg"
+  },
+  {
+    "code": "LB",
+    "name": "Lebanon",
+    "file": "/icons/flags/lb.svg"
+  },
+  {
+    "code": "LS",
+    "name": "Lesotho",
+    "file": "/icons/flags/ls.svg"
+  },
+  {
+    "code": "LR",
+    "name": "Liberia",
+    "file": "/icons/flags/lr.svg"
+  },
+  {
+    "code": "LY",
+    "name": "Libya",
+    "file": "/icons/flags/ly.svg"
+  },
+  {
+    "code": "LI",
+    "name": "Liechtenstein",
+    "file": "/icons/flags/li.svg"
+  },
+  {
+    "code": "LT",
+    "name": "Lithuania",
+    "file": "/icons/flags/lt.svg"
+  },
+  {
+    "code": "LU",
+    "name": "Luxembourg",
+    "file": "/icons/flags/lu.svg"
+  },
+  {
+    "code": "MG",
+    "name": "Madagascar",
+    "file": "/icons/flags/mg.svg"
+  },
+  {
+    "code": "MW",
+    "name": "Malawi",
+    "file": "/icons/flags/mw.svg"
+  },
+  {
+    "code": "MY",
+    "name": "Malaysia",
+    "file": "/icons/flags/my.svg"
+  },
+  {
+    "code": "MV",
+    "name": "Maldives",
+    "file": "/icons/flags/mv.svg"
+  },
+  {
+    "code": "ML",
+    "name": "Mali",
+    "file": "/icons/flags/ml.svg"
+  },
+  {
+    "code": "MT",
+    "name": "Malta",
+    "file": "/icons/flags/mt.svg"
+  },
+  {
+    "code": "MH",
+    "name": "Marshall Islands",
+    "file": "/icons/flags/mh.svg"
+  },
+  {
+    "code": "MR",
+    "name": "Mauritania",
+    "file": "/icons/flags/mr.svg"
+  },
+  {
+    "code": "MU",
+    "name": "Mauritius",
+    "file": "/icons/flags/mu.svg"
+  },
+  {
+    "code": "MX",
+    "name": "Mexico",
+    "file": "/icons/flags/mx.svg"
+  },
+  {
+    "code": "FM",
+    "name": "Micronesia",
+    "file": "/icons/flags/fm.svg"
+  },
+  {
+    "code": "MD",
+    "name": "Moldova",
+    "file": "/icons/flags/md.svg"
+  },
+  {
+    "code": "MC",
+    "name": "Monaco",
+    "file": "/icons/flags/mc.svg"
+  },
+  {
+    "code": "MN",
+    "name": "Mongolia",
+    "file": "/icons/flags/mn.svg"
+  },
+  {
+    "code": "ME",
+    "name": "Montenegro",
+    "file": "/icons/flags/me.svg"
+  },
+  {
+    "code": "MA",
+    "name": "Morocco",
+    "file": "/icons/flags/ma.svg"
+  },
+  {
+    "code": "MZ",
+    "name": "Mozambique",
+    "file": "/icons/flags/mz.svg"
+  },
+  {
+    "code": "MM",
+    "name": "Myanmar (Burma)",
+    "file": "/icons/flags/mm.svg"
+  },
+  {
+    "code": "NA",
+    "name": "Namibia",
+    "file": "/icons/flags/na.svg"
+  },
+  {
+    "code": "NR",
+    "name": "Nauru",
+    "file": "/icons/flags/nr.svg"
+  },
+  {
+    "code": "NP",
+    "name": "Nepal",
+    "file": "/icons/flags/np.svg"
+  },
+  {
+    "code": "NL",
+    "name": "Netherlands",
+    "file": "/icons/flags/nl.svg"
+  },
+  {
+    "code": "NZ",
+    "name": "New Zealand",
+    "file": "/icons/flags/nz.svg"
+  },
+  {
+    "code": "NI",
+    "name": "Nicaragua",
+    "file": "/icons/flags/ni.svg"
+  },
+  {
+    "code": "NE",
+    "name": "Niger",
+    "file": "/icons/flags/ne.svg"
+  },
+  {
+    "code": "NG",
+    "name": "Nigeria",
+    "file": "/icons/flags/ng.svg"
+  },
+  {
+    "code": "KP",
+    "name": "North Korea",
+    "file": "/icons/flags/kp.svg"
+  },
+  {
+    "code": "MK",
+    "name": "North Macedonia",
+    "file": "/icons/flags/mk.svg"
+  },
+  {
+    "code": "NO",
+    "name": "Norway",
+    "file": "/icons/flags/no.svg"
+  },
+  {
+    "code": "OM",
+    "name": "Oman",
+    "file": "/icons/flags/om.svg"
+  },
+  {
+    "code": "PK",
+    "name": "Pakistan",
+    "file": "/icons/flags/pk.svg"
+  },
+  {
+    "code": "PW",
+    "name": "Palau",
+    "file": "/icons/flags/pw.svg"
+  },
+  {
+    "code": "PS",
+    "name": "Palestinian Territories",
+    "file": "/icons/flags/ps.svg"
+  },
+  {
+    "code": "PA",
+    "name": "Panama",
+    "file": "/icons/flags/pa.svg"
+  },
+  {
+    "code": "PG",
+    "name": "Papua New Guinea",
+    "file": "/icons/flags/pg.svg"
+  },
+  {
+    "code": "PY",
+    "name": "Paraguay",
+    "file": "/icons/flags/py.svg"
+  },
+  {
+    "code": "PE",
+    "name": "Peru",
+    "file": "/icons/flags/pe.svg"
+  },
+  {
+    "code": "PH",
+    "name": "Philippines",
+    "file": "/icons/flags/ph.svg"
+  },
+  {
+    "code": "PL",
+    "name": "Poland",
+    "file": "/icons/flags/pl.svg"
+  },
+  {
+    "code": "PT",
+    "name": "Portugal",
+    "file": "/icons/flags/pt.svg"
+  },
+  {
+    "code": "QA",
+    "name": "Qatar",
+    "file": "/icons/flags/qa.svg"
+  },
+  {
+    "code": "RO",
+    "name": "Romania",
+    "file": "/icons/flags/ro.svg"
+  },
+  {
+    "code": "RU",
+    "name": "Russia",
+    "file": "/icons/flags/ru.svg"
+  },
+  {
+    "code": "RW",
+    "name": "Rwanda",
+    "file": "/icons/flags/rw.svg"
+  },
+  {
+    "code": "WS",
+    "name": "Samoa",
+    "file": "/icons/flags/ws.svg"
+  },
+  {
+    "code": "SM",
+    "name": "San Marino",
+    "file": "/icons/flags/sm.svg"
+  },
+  {
+    "code": "ST",
+    "name": "São Tomé & Príncipe",
+    "file": "/icons/flags/st.svg"
+  },
+  {
+    "code": "SA",
+    "name": "Saudi Arabia",
+    "file": "/icons/flags/sa.svg"
+  },
+  {
+    "code": "SN",
+    "name": "Senegal",
+    "file": "/icons/flags/sn.svg"
+  },
+  {
+    "code": "RS",
+    "name": "Serbia",
+    "file": "/icons/flags/rs.svg"
+  },
+  {
+    "code": "SC",
+    "name": "Seychelles",
+    "file": "/icons/flags/sc.svg"
+  },
+  {
+    "code": "SL",
+    "name": "Sierra Leone",
+    "file": "/icons/flags/sl.svg"
+  },
+  {
+    "code": "SG",
+    "name": "Singapore",
+    "file": "/icons/flags/sg.svg"
+  },
+  {
+    "code": "SK",
+    "name": "Slovakia",
+    "file": "/icons/flags/sk.svg"
+  },
+  {
+    "code": "SI",
+    "name": "Slovenia",
+    "file": "/icons/flags/si.svg"
+  },
+  {
+    "code": "SB",
+    "name": "Solomon Islands",
+    "file": "/icons/flags/sb.svg"
+  },
+  {
+    "code": "SO",
+    "name": "Somalia",
+    "file": "/icons/flags/so.svg"
+  },
+  {
+    "code": "ZA",
+    "name": "South Africa",
+    "file": "/icons/flags/za.svg"
+  },
+  {
+    "code": "KR",
+    "name": "South Korea",
+    "file": "/icons/flags/kr.svg"
+  },
+  {
+    "code": "SS",
+    "name": "South Sudan",
+    "file": "/icons/flags/ss.svg"
+  },
+  {
+    "code": "ES",
+    "name": "Spain",
+    "file": "/icons/flags/es.svg"
+  },
+  {
+    "code": "LK",
+    "name": "Sri Lanka",
+    "file": "/icons/flags/lk.svg"
+  },
+  {
+    "code": "KN",
+    "name": "St. Kitts & Nevis",
+    "file": "/icons/flags/kn.svg"
+  },
+  {
+    "code": "LC",
+    "name": "St. Lucia",
+    "file": "/icons/flags/lc.svg"
+  },
+  {
+    "code": "VC",
+    "name": "St. Vincent & Grenadines",
+    "file": "/icons/flags/vc.svg"
+  },
+  {
+    "code": "SD",
+    "name": "Sudan",
+    "file": "/icons/flags/sd.svg"
+  },
+  {
+    "code": "SR",
+    "name": "Suriname",
+    "file": "/icons/flags/sr.svg"
+  },
+  {
+    "code": "SE",
+    "name": "Sweden",
+    "file": "/icons/flags/se.svg"
+  },
+  {
+    "code": "CH",
+    "name": "Switzerland",
+    "file": "/icons/flags/ch.svg"
+  },
+  {
+    "code": "SY",
+    "name": "Syria",
+    "file": "/icons/flags/sy.svg"
+  },
+  {
+    "code": "TW",
+    "name": "Taiwan",
+    "file": "/icons/flags/tw.svg"
+  },
+  {
+    "code": "TJ",
+    "name": "Tajikistan",
+    "file": "/icons/flags/tj.svg"
+  },
+  {
+    "code": "TZ",
+    "name": "Tanzania",
+    "file": "/icons/flags/tz.svg"
+  },
+  {
+    "code": "TH",
+    "name": "Thailand",
+    "file": "/icons/flags/th.svg"
+  },
+  {
+    "code": "TL",
+    "name": "Timor-Leste",
+    "file": "/icons/flags/tl.svg"
+  },
+  {
+    "code": "TG",
+    "name": "Togo",
+    "file": "/icons/flags/tg.svg"
+  },
+  {
+    "code": "TO",
+    "name": "Tonga",
+    "file": "/icons/flags/to.svg"
+  },
+  {
+    "code": "TT",
+    "name": "Trinidad & Tobago",
+    "file": "/icons/flags/tt.svg"
+  },
+  {
+    "code": "TN",
+    "name": "Tunisia",
+    "file": "/icons/flags/tn.svg"
+  },
+  {
+    "code": "TR",
+    "name": "Türkiye",
+    "file": "/icons/flags/tr.svg"
+  },
+  {
+    "code": "TM",
+    "name": "Turkmenistan",
+    "file": "/icons/flags/tm.svg"
+  },
+  {
+    "code": "TV",
+    "name": "Tuvalu",
+    "file": "/icons/flags/tv.svg"
+  },
+  {
+    "code": "UG",
+    "name": "Uganda",
+    "file": "/icons/flags/ug.svg"
+  },
+  {
+    "code": "UA",
+    "name": "Ukraine",
+    "file": "/icons/flags/ua.svg"
+  },
+  {
+    "code": "AE",
+    "name": "United Arab Emirates",
+    "file": "/icons/flags/ae.svg"
+  },
+  {
+    "code": "GB",
+    "name": "United Kingdom",
+    "file": "/icons/flags/gb.svg"
+  },
+  {
+    "code": "US",
+    "name": "United States",
+    "file": "/icons/flags/us.svg"
+  },
+  {
+    "code": "UY",
+    "name": "Uruguay",
+    "file": "/icons/flags/uy.svg"
+  },
+  {
+    "code": "UZ",
+    "name": "Uzbekistan",
+    "file": "/icons/flags/uz.svg"
+  },
+  {
+    "code": "VU",
+    "name": "Vanuatu",
+    "file": "/icons/flags/vu.svg"
+  },
+  {
+    "code": "VA",
+    "name": "Vatican City",
+    "file": "/icons/flags/va.svg"
+  },
+  {
+    "code": "VE",
+    "name": "Venezuela",
+    "file": "/icons/flags/ve.svg"
+  },
+  {
+    "code": "VN",
+    "name": "Vietnam",
+    "file": "/icons/flags/vn.svg"
+  },
+  {
+    "code": "YE",
+    "name": "Yemen",
+    "file": "/icons/flags/ye.svg"
+  },
+  {
+    "code": "ZM",
+    "name": "Zambia",
+    "file": "/icons/flags/zm.svg"
+  },
+  {
+    "code": "ZW",
+    "name": "Zimbabwe",
+    "file": "/icons/flags/zw.svg"
+  }
+]
