@@ -1,5 +1,5 @@
 ﻿/* ============================================================
-   Musalingo — Service Worker (v46)
+   Musalingo — Service Worker (v50)
    - Caches the app shell for offline use
    - Network-first for HTML (with 5s timeout)
    - Cache-first for static assets
@@ -7,7 +7,7 @@
    - Falls back to /offline.html when a page isn't cached
    ============================================================ */
 
-const CACHE_VERSION = 'musalingo-v46';  // Update this to force a new cache
+const CACHE_VERSION = 'musalingo-v50';  // Update this to force a new cache
 
 const APP_SHELL = [
     '/',
@@ -44,6 +44,8 @@ const APP_SHELL = [
     '/streak.css',
     '/questions.js',
     '/matches.js',             // ← REMOVED ?v=23
+    '/telemetry.js',
+    '/musalingo-icons.js',
     '/sounds.js',
     '/theme.js',
     '/friends.js',
@@ -70,6 +72,7 @@ const APP_SHELL = [
     '/engine/stockfish-19-lite-single.wasm',
     '/icons/icon-192.png',
     '/icons/icon-512.png',
+    '/icons/more.svg',
     '/icons/icon-maskable-192.png',
     '/icons/icon-maskable-512.png',
     '/icons/logo.png',
@@ -90,7 +93,6 @@ const APP_SHELL = [
     '/leaderboards.js',
     '/lesson-inline.css',
     '/matches-init.js',
-    '/offline.css',
     '/offline-theme.js',
     '/offline.js',
     '/practice.css',

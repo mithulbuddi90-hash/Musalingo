@@ -237,6 +237,7 @@
                 text = text.slice(0, MAX_USER_CHARS);
                 if (typeof o.showToast === 'function') o.showToast(`Message trimmed to ${MAX_USER_CHARS} characters.`);
             }
+            window.MusalingoTelemetry?.log('coach_message_sent', { courseType: o.courseType || 'language' });
             const prompt = buildPrompt(text, opts.includeWords);
             addMessage('user', text);
             state.history.push({ role: 'user', text });
@@ -269,6 +270,7 @@
                 }
                 speakReply(reply);
             } catch (error) {
+                window.MusalingoTelemetry?.log('coach_error', { courseType: o.courseType || 'language' });
                 const message = error.name === 'AbortError'
                     ? '⚠️ The coach took too long to answer. Please try again.'
                     : error.status === 429
@@ -332,6 +334,9 @@
 
         // ---------- open/close ----------
         function open(opts = {}) {
+            if (!state.open) {
+                window.MusalingoTelemetry?.log('coach_opened', { courseType: o.courseType || 'language' });
+            }
             state.open = true;
             if (els.panel) els.panel.hidden = false;
             document.body.classList.add('coach-open');

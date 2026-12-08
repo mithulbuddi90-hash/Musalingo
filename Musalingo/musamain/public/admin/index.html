@@ -48,6 +48,45 @@
                 </a>
             </nav>
 
+            <section class="telemetry" aria-labelledby="telemetry-title">
+                <div class="telemetry-heading">
+                    <div>
+                        <p class="eyebrow">Product insights</p>
+                        <h2 id="telemetry-title">Telemetry</h2>
+                    </div>
+                    <p id="telemetry-status" class="telemetry-status" role="status" aria-live="polite">
+                        Loading telemetry...
+                    </p>
+                </div>
+                <div id="telemetry-metrics" class="telemetry-metrics"></div>
+                <div class="telemetry-grid">
+                    <article class="telemetry-card">
+                        <h3>Daily activity</h3>
+                        <div id="telemetry-daily" class="bar-list"></div>
+                    </article>
+                    <article class="telemetry-card">
+                        <h3>Question types</h3>
+                        <div id="telemetry-questions" class="bar-list"></div>
+                    </article>
+                    <article class="telemetry-card">
+                        <h3>Practice modes</h3>
+                        <div id="telemetry-practice" class="bar-list"></div>
+                    </article>
+                    <article class="telemetry-card">
+                        <h3>Lesson dropoff</h3>
+                        <div id="telemetry-lessons" class="telemetry-detail"></div>
+                    </article>
+                    <article class="telemetry-card">
+                        <h3>Coach</h3>
+                        <div id="telemetry-coach" class="telemetry-detail"></div>
+                    </article>
+                    <article class="telemetry-card">
+                        <h3>Chess matches</h3>
+                        <div id="telemetry-chess" class="telemetry-detail"></div>
+                    </article>
+                </div>
+            </section>
+
         </section>
         <button id="signout-button" class="button secondary" type="button" hidden>Sign out</button>
     </main>

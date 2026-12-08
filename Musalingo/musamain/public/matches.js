@@ -255,6 +255,7 @@ let enPassant = null;
 let gameOver = false;
 let botThinking = false;
 let gameMode = "bot";
+let telemetryMatchFinished = false;
 let playerColor = "w";
 let flipped = false;
 let currentBot = "beginner";
@@ -1219,6 +1220,7 @@ function showResultModal(isCheckmate, winner) {
     const humanWon = gameMode === 'bot'
         ? winner === 'White'
         : gameMode === 'friend' && winner === (myLiveColor === 'w' ? 'White' : 'Black');
+    logMatchFinished(outcome);
     recordChessQuestProgress(humanWon);
     showMatchReward(outcome);
 
@@ -1230,6 +1232,12 @@ function showResultModal(isCheckmate, winner) {
             if (humanWon) SFX.win(); else SFX.lose();
         }
     }
+}
+
+function logMatchFinished(outcome) {
+    if (telemetryMatchFinished) return;
+    telemetryMatchFinished = true;
+    window.MusalingoTelemetry?.log('match_finished', { mode: gameMode, outcome });
 }
 
 function closeResultModal() {
@@ -1327,6 +1335,7 @@ function undoMove() {
 }
 
 function newGame() {
+    telemetryMatchFinished = false;
     currentGameRewardId = gameMode === 'friend' ? (liveGameId || '') : createLocalGameRewardId();
     const rewardMessage = document.getElementById('resultReward');
     if (rewardMessage) {
@@ -1354,6 +1363,7 @@ function newGame() {
     positionHistory = [positionKey(boardState, turn, castlingRights, enPassant)];
     if (stockfish) { try { stockfish.postMessage('ucinewgame'); } catch (e) { /* ignore */ } }
     renderBoard();
+    window.MusalingoTelemetry?.log('match_started', { mode: gameMode });
 }
 
 function hintMove() {
@@ -1391,6 +1401,7 @@ function resignGame() {
     document.getElementById("resultSub").textContent = winner + " wins by resignation";
     document.getElementById("resultButtons").innerHTML = buildResultButtons();
     document.getElementById("resultModal").classList.add("active");
+    logMatchFinished('lost');
     recordChessQuestProgress();
     showMatchReward('lost');
 }
@@ -1412,6 +1423,7 @@ function offerDraw() {
             document.getElementById("resultSub").textContent = "Bot accepted your draw offer";
             document.getElementById("resultButtons").innerHTML = buildResultButtons();
             document.getElementById("resultModal").classList.add("active");
+            logMatchFinished('drawn');
             recordChessQuestProgress();
             showMatchReward('drawn');
         } else {
@@ -1427,6 +1439,7 @@ function offerDraw() {
             document.getElementById("resultSub").textContent = "Both players agreed to a draw";
             document.getElementById("resultButtons").innerHTML = buildResultButtons();
             document.getElementById("resultModal").classList.add("active");
+            logMatchFinished('drawn');
             recordChessQuestProgress();
             showMatchReward('drawn');
         }
@@ -1948,6 +1961,7 @@ function showLiveResult(remote) {
         <button class="result-btn play" onclick="backToPlayMenu();closeResultModal()">Back to menu</button>
     `;
     document.getElementById("resultModal").classList.add("active");
+    logMatchFinished(isDraw ? 'drawn' : iWon ? 'won' : 'lost');
     recordChessQuestProgress(iWon);
     showMatchReward(isDraw ? 'drawn' : iWon ? 'won' : 'lost');
 

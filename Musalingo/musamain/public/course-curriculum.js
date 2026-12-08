@@ -382,6 +382,69 @@ window.MUSALINGO_CURRICULUM = (() => {
             [{ topic: 'Reading signs' }, { topic: 'Reading menus' }, { topic: 'Forms' }, { topic: 'Appointments' }],
             [{ topic: 'Debate basics' }, { topic: 'Agree and disagree' }, { topic: 'Problem solving' }, { topic: 'Summarizing' }]
         ],
+        tamil: [
+            [{ topic: 'Tamil script basics' }, { topic: 'Greetings' }, { topic: 'Numbers' }, { topic: 'Everyday words' }],
+            [{ topic: 'Food and ordering' }, { topic: 'Getting around' }, { topic: 'Shopping' }, { topic: 'Daily routine' }],
+            [{ topic: 'Making plans' }, { topic: 'At the hotel' }, { topic: 'Weather' }, { topic: 'Making friends' }],
+            [{ topic: 'Past events' }, { topic: 'Future plans' }, { topic: 'Emotions' }, { topic: 'Opinions' }],
+            [{ topic: 'Storytelling' }, { topic: 'Describing people' }, { topic: 'Describing places' }, { topic: 'Comparatives' }],
+            [{ topic: 'Reading signs' }, { topic: 'Reading menus' }, { topic: 'Forms' }, { topic: 'Appointments' }],
+            [{ topic: 'Debate basics' }, { topic: 'Agree and disagree' }, { topic: 'Problem solving' }, { topic: 'Summarizing' }]
+        ],
+        kannada: [
+            [{ topic: 'Kannada script basics' }, { topic: 'Greetings' }, { topic: 'Numbers' }, { topic: 'Everyday words' }],
+            [{ topic: 'Food and ordering' }, { topic: 'Getting around' }, { topic: 'Shopping' }, { topic: 'Daily routine' }],
+            [{ topic: 'Making plans' }, { topic: 'At the hotel' }, { topic: 'Weather' }, { topic: 'Making friends' }],
+            [{ topic: 'Past events' }, { topic: 'Future plans' }, { topic: 'Emotions' }, { topic: 'Opinions' }],
+            [{ topic: 'Storytelling' }, { topic: 'Describing people' }, { topic: 'Describing places' }, { topic: 'Comparatives' }],
+            [{ topic: 'Reading signs' }, { topic: 'Reading menus' }, { topic: 'Forms' }, { topic: 'Appointments' }],
+            [{ topic: 'Debate basics' }, { topic: 'Agree and disagree' }, { topic: 'Problem solving' }, { topic: 'Summarizing' }]
+        ],
+        bengali: [
+            [{ topic: 'Bengali script basics' }, { topic: 'Greetings' }, { topic: 'Numbers' }, { topic: 'Everyday words' }],
+            [{ topic: 'Food and ordering' }, { topic: 'Getting around' }, { topic: 'Shopping' }, { topic: 'Daily routine' }],
+            [{ topic: 'Making plans' }, { topic: 'At the hotel' }, { topic: 'Weather' }, { topic: 'Making friends' }],
+            [{ topic: 'Past events' }, { topic: 'Future plans' }, { topic: 'Emotions' }, { topic: 'Opinions' }],
+            [{ topic: 'Storytelling' }, { topic: 'Describing people' }, { topic: 'Describing places' }, { topic: 'Comparatives' }],
+            [{ topic: 'Reading signs' }, { topic: 'Reading menus' }, { topic: 'Forms' }, { topic: 'Appointments' }],
+            [{ topic: 'Debate basics' }, { topic: 'Agree and disagree' }, { topic: 'Problem solving' }, { topic: 'Summarizing' }]
+        ],
+        marathi: [
+            [{ topic: 'Marathi script basics' }, { topic: 'Greetings' }, { topic: 'Numbers' }, { topic: 'Everyday words' }],
+            [{ topic: 'Food and ordering' }, { topic: 'Getting around' }, { topic: 'Shopping' }, { topic: 'Daily routine' }],
+            [{ topic: 'Making plans' }, { topic: 'At the hotel' }, { topic: 'Weather' }, { topic: 'Making friends' }],
+            [{ topic: 'Past events' }, { topic: 'Future plans' }, { topic: 'Emotions' }, { topic: 'Opinions' }],
+            [{ topic: 'Storytelling' }, { topic: 'Describing people' }, { topic: 'Describing places' }, { topic: 'Comparatives' }],
+            [{ topic: 'Reading signs' }, { topic: 'Reading menus' }, { topic: 'Forms' }, { topic: 'Appointments' }],
+            [{ topic: 'Debate basics' }, { topic: 'Agree and disagree' }, { topic: 'Problem solving' }, { topic: 'Summarizing' }]
+        ],
+        malayalam: [
+            [{ topic: 'Malayalam script basics' }, { topic: 'Greetings' }, { topic: 'Numbers' }, { topic: 'Everyday words' }],
+            [{ topic: 'Food and ordering' }, { topic: 'Getting around' }, { topic: 'Shopping' }, { topic: 'Daily routine' }],
+            [{ topic: 'Making plans' }, { topic: 'At the hotel' }, { topic: 'Weather' }, { topic: 'Making friends' }],
+            [{ topic: 'Past events' }, { topic: 'Future plans' }, { topic: 'Emotions' }, { topic: 'Opinions' }],
+            [{ topic: 'Storytelling' }, { topic: 'Describing people' }, { topic: 'Describing places' }, { topic: 'Comparatives' }],
+            [{ topic: 'Reading signs' }, { topic: 'Reading menus' }, { topic: 'Forms' }, { topic: 'Appointments' }],
+            [{ topic: 'Debate basics' }, { topic: 'Agree and disagree' }, { topic: 'Problem solving' }, { topic: 'Summarizing' }]
+        ],
+        portuguese: [
+            [{ topic: 'Portuguese basics' }, { topic: 'Greetings' }, { topic: 'Numbers' }, { topic: 'Useful questions' }],
+            [{ topic: 'Food and ordering' }, { topic: 'Getting around' }, { topic: 'Shopping' }, { topic: 'Daily routine' }],
+            [{ topic: 'Making plans' }, { topic: 'At the hotel' }, { topic: 'Weather' }, { topic: 'Making friends' }],
+            [{ topic: 'Past events' }, { topic: 'Future plans' }, { topic: 'Emotions' }, { topic: 'Opinions' }],
+            [{ topic: 'Storytelling' }, { topic: 'Describing people' }, { topic: 'Describing places' }, { topic: 'Comparatives' }],
+            [{ topic: 'Reading signs' }, { topic: 'Reading menus' }, { topic: 'Forms' }, { topic: 'Appointments' }],
+            [{ topic: 'Debate basics' }, { topic: 'Agree and disagree' }, { topic: 'Problem solving' }, { topic: 'Summarizing' }]
+        ],
+        chinese: [
+            [{ topic: 'Mandarin basics' }, { topic: 'Greetings' }, { topic: 'Numbers' }, { topic: 'Useful questions' }],
+            [{ topic: 'Food and ordering' }, { topic: 'Getting around' }, { topic: 'Shopping' }, { topic: 'Daily routine' }],
+            [{ topic: 'Making plans' }, { topic: 'At the hotel' }, { topic: 'Weather' }, { topic: 'Making friends' }],
+            [{ topic: 'Past events' }, { topic: 'Future plans' }, { topic: 'Emotions' }, { topic: 'Opinions' }],
+            [{ topic: 'Storytelling' }, { topic: 'Describing people' }, { topic: 'Describing places' }, { topic: 'Comparatives' }],
+            [{ topic: 'Reading signs' }, { topic: 'Reading menus' }, { topic: 'Forms' }, { topic: 'Appointments' }],
+            [{ topic: 'Debate basics' }, { topic: 'Agree and disagree' }, { topic: 'Problem solving' }, { topic: 'Summarizing' }]
+        ],
         telugu: [
             [{ topic: 'Telugu script basics' }, { topic: 'Greetings' }, { topic: 'Numbers' }, { topic: 'Everyday words' }],
             [{ topic: 'Food and ordering' }, { topic: 'Getting around' }, { topic: 'Shopping' }, { topic: 'Daily routine' }],
@@ -482,6 +545,13 @@ window.MUSALINGO_CURRICULUM = (() => {
     const courseDetails = {
         telugu: ['Telugu', 'New', 'Learn Telugu from script basics to everyday conversation.', '🇮🇳'],
         korean: ['Korean', 'New', 'Learn Korean from Hangul to everyday conversation.', '🇰🇷'],
+        tamil: ['Tamil', 'New', 'Learn Tamil script, phrases, and everyday conversation.', '🇮🇳'],
+        kannada: ['Kannada', 'New', 'Learn Kannada from script basics to daily conversation.', '🇮🇳'],
+        bengali: ['Bengali', 'New', 'Learn Bengali script and practical everyday phrases.', '🇧🇩'],
+        marathi: ['Marathi', 'New', 'Build everyday Marathi vocabulary and conversation skills.', '🇮🇳'],
+        malayalam: ['Malayalam', 'New', 'Learn Malayalam script and useful daily phrases.', '🇮🇳'],
+        portuguese: ['Portuguese', 'New', 'Learn Portuguese for travel, work, and conversation.', '🇵🇹'],
+        chinese: ['Chinese', 'New', 'Start learning Mandarin words, phrases, and tones.', '🇨🇳'],
         japanese: ['Japanese', 'New', 'Start with useful Japanese words and phrases for everyday conversations.', '🇯🇵'],
         spanish: ['Spanish', 'New', 'Practical Spanish for travel, work, and everyday conversations.', '🇪🇸'],
         french: ['French', 'New', 'A friendly starting point for speaking and understanding French.', '🇫🇷'],
@@ -920,6 +990,13 @@ window.MUSALINGO_CURRICULUM = (() => {
         german: ['#10b981', '#0ea5e9', '#6366f1', '#f97316', '#ef4444', '#14b8a6', '#84cc16', '#ec4899'],
         italian: ['#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6', '#06b6d4', '#84cc16', '#ec4899'],
         hindi: ['#f59e0b', '#22c55e', '#3b82f6', '#8b5cf6', '#ef4444', '#06b6d4', '#84cc16', '#f97316'],
+        tamil: ['#ef4444', '#f97316', '#10b981', '#3b82f6', '#8b5cf6', '#06b6d4', '#84cc16', '#ec4899'],
+        kannada: ['#eab308', '#ef4444', '#10b981', '#3b82f6', '#8b5cf6', '#06b6d4', '#84cc16', '#ec4899'],
+        bengali: ['#22c55e', '#ef4444', '#f59e0b', '#3b82f6', '#8b5cf6', '#06b6d4', '#84cc16', '#ec4899'],
+        marathi: ['#f97316', '#8b5cf6', '#10b981', '#3b82f6', '#ef4444', '#06b6d4', '#84cc16', '#ec4899'],
+        malayalam: ['#06b6d4', '#10b981', '#f59e0b', '#3b82f6', '#8b5cf6', '#ef4444', '#84cc16', '#ec4899'],
+        portuguese: ['#22c55e', '#ef4444', '#f59e0b', '#3b82f6', '#8b5cf6', '#06b6d4', '#84cc16', '#ec4899'],
+        chinese: ['#ef4444', '#f97316', '#eab308', '#22c55e', '#3b82f6', '#8b5cf6', '#06b6d4', '#ec4899'],
         arabic: ['#0ea5e9', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#ef4444', '#22c55e', '#3b82f6'],
         english: ['#3b82f6', '#f59e0b', '#10b981', '#8b5cf6', '#ef4444', '#06b6d4', '#84cc16', '#ec4899'],
         'intermediate-english': ['#6366f1', '#f97316', '#14b8a6', '#a855f7', '#ef4444', '#0ea5e9', '#84cc16', '#ec4899'],

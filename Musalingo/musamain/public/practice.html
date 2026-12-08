@@ -22,24 +22,36 @@
             <a class="brand" href="dashboard.html" aria-label="Musalingo home">
                 <span class="brand-mark">む</span><span class="brand-name">Musalingo</span>
             </a>
-            <a class="nav-item" href="dashboard.html"><span class="nav-icon">🏠</span><span
+            <a class="nav-item" data-mobile-primary href="dashboard.html"><span class="nav-icon">🏠</span><span
                     class="nav-label">Learn</span></a>
-            <a class="nav-item active" href="practice.html" aria-current="page"><span class="nav-icon">🎯</span><span
+            <a class="nav-item active" data-mobile-primary href="practice.html" aria-current="page"><span class="nav-icon">🎯</span><span
                     class="nav-label">Practice</span></a>
-            <a class="nav-item" href="#" id="dynamicNavItem" hidden>
+            <a class="nav-item" data-mobile-primary href="#" id="dynamicNavItem" hidden>
                 <span class="nav-icon" id="dynamicNavIcon">🧩</span>
                 <span class="nav-label" id="dynamicNavText">Course Practice</span>
             </a>
-            <a class="nav-item" href="coming-soon.html?feature=leaderboards"><span class="nav-icon">🛡️</span><span
+            <a class="nav-item" data-mobile-primary href="coming-soon.html?feature=leaderboards"><span class="nav-icon">🛡️</span><span
                     class="nav-label">Leaderboards</span></a>
-            <a class="nav-item" href="quest.html"><span class="nav-icon">🧭</span><span
+            <a class="nav-item" data-mobile-primary href="quest.html"><span class="nav-icon">🧭</span><span
                     class="nav-label">Quests</span></a>
-            <a class="nav-item" href="shop.html"><span class="nav-icon">🛍️</span><span
+            <a class="nav-item" data-mobile-overflow href="shop.html"><span class="nav-icon">🛍️</span><span
                     class="nav-label">Shop</span></a>
-            <a class="nav-item" href="profile.html"><span class="nav-icon">👤</span><span
+            <a class="nav-item" data-mobile-overflow href="profile.html"><span class="nav-icon">👤</span><span
                     class="nav-label">Profile</span></a>
-            <a class="nav-item" href="settings.html"><span class="nav-icon">⚙️</span><span
+            <a class="nav-item" data-mobile-overflow href="settings.html"><span class="nav-icon">⚙️</span><span
                     class="nav-label">Settings</span></a>
+            <details class="mobile-nav-more">
+                <summary class="nav-item" aria-label="More navigation options">
+                    <span class="nav-icon" aria-hidden="true"><img class="musalingo-svg-icon"
+                            src="icons/more.svg" alt=""></span>
+                    <span class="nav-label">More</span>
+                </summary>
+                <div class="mobile-nav-menu">
+                    <a href="shop.html"><span aria-hidden="true">🛍️</span><span>Shop</span></a>
+                    <a href="profile.html"><span aria-hidden="true">👤</span><span>Profile</span></a>
+                    <a href="settings.html"><span aria-hidden="true">⚙️</span><span>Settings</span></a>
+                </div>
+            </details>
             <div class="sidebar-spacer"></div>
             <div class="sidebar-tip"><strong>Little and often wins.</strong>A few minutes of focused review can make
                 your new words stick.</div>
@@ -186,6 +198,7 @@
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+    <script src="telemetry.js"></script>
     <script src="sounds.js"></script>
 
     <script src="audience.js"></script>

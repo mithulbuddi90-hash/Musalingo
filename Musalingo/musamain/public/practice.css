@@ -758,7 +758,7 @@
                 background: var(--panel);
             }
 
-            .brand,
+            .sidebar .brand,
             .sidebar-spacer {
                 display: none;
             }
@@ -766,11 +766,12 @@
             .nav-item {
                 width: 46px;
                 height: 48px;
+                flex: 0 0 46px;
                 min-height: 48px;
                 border-radius: 12px;
             }
 
-            .nav-item:nth-of-type(n+6) {
+            .sidebar > .nav-item:not([data-mobile-primary]) {
                 display: none;
             }
 

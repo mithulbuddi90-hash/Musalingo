@@ -231,6 +231,173 @@ app.get('/api/admin/access', async (req, res) => {
     return res.json({ authorized: true });
 });
 
+const TELEMETRY_EVENTS = new Set([
+    'lesson_started', 'question_answered', 'lesson_finished', 'lesson_abandoned',
+    'practice_mode_started', 'practice_mode_finished', 'wordbank_opened',
+    'wordbank_session_finished', 'match_started', 'match_finished',
+    'coach_opened', 'coach_message_sent', 'coach_error', 'app_opened'
+]);
+const TELEMETRY_PROPS = new Set([
+    'courseType', 'lessonKind', 'practiceMode', 'mode', 'questionType', 'isReview',
+    'correct', 'totalQuestions', 'correctAnswers', 'outcome', 'durationMs'
+]);
+const TELEMETRY_PROP_VALUES = {
+    courseType: new Set(['language', 'chess', 'math', 'music']),
+    lessonKind: new Set(['lesson', 'practice', 'test', 'puzzle', 'endgame', 'review']),
+    practiceMode: new Set(['words', 'listening', 'speaking', 'speed', 'mixed', 'mistakes', 'tactics', 'opening', 'endgame', 'addition', 'multiplication', 'division', 'notes', 'intervals', 'chords']),
+    mode: new Set(['flashcards', 'quiz', 'bot', '1v1', 'friend', 'words', 'listening', 'speaking', 'speed', 'mixed', 'mistakes', 'tactics', 'opening', 'endgame', 'addition', 'multiplication', 'division', 'notes', 'intervals', 'chords']),
+    questionType: new Set(['multiple-choice', 'fill-blank', 'arrange', 'listen', 'speak', 'spell', 'translate', 'translate-type', 'match-pairs', 'slider', 'graph', 'movement']),
+    outcome: new Set(['won', 'lost', 'drawn'])
+};
+
+function sanitizeTelemetryEvent(input) {
+    if (!input || !TELEMETRY_EVENTS.has(input.event)) return null;
+    const props = {};
+    if (input.props && typeof input.props === 'object' && !Array.isArray(input.props)) {
+        for (const [key, value] of Object.entries(input.props)) {
+            if (!TELEMETRY_PROPS.has(key)) continue;
+            if (typeof value === 'boolean' || (typeof value === 'number' && Number.isFinite(value))) {
+                props[key] = value;
+            } else if (typeof value === 'string' && TELEMETRY_PROP_VALUES[key]?.has(value)) {
+                props[key] = value;
+            }
+        }
+    }
+    const rawUid = String(input.uid || '');
+    const uid = /^[A-Za-z0-9_-]{1,128}$/.test(rawUid) ? rawUid : '';
+    const ts = Number(input.ts);
+    const eventDate = Number.isFinite(ts) && ts > 0 && Math.abs(Date.now() - ts) < 30 * 86400000
+        ? new Date(ts)
+        : new Date();
+    return { event: input.event, props, uid: uid || null, ts: eventDate };
+}
+
+app.post('/api/track', rateLimit({ windowMs: 60 * 1000, max: 120, name: 'telemetry' }), async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    const events = Array.isArray(req.body?.events)
+        ? req.body.events.slice(0, 20).map(sanitizeTelemetryEvent).filter(Boolean)
+        : [];
+    if (!firebaseAdminApp || !events.length) return res.json({ stored: events.length === 0 });
+
+    try {
+        const firestore = getFirestore(firebaseAdminApp);
+        const batch = firestore.batch();
+        const collection = firestore.collection('telemetry');
+        for (const event of events) batch.set(collection.doc(), event);
+        await batch.commit();
+        return res.json({ stored: true, accepted: events.length });
+    } catch (error) {
+        console.error('[telemetry] Firestore batch failed:', error.message);
+        return res.json({ stored: false });
+    }
+});
+
+app.get('/api/admin/telemetry/summary', async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    const adminKey = String(req.get('x-admin-key') || '');
+    const hasValidKey = Boolean(process.env.ADMIN_KEY) && adminKey === process.env.ADMIN_KEY;
+    if (!hasValidKey) {
+        const header = String(req.headers.authorization || '');
+        const idToken = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+        if (!idToken) return res.status(401).json({ error: 'Administrator authentication required' });
+        if (!firebaseAdminApp) return res.status(401).json({ error: 'Invalid or expired token' });
+        let decoded;
+        try {
+            decoded = await getAuth(firebaseAdminApp).verifyIdToken(idToken);
+        } catch {
+            return res.status(401).json({ error: 'Invalid or expired token' });
+        }
+        if (decoded.admin !== true) return res.status(403).json({ error: 'Administrator access required' });
+    }
+    if (!firebaseAdminApp) return res.status(503).json({ error: 'Firestore is unavailable' });
+
+    const parsedDays = Number.parseInt(req.query.days, 10);
+    const days = Number.isFinite(parsedDays) ? Math.min(90, Math.max(1, parsedDays)) : 14;
+    const now = new Date();
+    const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - days + 1));
+    try {
+        const snapshot = await getFirestore(firebaseAdminApp).collection('telemetry')
+            .where('ts', '>=', start)
+            .where('ts', '<=', now)
+            .orderBy('ts', 'asc')
+            .limit(50000)
+            .get();
+        const daily = new Map();
+        for (let offset = 0; offset < days; offset++) {
+            const date = new Date(start);
+            date.setUTCDate(date.getUTCDate() + offset);
+            daily.set(date.toISOString().slice(0, 10), { date: date.toISOString().slice(0, 10), events: 0, uniqueUsers: new Set() });
+        }
+        const questionTypes = {};
+        const practiceModes = {};
+        const chessOutcomes = { won: 0, lost: 0, drawn: 0 };
+        const uniqueUsers = new Set();
+        const counts = {
+            events: 0, lessonStarted: 0, lessonFinished: 0, lessonAbandoned: 0,
+            coachOpens: 0, coachMessages: 0, coachErrors: 0,
+            matchesStarted: 0, matchesFinished: 0
+        };
+        snapshot.forEach(doc => {
+            const item = doc.data();
+            const dateValue = item.ts?.toDate ? item.ts.toDate() : new Date(item.ts);
+            const day = daily.get(dateValue.toISOString().slice(0, 10));
+            counts.events++;
+            if (day) {
+                day.events++;
+                if (item.uid) day.uniqueUsers.add(item.uid);
+            }
+            if (item.uid) uniqueUsers.add(item.uid);
+            const props = item.props || {};
+            if (item.event === 'lesson_started') counts.lessonStarted++;
+            if (item.event === 'lesson_finished') counts.lessonFinished++;
+            if (item.event === 'lesson_abandoned') counts.lessonAbandoned++;
+            if (item.event === 'question_answered' && props.questionType) {
+                questionTypes[props.questionType] = (questionTypes[props.questionType] || 0) + 1;
+            }
+            if (item.event === 'coach_opened') counts.coachOpens++;
+            if (item.event === 'coach_message_sent') counts.coachMessages++;
+            if (item.event === 'coach_error') counts.coachErrors++;
+            if (item.event === 'practice_mode_started' && props.mode) {
+                practiceModes[props.mode] = (practiceModes[props.mode] || 0) + 1;
+            }
+            if (item.event === 'match_started') counts.matchesStarted++;
+            if (item.event === 'match_finished') {
+                counts.matchesFinished++;
+                if (Object.prototype.hasOwnProperty.call(chessOutcomes, props.outcome)) chessOutcomes[props.outcome]++;
+            }
+        });
+
+        const dailyRows = Array.from(daily.values(), row => ({
+            date: row.date, events: row.events, uniqueUsers: row.uniqueUsers.size
+        }));
+        return res.json({
+            days,
+            totals: { events: counts.events, uniqueUsers: uniqueUsers.size },
+            daily: dailyRows,
+            questionTypes,
+            lessonDropoff: {
+                started: counts.lessonStarted,
+                finished: counts.lessonFinished,
+                abandoned: counts.lessonAbandoned,
+                dropoff: Math.max(0, counts.lessonStarted - counts.lessonFinished),
+                dropoffRate: counts.lessonStarted
+                    ? Math.max(0, counts.lessonStarted - counts.lessonFinished) / counts.lessonStarted
+                    : 0
+            },
+            coach: { opens: counts.coachOpens, messages: counts.coachMessages, errors: counts.coachErrors },
+            practiceModes,
+            chess: {
+                started: counts.matchesStarted,
+                finished: counts.matchesFinished,
+                outcomes: chessOutcomes
+            }
+        });
+    } catch (error) {
+        console.error('[telemetry] Summary query failed:', error.message);
+        return res.status(503).json({ error: 'Telemetry summary is unavailable' });
+    }
+});
+
 // ============================================================
 //  TEXT-TO-SPEECH PROXY
 // ============================================================

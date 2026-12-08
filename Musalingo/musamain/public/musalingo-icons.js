@@ -95,7 +95,8 @@
     function wireCourseIcons(root = document) {
         root.querySelectorAll('[data-course-id]').forEach((card) => {
             const courseId = card.dataset.courseId;
-            const iconContainer = card.querySelector('.course-flag, .course-item-icon, .course-icon');
+            const iconSelector = '.course-flag, .course-item-icon, .course-icon';
+            const iconContainer = card.matches(iconSelector) ? card : card.querySelector(iconSelector);
             if (iconContainer) replaceContainer(iconContainer, courseIcon(courseId), `${courseId} course`);
         });
 

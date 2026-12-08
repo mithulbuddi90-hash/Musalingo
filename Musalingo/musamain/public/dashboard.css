@@ -1353,6 +1353,13 @@ body.dark-mode .invite-banner a {
         padding-bottom: 64px;
     }
 
+    .fab-button {
+        right: 16px;
+        bottom: 76px;
+        width: 52px;
+        height: 52px;
+    }
+
     .top-stats {
         justify-content: space-around;
         gap: 8px;

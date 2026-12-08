@@ -9,6 +9,7 @@
    ============================================================ */
 
 const HEART_CAP = 5;
+window.MusalingoTelemetry?.log('app_opened');
 
 // ── FIX: safeParse wrapper ──
 function safeParse(key, fallback) {

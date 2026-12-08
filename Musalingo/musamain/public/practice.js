@@ -414,6 +414,7 @@
             return;
         }
 
+        window.MusalingoTelemetry?.log('practice_mode_started', { courseType, mode });
         const params = new URLSearchParams({
             courseId: course.id,
             lessonId: lesson.id,
@@ -652,6 +653,18 @@
 
     /* ----- word bank UI ----- */
     const wbState = { tab: 'flashcards', flash: null, quiz: null, filter: 'all', query: '', opener: null };
+    const loggedWordbankSessions = new WeakSet();
+
+    function logWordbankSessionFinished(session, mode, correctAnswers) {
+        if (!session?.done || loggedWordbankSessions.has(session)) return;
+        loggedWordbankSessions.add(session);
+        window.MusalingoTelemetry?.log('wordbank_session_finished', {
+            courseType,
+            mode,
+            totalQuestions: session.deck?.length || session.questions?.length || 0,
+            correctAnswers
+        });
+    }
 
     function maybeAwardSessionXp(session) {
         if (session.xpAwarded) return;
@@ -724,6 +737,7 @@
             if (!session.flipped) return;
             recordWordResult(entry, knewIt);
             flashAnswer(session, knewIt);
+            logWordbankSessionFinished(session, 'flashcards', session.known);
             renderWordBank();
         };
         $('fcAgain').addEventListener('click', () => answer(false));
@@ -780,7 +794,11 @@
                 renderWordBank();
             });
         });
-        $('quizNext')?.addEventListener('click', () => { quizNext(session); renderWordBank(); });
+        $('quizNext')?.addEventListener('click', () => {
+            quizNext(session);
+            logWordbankSessionFinished(session, 'quiz', session.score);
+            renderWordBank();
+        });
     }
 
     function renderWordList(body, words) {
@@ -822,6 +840,7 @@
 
     function openWordBank(opener) {
         if (!activeCourse || courseType !== 'language') return;
+        window.MusalingoTelemetry?.log('wordbank_opened', { courseType });
         wbState.opener = opener || document.activeElement;
         wbState.tab = 'flashcards';
         wbState.flash = null;

@@ -34,6 +34,10 @@ node server.js
 Copy `.env.example` to `.env` and add the credentials for the services you use.
 Never commit `.env` or service-account credentials.
 
+Set `ADMIN_KEY` to a long, unique secret to authorize requests to
+`/api/admin/telemetry/summary` with the `x-admin-key` header. The telemetry
+dashboard itself uses a Firebase user with the `admin: true` custom claim.
+
 ## Deployment
 
 The root `render.yaml` configures the Render web service. Add its environment

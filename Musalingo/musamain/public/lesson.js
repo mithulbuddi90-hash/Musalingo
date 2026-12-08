@@ -512,17 +512,32 @@ renderHeartGauge();
 let lessonInProgress = false;
 let lessonFinished = false;
 let exitConfirmed = false;
+let lessonAbandoned = false;
+
+function logLessonAbandoned() {
+    if (lessonInProgress && !lessonFinished && !lessonAbandoned) {
+        lessonAbandoned = true;
+        window.MusalingoTelemetry?.log('lesson_abandoned', {
+            courseType: course?.type || 'language',
+            isReview
+        });
+    }
+}
 
 function requestExitConfirmation() {
     if (lessonFinished || !lessonInProgress) return true;
     if (exitConfirmed) return true;
     const confirmed = window.confirm(lessonText('exitConfirm'));
-    if (confirmed) exitConfirmed = true;
+    if (confirmed) {
+        exitConfirmed = true;
+        logLessonAbandoned();
+    }
     return confirmed;
 }
 
 window.addEventListener('beforeunload', (e) => {
     if (lessonFinished || !lessonInProgress || exitConfirmed) return;
+    logLessonAbandoned();
     e.preventDefault();
     e.returnValue = '';
     return '';
@@ -575,7 +590,15 @@ if (backDashboardLink) {
 }
 
 window.__musalingoLessonState = {
-    setInProgress: () => { lessonInProgress = true; },
+    setInProgress: () => {
+        if (lessonInProgress) return;
+        lessonInProgress = true;
+        window.MusalingoTelemetry?.log('lesson_started', {
+            courseType: course?.type || 'language',
+            lessonKind: lesson?.kind || 'lesson',
+            isReview
+        });
+    },
     setFinished: () => { lessonFinished = true; exitConfirmed = true; }
 };
 
@@ -1021,6 +1044,10 @@ if (!course || !lesson) {
             }
             function recordAnswer(correct) {
                 results[currentIndex]=correct; rememberPracticeAnswer(questions[currentIndex],correct);
+                window.MusalingoTelemetry?.log('question_answered', {
+                    questionType: questions[currentIndex]?.type || 'multiple-choice',
+                    correct
+                });
                 if(correct){correctStreak+=1;if(correctStreak>=3)showComboToast(correctStreak);}
                 else{correctStreak=0;deductHeart();playSound('heartsLost');}
                 updateProgressBar();
@@ -2319,6 +2346,7 @@ if (!course || !lesson) {
                 if (isFinished) return;
                 if (answeredCount() < questions.length) { feedback.textContent = lessonText('finishQuestions'); feedback.style.color = '#b91c1c'; return; }
                 if (!canEnableFinish()) {
+                    exitConfirmed = false;
                     results.fill(null);
                     currentIndex = 0;
                     refreshFinishState();
@@ -2328,6 +2356,22 @@ if (!course || !lesson) {
                 }
                 isFinished = true;
                 window.__musalingoLessonState?.setFinished();
+                const correctAnswers = results.filter(result => result === true).length;
+                window.MusalingoTelemetry?.log('lesson_finished', {
+                    courseType: course?.type || 'language',
+                    lessonKind: lesson?.kind || 'lesson',
+                    isReview,
+                    totalQuestions: questions.length,
+                    correctAnswers
+                });
+                if (isReview) {
+                    window.MusalingoTelemetry?.log('practice_mode_finished', {
+                        courseType: course?.type || 'language',
+                        mode: practiceMode,
+                        totalQuestions: questions.length,
+                        correctAnswers
+                    });
+                }
 
                 if (!isReview) {
                     lesson.completed = true;
