@@ -164,6 +164,12 @@ async function fetchAIQuestions(topic, language, count = 10, level = 1, learning
         const data = await res.json();
         if (Array.isArray(data) && data.length) {
             if (sourceHeader === 'fallback' && !/^(chess|math|music)$/i.test(String(language).trim())) {
+                const questionBank = window.MusalingoQuestions;
+                const fallbackLanguage = questionBank?.resolveFallbackLanguage(language);
+                if (Array.isArray(questionBank?.supportedLanguages)
+                    && !questionBank.supportedLanguages.includes(fallbackLanguage)) {
+                    throw new Error(`Offline practice vocabulary is not available for ${fallbackLanguage}. Connect to the internet to generate this lesson.`);
+                }
                 try {
                     return { questions: buildFallbackQuestions(language, topic, count, audienceLanguage, unitIndex, practiceMode), source: 'fallback', error: null };
                 } catch (bankError) {
@@ -314,7 +320,7 @@ function shuffle(arr) {
 function normalizeLanguageName(language) {
     const value = String(language || '').trim();
     if (!value) return 'English';
-    const map = { telugu: 'Telugu', japanese: 'Japanese', spanish: 'Spanish', french: 'French', german: 'German', italian: 'Italian', arabic: 'Arabic', hindi: 'Hindi', english: 'English', chinese: 'Chinese', korean: 'Korean', portuguese: 'Portuguese', russian: 'Russian', turkish: 'Turkish', music: 'Music', chess: 'Chess', math: 'Math' };
+    const map = { telugu: 'Telugu', japanese: 'Japanese', spanish: 'Spanish', french: 'French', german: 'German', italian: 'Italian', arabic: 'Arabic', hindi: 'Hindi', english: 'English', chinese: 'Chinese', korean: 'Korean', portuguese: 'Portuguese', russian: 'Russian', turkish: 'Turkish', assamese: 'Assamese', bengali: 'Bengali', bodo: 'Bodo', dogri: 'Dogri', gujarati: 'Gujarati', kannada: 'Kannada', kashmiri: 'Kashmiri', konkani: 'Konkani', maithili: 'Maithili', malayalam: 'Malayalam', manipuri: 'Manipuri', marathi: 'Marathi', nepali: 'Nepali', odia: 'Odia', punjabi: 'Punjabi', sanskrit: 'Sanskrit', santali: 'Santali', sindhi: 'Sindhi', tamil: 'Tamil', urdu: 'Urdu', music: 'Music', chess: 'Chess', math: 'Math' };
     return map[value.toLowerCase()] || value;
 }
 
@@ -622,7 +628,7 @@ function hasNonLatinText(value) {
 function usesNonLatinScript(language) {
     const value = normalizeLanguageName(language);
     if (hasNonLatinText(value)) return true;
-    return /Japanese|Hindi|Arabic|Chinese|Korean|Thai|Russian|Hebrew|Persian|Urdu|Tamil|Telugu|Malayalam|Kannada|Bengali|Gujarati|Punjabi|Nepali|Marathi|Greek|Vietnamese|Burmese|Laotian|Georgian|Armenian|Yiddish|Uyghur|Kazakh|Ukrainian|Bulgarian|Mongolian|Tibetan|Sinhala|Oriya|Assamese|Pashto|Sindhi|Swahili|Amharic|Tigrinya|Malay|Filipino|Lao|Myanmar/i.test(value);
+    return /Japanese|Hindi|Arabic|Chinese|Korean|Thai|Russian|Hebrew|Persian|Urdu|Tamil|Telugu|Malayalam|Kannada|Bengali|Gujarati|Punjabi|Nepali|Marathi|Greek|Vietnamese|Burmese|Laotian|Georgian|Armenian|Yiddish|Uyghur|Kazakh|Ukrainian|Bulgarian|Mongolian|Tibetan|Sinhala|Oriya|Odia|Assamese|Bodo|Dogri|Kashmiri|Konkani|Maithili|Manipuri|Sanskrit|Santali|Sindhi|Pashto|Swahili|Amharic|Tigrinya|Malay|Filipino|Lao|Myanmar/i.test(value);
 }
 
 function escapeHtml(value) {
@@ -1302,7 +1308,7 @@ if (!course || !lesson) {
                     if (activeRecognition) return;
                     let rec;
                     try { rec = new SR(); } catch (error) { speechResult.textContent = `Could not initialize microphone: ${error.message || error}`; speechResult.style.color = '#b91c1c'; return; }
-                    rec.lang = { Japanese: 'ja-JP', Spanish: 'es-ES', French: 'fr-FR', Hindi: 'hi-IN', German: 'de-DE', Italian: 'it-IT', Arabic: 'ar-SA', Korean: 'ko-KR', Telugu: 'te-IN', English: 'en-US' }[targetLanguage] || 'en-US';
+                    rec.lang = { Japanese: 'ja-JP', Spanish: 'es-ES', French: 'fr-FR', Hindi: 'hi-IN', German: 'de-DE', Italian: 'it-IT', Arabic: 'ar-SA', Korean: 'ko-KR', Telugu: 'te-IN', English: 'en-US', Assamese: 'as-IN', Bengali: 'bn-IN', Bodo: 'brx-IN', Dogri: 'doi-IN', Gujarati: 'gu-IN', Kannada: 'kn-IN', Kashmiri: 'ks-IN', Konkani: 'kok-IN', Maithili: 'mai-IN', Malayalam: 'ml-IN', Manipuri: 'mni-IN', Marathi: 'mr-IN', Nepali: 'ne-IN', Odia: 'or-IN', Punjabi: 'pa-IN', Sanskrit: 'sa-IN', Santali: 'sat-IN', Sindhi: 'sd-IN', Tamil: 'ta-IN', Urdu: 'ur-IN' }[targetLanguage] || 'en-US';
                     rec.interimResults = false; rec.maxAlternatives = 1;
                     speechResult.textContent = lessonText('listening'); speechResult.style.color = 'var(--accent-dark)';
                     btn.disabled = true; activeRecognition = rec;

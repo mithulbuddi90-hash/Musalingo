@@ -35,7 +35,16 @@
         <h1>I want to learn…</h1>
         <p class="lead">Pick any course below to add it to your dashboard. You can change or remove courses anytime.</p>
 
-        <div class="filter-tabs" id="filterTabs" role="tablist" aria-label="Filter courses by audience"></div>
+        <div class="audience-picker">
+            <button class="audience-toggle" id="audienceToggle" type="button"
+                    aria-expanded="false" aria-controls="filterTabs">
+                <span class="audience-toggle-label">Show audiences</span>
+                <span class="audience-current" id="activeAudienceLabel">All audiences</span>
+                <span class="audience-chevron" aria-hidden="true">⌄</span>
+            </button>
+            <div class="filter-tabs" id="filterTabs" role="group"
+                 aria-label="Choose an audience" hidden></div>
+        </div>
 
         <div id="contentArea"></div>
     </main>

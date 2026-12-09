@@ -162,6 +162,10 @@ a {
     border-bottom: 1px solid var(--border);
 }
 
+.top-stats.course-menu-open {
+    z-index: 110;
+}
+
 .stat-pill {
     display: inline-flex;
     align-items: center;
@@ -246,6 +250,7 @@ button.stat-pill {
 }
 
 .course-trigger-btn {
+    appearance: none;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -255,8 +260,15 @@ button.stat-pill {
     background: var(--panel-2);
     border: 2px solid var(--border);
     font-size: 1.5rem;
+    color: inherit;
     cursor: pointer;
     box-shadow: 0 3px 0 var(--border);
+    padding: 0;
+}
+
+.course-trigger-btn:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--blue) 55%, transparent);
+    outline-offset: 3px;
 }
 
 .course-trigger-btn:hover {
@@ -1376,6 +1388,25 @@ body.dark-mode .invite-banner a {
 
     .course-switcher-wrap {
         margin-right: 0;
+    }
+
+    .course-dropdown {
+        left: 0;
+        right: auto;
+        width: min(320px, calc(100vw - 40px));
+        max-height: calc(100vh - 132px);
+        max-height: calc(100dvh - 132px);
+    }
+
+    .course-dropdown::before {
+        left: 12px;
+        right: auto;
+    }
+
+    .dropdown-list {
+        min-height: 0;
+        max-height: min(280px, calc(100vh - 230px));
+        max-height: min(280px, calc(100dvh - 230px));
     }
 
     .course-trigger-btn {

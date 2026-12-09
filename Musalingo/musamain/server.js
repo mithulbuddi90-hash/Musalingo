@@ -1009,8 +1009,8 @@ function generateMusicQuestions(count, level = 1) {
 // ============================================================
 function languagePrompt(language, topic, count, noNonsense = false, reason = 'curiosity', goal = 'confidence') {
     const rawLanguage = String(language || '');
-    const isNativeScript = /[\u0400-\u04FF\u0590-\u05FF\u0600-\u06FF\u0700-\u074F\u0780-\u07BF\u0900-\u097F\u0980-\u09FF\u0A00-\u0A7F\u0A80-\u0AFF\u0B00-\u0B7F\u0B80-\u0BFF\u0C00-\u0C7F\u0C80-\u0CFF\u0D00-\u0D7F\u0D80-\u0DFF\u0E00-\u0E7F\u0F00-\u0FFF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7AF\u1100-\u11FF\u1E00-\u1EFF\u2C00-\u2C5F]/.test(rawLanguage)
-        || /japanese|nihongo|日本語|hindi|हिंदी|हिन्दी|arabic|العربية|korean|한국어|chinese|中文|thai|ไทย|russian|русский|hebrew|עברית|persian|فارسی|urdu|اردو|tamil|தமிழ்|telugu|తెలుగు|malayalam|മലയാളം|kannada|ಕನ್ನಡ|bengali|বাংলা|gujarati|ગુજરાતી|punjabi|ਪੰਜਾਬੀ|marathi|मराठी|greek|ελληνικά|vietnamese|tiếng việt|lao|ລາວ|myanmar|မြန်မာ|javanese|bali|burmese|amharic|አማርኛ|tigrinya|ትግርኛ|swahili|kiswahili|nepali|नेपाली|assamese|অসমীয়া|oriya|ଓଡ଼ିଆ|sinhala|සිංහල|pashto|پښتو|sindhi|سنڌی/i.test(rawLanguage);
+    const isNativeScript = /[\u0400-\u04FF\u0590-\u05FF\u0600-\u06FF\u0700-\u074F\u0780-\u07BF\u0900-\u097F\u0980-\u09FF\u0A00-\u0A7F\u0A80-\u0AFF\u0B00-\u0B7F\u0B80-\u0BFF\u0C00-\u0C7F\u0C80-\u0CFF\u0D00-\u0D7F\u0D80-\u0DFF\u0E00-\u0E7F\u0F00-\u0FFF\u1C50-\u1C7F\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uABC0-\uABFF\uAC00-\uD7AF\u1100-\u11FF\u1E00-\u1EFF\u2C00-\u2C5F]/.test(rawLanguage)
+        || /japanese|nihongo|日本語|hindi|हिंदी|हिन्दी|arabic|العربية|korean|한국어|chinese|中文|thai|ไทย|russian|русский|hebrew|עברית|persian|فارسی|urdu|اردو|tamil|தமிழ்|telugu|తెలుగు|malayalam|മലയാളം|kannada|ಕನ್ನಡ|bengali|বাংলা|gujarati|ગુજરાતી|punjabi|ਪੰਜਾਬੀ|marathi|मराठी|greek|ελληνικά|vietnamese|tiếng việt|lao|ລາວ|myanmar|မြန်မာ|javanese|bali|burmese|amharic|አማርኛ|tigrinya|ትግርኛ|swahili|kiswahili|nepali|नेपाली|assamese|অসমীয়া|bodo|dogri|kashmiri|konkani|maithili|manipuri|odia|oriya|sanskrit|santali|sindhi|ଓଡ଼ିଆ|sinhala|සිංහල|pashto|پښتو|سنڌی/i.test(rawLanguage);
 
     const scriptRule = isNativeScript
         ? 'Use native script for the main word/phrase, answer, and distractors. Only use English values in the pronunciation field, never as the main answer choice.'
@@ -1083,7 +1083,11 @@ function normalizeLanguageName(language) {
         malayalam: 'Malayalam', മലയാളം: 'Malayalam', kannada: 'Kannada', ಕನ್ನಡ: 'Kannada',
         bengali: 'Bengali', বাংলা: 'Bengali', gujarati: 'Gujarati', ગુજરાતી: 'Gujarati',
         punjabi: 'Punjabi', ਪੰਜਾਬੀ: 'Punjabi', marathi: 'Marathi', मराठी: 'Marathi',
-        nepali: 'Nepali', नेपाली: 'Nepali', vietnamese: 'Vietnamese', 'tiếng việt': 'Vietnamese',
+        nepali: 'Nepali', नेपाली: 'Nepali', assamese: 'Assamese', অসমীয়া: 'Assamese',
+        bodo: 'Bodo', dogri: 'Dogri', kashmiri: 'Kashmiri', konkani: 'Konkani',
+        maithili: 'Maithili', manipuri: 'Manipuri', odia: 'Odia', oriya: 'Odia',
+        sanskrit: 'Sanskrit', santali: 'Santali', sindhi: 'Sindhi',
+        vietnamese: 'Vietnamese', 'tiếng việt': 'Vietnamese',
         lao: 'Lao', ລາວ: 'Lao', myanmar: 'Myanmar', မြန်မာ: 'Myanmar',
         swahili: 'Swahili', kiswahili: 'Swahili', amharic: 'Amharic', አማርኛ: 'Amharic',
         tigrinya: 'Tigrinya', 'ትግርኛ': 'Tigrinya', greek: 'Greek', ελληνικά: 'Greek',

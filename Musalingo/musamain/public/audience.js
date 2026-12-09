@@ -1,3 +1,31 @@
+const INDIAN_LANGUAGE_IDS = [
+    'assamese', 'bengali', 'bodo', 'dogri', 'gujarati', 'hindi', 'kannada', 'kashmiri',
+    'konkani', 'maithili', 'malayalam', 'manipuri', 'marathi', 'nepali', 'odia',
+    'punjabi', 'sanskrit', 'santali', 'sindhi', 'tamil', 'telugu', 'urdu'
+];
+const INDIAN_SPEAKER_NAMES = [
+    'Assamese', 'Bengali', 'Bodo', 'Dogri', 'Gujarati', 'Hindi', 'Kannada', 'Kashmiri',
+    'Konkani', 'Maithili', 'Malayalam', 'Manipuri', 'Marathi', 'Nepali', 'Odia',
+    'Punjabi', 'Sanskrit', 'Santali', 'Sindhi', 'Tamil', 'Telugu', 'Urdu'
+];
+const baseCatalogGroups = [
+    { audience: 'For English speakers', courseIds: ['japanese', 'spanish', 'french', 'hindi', 'arabic', 'italian', 'german', 'english', 'korean', 'telugu', 'tamil', 'kannada', 'bengali', 'marathi', 'malayalam', 'portuguese', 'chinese'] },
+    { audience: 'For Spanish speakers', courseIds: ['english', 'german', 'italian', 'japanese'] },
+    { audience: 'For French speakers', courseIds: ['english', 'german', 'italian'] },
+    { audience: 'For Japanese speakers', courseIds: ['english', 'korean'] },
+    { audience: 'For Hindi speakers', courseIds: ['english', 'hindi', 'italian', 'arabic', 'telugu', 'tamil', 'kannada', 'bengali', 'marathi', 'malayalam', 'japanese', 'korean', 'spanish', 'portuguese', 'chinese'] },
+    { audience: 'For Telugu speakers', courseIds: ['english', 'hindi', 'tamil', 'kannada', 'bengali', 'marathi', 'malayalam', 'japanese', 'korean', 'spanish', 'portuguese', 'chinese'] },
+    { audience: 'Special skill paths', courseIds: ['chess', 'math', 'music'] }
+];
+const catalogGroups = [
+    ...baseCatalogGroups.map(group => group.audience === 'Special skill paths'
+        ? group
+        : { ...group, courseIds: [...new Set([...group.courseIds, ...INDIAN_LANGUAGE_IDS])] }),
+    ...INDIAN_SPEAKER_NAMES
+        .filter(name => !baseCatalogGroups.some(group => group.audience === `For ${name} speakers`))
+        .map(name => ({ audience: `For ${name} speakers`, courseIds: [...INDIAN_LANGUAGE_IDS] }))
+];
+
 window.MusalingoAudience = {
     languageCodes: {
         English: 'en',
@@ -5,14 +33,34 @@ window.MusalingoAudience = {
         French: 'fr',
         Japanese: 'ja',
         Hindi: 'hi',
-        Telugu: 'te'
+        Telugu: 'te',
+        Assamese: 'as',
+        Bengali: 'bn',
+        Bodo: 'brx',
+        Dogri: 'doi',
+        Gujarati: 'gu',
+        Kannada: 'kn',
+        Kashmiri: 'ks',
+        Konkani: 'kok',
+        Maithili: 'mai',
+        Malayalam: 'ml',
+        Manipuri: 'mni',
+        Marathi: 'mr',
+        Nepali: 'ne',
+        Odia: 'or',
+        Punjabi: 'pa',
+        Sanskrit: 'sa',
+        Santali: 'sat',
+        Sindhi: 'sd',
+        Tamil: 'ta',
+        Urdu: 'ur'
     },
     languageNames: {
         Spanish: { English: 'inglés', Japanese: 'japonés', Spanish: 'español', French: 'francés', German: 'alemán', Italian: 'italiano', Hindi: 'hindi', Arabic: 'árabe', Korean: 'coreano', Telugu: 'telugu' },
         French: { English: 'anglais', Japanese: 'japonais', Spanish: 'espagnol', French: 'français', German: 'allemand', Italian: 'italien', Hindi: 'hindi', Arabic: 'arabe', Korean: 'coréen', Telugu: 'télougou' },
         Japanese: { English: '英語', Japanese: '日本語', Spanish: 'スペイン語', French: 'フランス語', German: 'ドイツ語', Italian: 'イタリア語', Hindi: 'ヒンディー語', Arabic: 'アラビア語', Korean: '韓国語', Telugu: 'テルグ語' },
-        Hindi: { English: 'अंग्रेज़ी', Japanese: 'जापानी', Spanish: 'स्पैनिश', French: 'फ़्रेंच', German: 'जर्मन', Italian: 'इतालवी', Hindi: 'हिंदी', Arabic: 'अरबी', Korean: 'कोरियाई', Telugu: 'तेलुगु' },
-        Telugu: { English: 'ఇంగ్లీష్', Japanese: 'జపనీస్', Spanish: 'స్పానిష్', French: 'ఫ్రెంచ్', German: 'జర్మన్', Italian: 'ఇటాలియన్', Hindi: 'హిందీ', Arabic: 'అరబిక్', Korean: 'కొరియన్', Telugu: 'తెలుగు', Tamil: 'తమిళం', Kannada: 'కన్నడ', Bengali: 'బంగ్లా', Marathi: 'మరాఠీ', Malayalam: 'మలయాళం', Portuguese: 'పోర్చుగీస్', Chinese: 'చైనీస్' }
+        Hindi: { English: 'अंग्रेज़ी', Japanese: 'जापानी', Spanish: 'स्पैनिश', French: 'फ़्रेंच', German: 'जर्मन', Italian: 'इतालवी', Hindi: 'हिंदी', Arabic: 'अरबी', Korean: 'कोरियाई', Telugu: 'तेलुगु', Tamil: 'तमिल', Kannada: 'कन्नड़', Bengali: 'बंगाली', Marathi: 'मराठी', Malayalam: 'मलयालम', Portuguese: 'पुर्तगाली', Chinese: 'चीनी', Assamese: 'असमिया', Bodo: 'बोडो', Dogri: 'डोगरी', Gujarati: 'गुजराती', Kashmiri: 'कश्मीरी', Konkani: 'कोंकणी', Maithili: 'मैथिली', Manipuri: 'मणिपुरी', Nepali: 'नेपाली', Odia: 'ओड़िया', Punjabi: 'पंजाबी', Sanskrit: 'संस्कृत', Santali: 'संथाली', Sindhi: 'सिंधी', Urdu: 'उर्दू' },
+        Telugu: { English: 'ఇంగ్లీష్', Japanese: 'జపనీస్', Spanish: 'స్పానిష్', French: 'ఫ్రెంచ్', German: 'జర్మన్', Italian: 'ఇటాలియన్', Hindi: 'హిందీ', Arabic: 'అరబిక్', Korean: 'కొరియన్', Telugu: 'తెలుగు', Tamil: 'తమిళం', Kannada: 'కన్నడ', Bengali: 'బంగ్లా', Marathi: 'మరాఠీ', Malayalam: 'మలయాళం', Portuguese: 'పోర్చుగీస్', Chinese: 'చైనీస్', Assamese: 'అస్సామీ', Bodo: 'బోడో', Dogri: 'డోగ్రీ', Gujarati: 'గుజరాతీ', Kashmiri: 'కాశ్మీరీ', Konkani: 'కొంకణి', Maithili: 'మైథిలీ', Manipuri: 'మణిపురి', Nepali: 'నేపాలీ', Odia: 'ఒడియా', Punjabi: 'పంజాబీ', Sanskrit: 'సంస్కృతం', Santali: 'సంతాలి', Sindhi: 'సింధీ', Urdu: 'ఉర్దూ' }
     },
     translations: {
         Spanish: { cat: 'gato', hello: 'hola', goodbye: 'adiós', 'thank you': 'gracias', please: 'por favor', friend: 'amigo', water: 'agua', house: 'casa', home: 'casa', book: 'libro', school: 'escuela', happy: 'feliz', food: 'comida', morning: 'mañana', night: 'noche', car: 'coche', music: 'música', rain: 'lluvia', well: 'bien', run: 'correr', door: 'puerta', table: 'mesa', apple: 'manzana', window: 'ventana', moon: 'luna', sun: 'sol', 'see you later': 'hasta luego' },
@@ -28,13 +76,5 @@ window.MusalingoAudience = {
         Telugu: { default: 'ఆలస్యం లేకుండా ఆలోచించండి.', 'multiple-choice': 'ఈ అంశంలోని పదాలను అభ్యసించండి.', listen: 'విని సరైన పదాన్ని ఎంచుకోండి.', spell: 'విని పదాన్ని రాయండి.', speak: 'వాక్యాన్ని గట్టిగా చెప్పండి.', 'match-pairs': 'ప్రతి పదాన్ని దాని అర్థంతో జతపరచండి.' },
         Hindi: { default: 'आराम से सोचें。', 'multiple-choice': 'इस विषय के शब्दों का अभ्यास करें।', listen: 'सुनकर सही शब्द चुनें।', spell: 'सुनकर शब्द लिखें।', speak: 'वाक्य को ज़ोर से बोलें।', 'match-pairs': 'शब्दों को उनके अर्थ से मिलाएँ।' }
     },
-    catalogGroups: [
-        { audience: 'For English speakers', courseIds: ['japanese', 'spanish', 'french', 'hindi', 'arabic', 'italian', 'german', 'english', 'korean', 'telugu', 'tamil', 'kannada', 'bengali', 'marathi', 'malayalam', 'portuguese', 'chinese'] },
-        { audience: 'For Spanish speakers', courseIds: ['english', 'german', 'italian', 'japanese'] },
-        { audience: 'For French speakers', courseIds: ['english', 'german', 'italian'] },
-        { audience: 'For Japanese speakers', courseIds: ['english', 'korean'] },
-        { audience: 'For Hindi speakers', courseIds: ['english', 'italian', 'arabic', 'telugu'] },
-        { audience: 'For Telugu speakers', courseIds: ['english', 'hindi', 'tamil', 'kannada', 'bengali', 'marathi', 'malayalam', 'japanese', 'korean', 'spanish', 'portuguese', 'chinese'] },
-        { audience: 'Special skill paths', courseIds: ['chess', 'math', 'music'] }
-    ]
+    catalogGroups
 };

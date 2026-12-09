@@ -135,17 +135,26 @@ function refreshActiveCourseLessons() {
 // ── COURSE SWITCHER ──
 const courseTrigger = document.getElementById('courseTrigger');
 const courseDropdown = document.getElementById('courseDropdown');
+const courseTopStats = courseTrigger.closest('.top-stats');
+
+function closeCourseDropdown() {
+    courseDropdown.classList.remove('open');
+    courseTrigger.classList.remove('active');
+    courseTrigger.setAttribute('aria-expanded', 'false');
+    courseTopStats?.classList.remove('course-menu-open');
+}
 
 function toggleCourseDropdown(e) {
     e.stopPropagation();
     const isOpen = courseDropdown.classList.contains('open');
     if (isOpen) {
-        courseDropdown.classList.remove('open');
-        courseTrigger.classList.remove('active');
+        closeCourseDropdown();
     } else {
         renderCourseDropdown();
         courseDropdown.classList.add('open');
         courseTrigger.classList.add('active');
+        courseTrigger.setAttribute('aria-expanded', 'true');
+        courseTopStats?.classList.add('course-menu-open');
     }
 }
 
@@ -205,8 +214,14 @@ courseTrigger.addEventListener('click', toggleCourseDropdown);
 document.addEventListener('click', (e) => {
     const wrap = document.querySelector('.course-switcher-wrap');
     if (wrap && !wrap.contains(e.target)) {
-        courseDropdown.classList.remove('open');
-        courseTrigger.classList.remove('active');
+        closeCourseDropdown();
+    }
+});
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && courseDropdown.classList.contains('open')) {
+        closeCourseDropdown();
+        courseTrigger.focus();
     }
 });
 

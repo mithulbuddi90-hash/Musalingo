@@ -109,17 +109,26 @@
 
         // ---------- FILTER TABS ----------
         let activeFilter = 'all';
+        let audiencePickerOpen = false;
         const filterTabs = document.getElementById('filterTabs');
+        const audienceToggle = document.getElementById('audienceToggle');
+        const activeAudienceLabel = document.getElementById('activeAudienceLabel');
 
         function renderFilterTabs() {
             const tabs = [
-                { id: 'all', label: 'All courses' },
+                { id: 'all', label: 'All audiences' },
                 ...courseCatalog.map((g, i) => ({ id: String(i), label: g.audience }))
             ];
+            activeAudienceLabel.textContent = tabs.find(tab => tab.id === activeFilter)?.label || tabs[0].label;
+            filterTabs.hidden = !audiencePickerOpen;
+            audienceToggle.setAttribute('aria-expanded', String(audiencePickerOpen));
+            audienceToggle.querySelector('.audience-toggle-label').textContent = audiencePickerOpen
+                ? 'Hide audiences'
+                : 'Show audiences';
             filterTabs.innerHTML = tabs.map(t => `
                 <button class="filter-tab ${activeFilter === t.id ? 'active' : ''}"
-                        type="button" data-filter="${t.id}" role="tab"
-                        aria-selected="${activeFilter === t.id}">
+                        type="button" data-filter="${t.id}"
+                        aria-pressed="${activeFilter === t.id}">
                     ${t.label}
                 </button>
             `).join('');
@@ -127,12 +136,28 @@
             filterTabs.querySelectorAll('.filter-tab').forEach(btn => {
                 btn.addEventListener('click', () => {
                     activeFilter = btn.dataset.filter;
+                    audiencePickerOpen = false;
                     renderFilterTabs();
                     renderCatalog();
+                    audienceToggle.focus();
                     if (typeof SFX !== 'undefined') SFX.click();
                 });
             });
         }
+
+        audienceToggle.addEventListener('click', () => {
+            audiencePickerOpen = !audiencePickerOpen;
+            renderFilterTabs();
+            if (typeof SFX !== 'undefined') SFX.click();
+        });
+
+        filterTabs.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && audiencePickerOpen) {
+                audiencePickerOpen = false;
+                renderFilterTabs();
+                audienceToggle.focus();
+            }
+        });
 
         // ---------- COURSE CARD ----------
         // ── REAL LEARNER COUNT (fetches from Firestore) ──

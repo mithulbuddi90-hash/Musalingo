@@ -21,7 +21,12 @@
     const LANGUAGE_CODES = {
         English: 'en-US', Spanish: 'es-ES', French: 'fr-FR', German: 'de-DE',
         Italian: 'it-IT', Japanese: 'ja-JP', Hindi: 'hi-IN', Arabic: 'ar-SA',
-        Korean: 'ko-KR', Telugu: 'te-IN'
+        Korean: 'ko-KR', Telugu: 'te-IN', Assamese: 'as-IN', Bengali: 'bn-IN',
+        Bodo: 'brx-IN', Dogri: 'doi-IN', Gujarati: 'gu-IN', Kannada: 'kn-IN',
+        Kashmiri: 'ks-IN', Konkani: 'kok-IN', Maithili: 'mai-IN', Malayalam: 'ml-IN',
+        Manipuri: 'mni-IN', Marathi: 'mr-IN', Nepali: 'ne-IN', Odia: 'or-IN',
+        Punjabi: 'pa-IN', Sanskrit: 'sa-IN', Santali: 'sat-IN', Sindhi: 'sd-IN',
+        Tamil: 'ta-IN', Urdu: 'ur-IN'
     };
 
     // ---------- helpers ----------

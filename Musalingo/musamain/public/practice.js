@@ -441,11 +441,18 @@
     const MAX_WORDS = 1500;
     const LANGUAGE_CODES = {
         English: 'en-US', Spanish: 'es-ES', French: 'fr-FR', German: 'de-DE', Italian: 'it-IT',
-        Japanese: 'ja-JP', Hindi: 'hi-IN', Arabic: 'ar-SA', Korean: 'ko-KR', Telugu: 'te-IN'
+        Japanese: 'ja-JP', Hindi: 'hi-IN', Arabic: 'ar-SA', Korean: 'ko-KR', Telugu: 'te-IN',
+        Assamese: 'as-IN', Bengali: 'bn-IN', Bodo: 'brx-IN', Dogri: 'doi-IN', Gujarati: 'gu-IN',
+        Kannada: 'kn-IN', Kashmiri: 'ks-IN', Konkani: 'kok-IN', Maithili: 'mai-IN',
+        Malayalam: 'ml-IN', Manipuri: 'mni-IN', Marathi: 'mr-IN', Nepali: 'ne-IN',
+        Odia: 'or-IN', Punjabi: 'pa-IN', Sanskrit: 'sa-IN', Santali: 'sat-IN',
+        Sindhi: 'sd-IN', Tamil: 'ta-IN', Urdu: 'ur-IN'
     };
 
     function resolveLanguage(name) {
         const raw = String(name || '').trim();
+        const canonical = Object.keys(LANGUAGE_CODES).find(language => language.toLowerCase() === raw.toLowerCase());
+        if (canonical) return canonical;
         const table = [
             [/hindi|हिंदी|हिन्दी/i, 'Hindi'], [/telugu|తెలుగు/i, 'Telugu'], [/korean|한국어/i, 'Korean'],
             [/japanese|日本語|nihongo/i, 'Japanese'], [/arabic|العربية/i, 'Arabic'], [/spanish|español|espanol/i, 'Spanish'],

@@ -1245,9 +1245,9 @@
         }
 
         // ── Language courses ─────────────────────────────────────────
-        const vocabLanguage = LANGUAGE_SAMPLES[fallbackLanguage] ? fallbackLanguage : 'Spanish';
-        if (vocabLanguage !== fallbackLanguage) {
-            console.warn(`[Musalingo] No fallback vocabulary for "${fallbackLanguage}"; showing Spanish instead.`);
+        const vocabLanguage = fallbackLanguage;
+        if (!LANGUAGE_SAMPLES[vocabLanguage]) {
+            throw new Error(`Offline practice vocabulary is not available for ${fallbackLanguage}. Connect to the internet to generate this lesson.`);
         }
         const selectedSet = LANGUAGE_SAMPLES[vocabLanguage];
         const translations = ENGLISH_TRANSLATIONS[vocabLanguage];

@@ -532,8 +532,45 @@ window.MUSALINGO_CURRICULUM = (() => {
         [{ topic: 'Advanced Harmony' }, { topic: 'Counterpoint' }, { topic: 'Sonata Form' }, { topic: 'Analysis' }]
     ];
 
+    const additionalIndianLanguageNames = {
+        assamese: 'Assamese',
+        bodo: 'Bodo',
+        dogri: 'Dogri',
+        gujarati: 'Gujarati',
+        kashmiri: 'Kashmiri',
+        konkani: 'Konkani',
+        maithili: 'Maithili',
+        manipuri: 'Manipuri',
+        nepali: 'Nepali',
+        odia: 'Odia',
+        punjabi: 'Punjabi',
+        sanskrit: 'Sanskrit',
+        santali: 'Santali',
+        sindhi: 'Sindhi',
+        urdu: 'Urdu'
+    };
+    const sharedIndianLanguageTopics = [
+        ['Greetings', 'Numbers', 'Everyday words'],
+        ['Food and ordering', 'Getting around', 'Shopping', 'Daily routine'],
+        ['Making plans', 'At the hotel', 'Weather', 'Making friends'],
+        ['Past events', 'Future plans', 'Emotions', 'Opinions'],
+        ['Storytelling', 'Describing people', 'Describing places', 'Comparatives'],
+        ['Reading signs', 'Reading menus', 'Forms', 'Appointments'],
+        ['Debate basics', 'Agree and disagree', 'Problem solving', 'Summarizing']
+    ];
+    const additionalIndianLanguageUnits = Object.fromEntries(
+        Object.entries(additionalIndianLanguageNames).map(([id, name]) => [
+            id,
+            [
+                [`${name} script basics`, ...sharedIndianLanguageTopics[0]],
+                ...sharedIndianLanguageTopics.slice(1)
+            ].map(section => section.map(topic => ({ topic })))
+        ])
+    );
+
     const unitData = {
         ...languageUnits,
+        ...additionalIndianLanguageUnits,
         chess: chessUnits,
         math: mathUnits,
         music: musicUnits
@@ -550,6 +587,21 @@ window.MUSALINGO_CURRICULUM = (() => {
         bengali: ['Bengali', 'New', 'Learn Bengali script and practical everyday phrases.', '🇧🇩'],
         marathi: ['Marathi', 'New', 'Build everyday Marathi vocabulary and conversation skills.', '🇮🇳'],
         malayalam: ['Malayalam', 'New', 'Learn Malayalam script and useful daily phrases.', '🇮🇳'],
+        assamese: ['Assamese', 'New', 'Learn Assamese script and practical everyday conversation.', '🇮🇳'],
+        bodo: ['Bodo', 'New', 'Learn Bodo basics, useful phrases, and everyday conversation.', '🇮🇳'],
+        dogri: ['Dogri', 'New', 'Learn Dogri basics and practical everyday conversation.', '🇮🇳'],
+        gujarati: ['Gujarati', 'New', 'Learn Gujarati script and useful everyday phrases.', '🇮🇳'],
+        kashmiri: ['Kashmiri', 'New', 'Learn Kashmiri basics and practical everyday conversation.', '🇮🇳'],
+        konkani: ['Konkani', 'New', 'Learn Konkani basics and practical everyday conversation.', '🇮🇳'],
+        maithili: ['Maithili', 'New', 'Learn Maithili basics and practical everyday conversation.', '🇮🇳'],
+        manipuri: ['Manipuri', 'New', 'Learn Manipuri script and useful everyday phrases.', '🇮🇳'],
+        nepali: ['Nepali', 'New', 'Learn Nepali script and practical everyday conversation.', '🇮🇳'],
+        odia: ['Odia', 'New', 'Learn Odia script and useful everyday phrases.', '🇮🇳'],
+        punjabi: ['Punjabi', 'New', 'Learn Punjabi script and practical everyday conversation.', '🇮🇳'],
+        sanskrit: ['Sanskrit', 'New', 'Learn Sanskrit script, vocabulary, and foundational phrases.', '🇮🇳'],
+        santali: ['Santali', 'New', 'Learn Santali basics and practical everyday conversation.', '🇮🇳'],
+        sindhi: ['Sindhi', 'New', 'Learn Sindhi basics and practical everyday conversation.', '🇮🇳'],
+        urdu: ['Urdu', 'New', 'Learn Urdu script and useful everyday phrases.', '🇮🇳'],
         portuguese: ['Portuguese', 'New', 'Learn Portuguese for travel, work, and conversation.', '🇵🇹'],
         chinese: ['Chinese', 'New', 'Start learning Mandarin words, phrases, and tones.', '🇨🇳'],
         japanese: ['Japanese', 'New', 'Start with useful Japanese words and phrases for everyday conversations.', '🇯🇵'],
@@ -569,6 +621,7 @@ window.MUSALINGO_CURRICULUM = (() => {
     const prefixes = {
         // ── Indian languages ─────────────────────────────
         hindi: 'hi', telugu: 'te', tamil: 'ta', kannada: 'kn', bengali: 'bn', marathi: 'mr', malayalam: 'ml', gujarati: 'gu', punjabi: 'pa', odia: 'or', assamese: 'as',
+        bodo: 'brx', dogri: 'doi', kashmiri: 'ks', konkani: 'kok', maithili: 'mai', manipuri: 'mni', sanskrit: 'sa', santali: 'sat', sindhi: 'sd',
         // ── Asian languages ──────────────────────────────
         japanese: 'jp', korean: 'kr', chinese: 'zh', nepali: 'ne', urdu: 'ur',
         // ── European languages ───────────────────────────
