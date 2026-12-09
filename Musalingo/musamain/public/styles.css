@@ -148,6 +148,37 @@ body.dark-mode {
     border: 1px solid var(--border);
     background-color: var(--card);
     color: var(--text);
+    box-shadow: 0 16px 40px var(--shadow);
+}
+
+.auth-page input {
+    border-color: var(--border);
+    background-color: var(--panel-2);
+    color: var(--text);
+}
+
+.auth-page input::placeholder {
+    color: var(--muted);
+    opacity: 0.75;
+}
+
+.auth-page .demo-info,
+.auth-page .phone-box {
+    border: 1px solid var(--border);
+    background-color: var(--panel-2);
+    color: var(--text);
+}
+
+.auth-page .message.error {
+    border-color: #fecaca;
+    background-color: #fef2f2;
+    color: #b42318;
+}
+
+.auth-page .message.success {
+    border-color: #bbf7d0;
+    background-color: #f0fdf4;
+    color: #166534;
 }
 
 .auth-page .btn {
