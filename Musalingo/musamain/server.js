@@ -67,6 +67,41 @@ if (!firebaseProjectId || !firebaseClientEmail || !firebasePrivateKey) {
     }
 }
 
+async function bootstrapAdmin() {
+    const email = process.env.ADMIN_EMAIL?.trim();
+    if (!email) {
+        console.log('[admin-bootstrap] ADMIN_EMAIL is not set; skipping admin claim grant.');
+        return;
+    }
+
+    try {
+        let adminApp = firebaseAdminApp;
+        if (!adminApp) {
+            adminApp = getApps()[0] || null;
+            if (!adminApp) {
+                if (!firebaseProjectId || !firebaseClientEmail || !firebasePrivateKey) {
+                    throw new Error('Firebase Admin credentials are not configured.');
+                }
+                adminApp = initializeApp({
+                    credential: cert({
+                        projectId: firebaseProjectId,
+                        clientEmail: firebaseClientEmail,
+                        privateKey: firebasePrivateKey
+                    })
+                });
+            }
+            firebaseAdminApp = adminApp;
+        }
+
+        const auth = getAuth(adminApp);
+        const user = await auth.getUserByEmail(email);
+        await auth.setCustomUserClaims(user.uid, { ...user.customClaims, admin: true });
+        console.log(`[admin-bootstrap] Granted admin claim to ${email}.`);
+    } catch (error) {
+        console.error('[admin-bootstrap] Failed to grant admin claim:', error);
+    }
+}
+
 const app = express();
 app.use(express.json({ limit: '200kb' }));   // FIX: was 1mb — 200kb is plenty for chat/forms
 app.disable('x-powered-by');
@@ -1905,6 +1940,10 @@ function stopSelfPing() {
 // ============================================================
 //  START
 // ============================================================
+if (process.env.GRANT_ADMIN_ON_START === 'true') {
+    bootstrapAdmin();
+}
+
 const PORT = process.env.PORT || 3000;
 const server = app.listen(PORT, '0.0.0.0', () => {
     console.log(`🚀 Musalingo running → http://localhost:${PORT}/dashboard.html`);
