@@ -1,0 +1,22 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /dashboard.html
+Disallow: /lesson.html
+Disallow: /practice.html
+Disallow: /profile.html
+Disallow: /settings.html
+Disallow: /signin.html
+Disallow: /started.html
+Disallow: /forms.html
+Disallow: /friends.html
+Disallow: /matches.html
+Disallow: /quest.html
+Disallow: /sections.html
+Disallow: /shop.html
+Disallow: /sounds.html
+Disallow: /streak.html
+Disallow: /leaderboards.html
+Disallow: /offline.html
+
+Sitemap: https://musalingo.onrender.com/sitemap.xml
