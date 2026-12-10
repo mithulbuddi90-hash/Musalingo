@@ -135,6 +135,7 @@ window.Hearts = (() => {
         }
 
         saveProfile(profile);
+        window.SFX?.heartRestored?.();
 
         return {
             ok: true,
@@ -162,6 +163,7 @@ window.Hearts = (() => {
         }
 
         saveProfile(profile);
+        window.SFX?.heartsLost?.();
 
         return {
             changed: true,
@@ -206,6 +208,7 @@ window.Hearts = (() => {
         }
 
         saveProfile(profile);
+        window.SFX?.heartRestored?.();
 
         return {
             changed: true,

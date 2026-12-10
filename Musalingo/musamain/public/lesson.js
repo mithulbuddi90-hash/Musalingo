@@ -531,6 +531,7 @@ accuracyLabel.textContent = lessonText('accuracy');
 xpEarnedLabel.textContent = lessonText('xpEarned');
 backDashboardLink.textContent = lessonText('backDashboard');
 renderHeartGauge();
+playSound('lessonStart');
 
 // ═══════════════════════════════════════════════════════════
 //  EXIT CONFIRMATION
@@ -2414,7 +2415,8 @@ if (!course || !lesson) {
                     ? Math.round((results.filter((result) => result === true).length / attemptedCount) * 100)
                     : 100;
 
-                if (!savedTheme.noGamification) profile.xp = (Number(profile.xp) || 0) + rewardXp;
+                const xpBeforeLesson = Number(profile.xp) || 0;
+                if (!savedTheme.noGamification) profile.xp = xpBeforeLesson + rewardXp;
 
                 const streakBeforeLesson = Number(profile.streak) || 0;
                 if (!isReview) {
@@ -2498,6 +2500,8 @@ if (!course || !lesson) {
                 }
 
                 const totalXp = rewardXp + (accuracy === 100 && !isReview && !isCombineJump ? PERFECT_BONUS_XP : 0);
+                const previousLevel = Math.floor(xpBeforeLesson / 100) + 1;
+                const currentLevel = Math.floor((Number(profile.xp) || 0) / 100) + 1;
                 const questSystem = window.MUSALINGO_QUESTS;
                 if (typeof questSystem?.bumpDailyProgress === 'function') {
                     const bump = (field, amount) => {
@@ -2534,6 +2538,12 @@ if (!course || !lesson) {
                 clearBottomState();
                 if (accuracy >= 70) fireConfetti();
                 playSound('complete');
+                if (totalXp > 0 && !savedTheme.noGamification) {
+                    window.setTimeout(() => playSound('xpEarned'), 500);
+                }
+                if (currentLevel > previousLevel) {
+                    window.setTimeout(() => playSound('levelUp'), 900);
+                }
 
                 completionAccuracy.textContent = accuracy + '%';
                 completionXp.textContent = '+' + totalXp + (accuracy === 100 && !isReview && !isCombineJump ? ' (perfect!)' : '');

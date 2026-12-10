@@ -197,10 +197,12 @@ friendForm.addEventListener('submit', async (e) => {
         if (res.status === 'sent') {
             showMessage(`Request sent to ${res.targetName || email}.`, 'success');
             SFX.correct();
+            SFX.notification();
             emailInput.value = '';
         } else if (res.status === 'auto_accepted') {
             showMessage(`You and ${email} are now friends!`, 'success');
             SFX.correct();
+            SFX.notification();
             emailInput.value = '';
             renderFriends();
         } else if (res.status === 'already_friends') {
@@ -255,6 +257,7 @@ incomingList.addEventListener('click', async (e) => {
         try {
             await acceptFriendRequest(btn.dataset.req, myUid, btn.dataset.uid);
             SFX.correct();
+            SFX.notification();
             renderFriends();
         } catch (err) {
             console.error('[friends] acceptFriendRequest:', err);

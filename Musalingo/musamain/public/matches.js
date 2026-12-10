@@ -161,6 +161,7 @@ async function showMatchReward(outcome) {
             return;
         }
 
+        const xpBeforeMatch = Number(p.xp) || 0;
         Object.assign(p, result.profile || {});
         const earned = result.xpEarned > 0 ? `+${result.xpEarned} XP` : 'XP disabled';
         const streak = !result.streakEnabled
@@ -173,6 +174,9 @@ async function showMatchReward(outcome) {
         rewardMessage.textContent = `${earned} · ${streak}`;
         if (result.xpEarned > 0 && window.SFX?.xpEarned) SFX.xpEarned();
         if (result.streakAdvanced && window.SFX?.streak) SFX.streak();
+        if (Math.floor((Number(p.xp) || 0) / 100) > Math.floor(xpBeforeMatch / 100)) {
+            window.setTimeout(() => window.SFX?.levelUp?.(), 500);
+        }
     } catch (error) {
         console.error('[matches] Could not save chess match rewards.', error);
         rewardMessage.textContent = 'Could not save match rewards. Check your connection and try again later.';
