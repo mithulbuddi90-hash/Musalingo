@@ -68,6 +68,7 @@
 
     /* ---------- calendar ---------- */
     function renderCalendar() {
+        if (!calendarTitle || !calendarGrid) return;
         const year = calendarMonth.getFullYear();
         const month = calendarMonth.getMonth();
         const firstDay = new Date(year, month, 1).getDay();
@@ -198,5 +199,14 @@
         renderFriendStreaks();
     } catch (err) {
         console.error('[streak-page] boot failed:', err);
+        if (calendarTitle) {
+            calendarTitle.textContent = new Date().toLocaleDateString(undefined, {
+                month: 'long',
+                year: 'numeric'
+            });
+        }
+        if (calendarGrid) {
+            calendarGrid.textContent = 'Could not load the calendar. Please refresh the page.';
+        }
     }
 })();
