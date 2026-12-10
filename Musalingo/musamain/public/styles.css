@@ -63,6 +63,120 @@ body.dark-mode {
     color: var(--text);
 }
 
+.guest-progress-open {
+    overflow: hidden;
+}
+
+.guest-progress-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: rgba(15, 10, 30, 0.72);
+    backdrop-filter: blur(6px);
+}
+
+.guest-progress-dialog {
+    position: relative;
+    width: min(420px, 100%);
+    padding: 30px;
+    border: 1px solid rgba(236, 150, 199, 0.35);
+    border-radius: 22px;
+    background: var(--card);
+    color: var(--text);
+    box-shadow: 0 24px 70px rgba(15, 10, 30, 0.35);
+    text-align: center;
+}
+
+.guest-progress-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--panel-2);
+    color: var(--text);
+    font-size: 1.35rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.guest-progress-icon {
+    display: grid;
+    place-items: center;
+    width: 58px;
+    height: 58px;
+    margin: 0 auto 16px;
+    border-radius: 18px;
+    background: var(--accent-soft);
+    font-size: 1.75rem;
+}
+
+.guest-progress-dialog h2 {
+    margin: 0 0 10px;
+    font-size: 1.45rem;
+}
+
+.guest-progress-dialog p {
+    margin: 0;
+    color: var(--muted);
+    line-height: 1.55;
+}
+
+.guest-progress-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.guest-progress-sign-in,
+.guest-progress-later {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.guest-progress-sign-in {
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: #fff;
+    text-decoration: none;
+}
+
+.guest-progress-later {
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text);
+}
+
+.guest-progress-close:hover,
+.guest-progress-close:focus-visible,
+.guest-progress-later:hover,
+.guest-progress-later:focus-visible {
+    border-color: var(--accent);
+}
+
+@media (max-width: 420px) {
+    .guest-progress-dialog {
+        padding: 26px 20px 20px;
+    }
+
+    .guest-progress-actions {
+        grid-template-columns: 1fr;
+    }
+}
+
 .dark-mode .card,
 .dark-mode .panel,
 .dark-mode .shell,

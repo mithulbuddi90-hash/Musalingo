@@ -350,9 +350,12 @@ app.get('/api/admin/telemetry/summary', async (req, res) => {
     const days = Number.isFinite(parsedDays) ? Math.min(90, Math.max(1, parsedDays)) : 14;
     const now = new Date();
     const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - days + 1));
+    const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - 29));
+    const queryStart = start < monthStart ? start : monthStart;
+    const today = now.toISOString().slice(0, 10);
     try {
         const snapshot = await getFirestore(firebaseAdminApp).collection('telemetry')
-            .where('ts', '>=', start)
+            .where('ts', '>=', queryStart)
             .where('ts', '<=', now)
             .orderBy('ts', 'asc')
             .limit(50000)
@@ -367,6 +370,8 @@ app.get('/api/admin/telemetry/summary', async (req, res) => {
         const practiceModes = {};
         const chessOutcomes = { won: 0, lost: 0, drawn: 0 };
         const uniqueUsers = new Set();
+        const dailyActiveUsers = new Set();
+        const monthlyActiveUsers = new Set();
         const counts = {
             events: 0, lessonStarted: 0, lessonFinished: 0, lessonAbandoned: 0,
             coachOpens: 0, coachMessages: 0, coachErrors: 0,
@@ -375,13 +380,18 @@ app.get('/api/admin/telemetry/summary', async (req, res) => {
         snapshot.forEach(doc => {
             const item = doc.data();
             const dateValue = item.ts?.toDate ? item.ts.toDate() : new Date(item.ts);
-            const day = daily.get(dateValue.toISOString().slice(0, 10));
+            const dateKey = dateValue.toISOString().slice(0, 10);
+            const day = daily.get(dateKey);
             counts.events++;
             if (day) {
                 day.events++;
                 if (item.uid) day.uniqueUsers.add(item.uid);
             }
-            if (item.uid) uniqueUsers.add(item.uid);
+            if (item.uid) {
+                uniqueUsers.add(item.uid);
+                monthlyActiveUsers.add(item.uid);
+                if (dateKey === today) dailyActiveUsers.add(item.uid);
+            }
             const props = item.props || {};
             if (item.event === 'lesson_started') counts.lessonStarted++;
             if (item.event === 'lesson_finished') counts.lessonFinished++;
@@ -405,9 +415,16 @@ app.get('/api/admin/telemetry/summary', async (req, res) => {
         const dailyRows = Array.from(daily.values(), row => ({
             date: row.date, events: row.events, uniqueUsers: row.uniqueUsers.size
         }));
+        const dau = dailyActiveUsers.size;
+        const mau = monthlyActiveUsers.size;
         return res.json({
             days,
             totals: { events: counts.events, uniqueUsers: uniqueUsers.size },
+            activeUsers: {
+                dau,
+                mau,
+                stickiness: mau ? dau / mau : 0
+            },
             daily: dailyRows,
             questionTypes,
             lessonDropoff: {

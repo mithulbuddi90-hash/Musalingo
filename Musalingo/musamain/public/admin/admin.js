@@ -66,6 +66,9 @@ function renderTelemetry(data) {
     [
         ['Events', data.totals.events],
         ['Unique users', data.totals.uniqueUsers],
+        ['DAU', data.activeUsers.dau],
+        ['MAU', data.activeUsers.mau],
+        ['DAU / MAU', `${Math.round(data.activeUsers.stickiness * 100)}%`],
         ['Lessons finished', data.lessonDropoff.finished],
         ['Coach messages', data.coach.messages]
     ].forEach(([label, value]) => {
