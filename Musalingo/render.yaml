@@ -75,3 +75,13 @@ services:
         sync: false
       - key: EMAIL_TO
         sync: false
+
+      # Optional fallback email provider for feedback forms
+      - key: FORM_EMAILJS_SERVICE_ID
+        sync: false
+      - key: FORM_EMAILJS_TEMPLATE_ID
+        sync: false
+      - key: FORM_EMAILJS_PUBLIC_KEY
+        sync: false
+      - key: FORM_EMAILJS_PRIVATE_KEY
+        sync: false

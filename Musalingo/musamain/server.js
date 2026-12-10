@@ -1814,44 +1814,117 @@ app.post('/api/send-form', async (req, res) => {
     const emailUser = process.env.EMAIL_USER;
     const emailPass = (process.env.EMAIL_PASS || '').replace(/\s+/g, '');
     const emailTo = process.env.EMAIL_TO || emailUser;
+    const formEmailjsServiceId = process.env.FORM_EMAILJS_SERVICE_ID;
+    const formEmailjsTemplateId = process.env.FORM_EMAILJS_TEMPLATE_ID;
+    const formEmailjsPublicKey = process.env.FORM_EMAILJS_PUBLIC_KEY;
+    const formEmailjsPrivateKey = process.env.FORM_EMAILJS_PRIVATE_KEY;
+    const submission = {
+        title,
+        type,
+        content,
+        createdAt: new Date(),
+        emailSent: false,
+        deliveryAttempts: []
+    };
+    let submissionRef = null;
 
-    // FIX: return honest 503 instead of fake success
-    if (!emailUser || !emailPass) {
-        console.error('[Email] EMAIL_USER or EMAIL_PASS not set in environment. Form cannot be emailed.');
-        return res.status(503).json({
-            success: false,
-            emailSent: false,
-            error: 'Email not configured on server. Set EMAIL_USER and EMAIL_PASS in the environment.'
+    if (firebaseAdminApp) {
+        try {
+            submissionRef = getFirestore(firebaseAdminApp).collection('formSubmissions').doc();
+            await submissionRef.set(submission);
+        } catch (error) {
+            console.error('[Forms] Could not store submission in Firestore:', error.message || error);
+            submissionRef = null;
+        }
+    }
+
+    const emailProviders = [];
+    if (emailUser && emailPass) {
+        emailProviders.push({
+            name: 'gmail',
+            send: async () => {
+                const transporter = nodemailer.createTransport({
+                    service: 'gmail',
+                    auth: { user: emailUser, pass: emailPass }
+                });
+                await transporter.sendMail({
+                    from: `"Musalingo Forms" <${emailUser}>`,
+                    to: emailTo,
+                    subject: `Musalingo Form: [${type}] ${title}`,
+                    text: `You received a new form submission from Musalingo.\n\nTitle: ${title}\nType: ${type}\n\nContent:\n${content}`,
+                    html: `
+                        <h2>New Form Submission</h2>
+                        <p><strong>Title:</strong> ${escapeHtml(title)}</p>
+                        <p><strong>Type:</strong> ${escapeHtml(type)}</p>
+                        <p><strong>Content:</strong></p>
+                        <p style="white-space: pre-wrap; background: #f3f4f6; padding: 10px; border-radius: 8px;">${escapeHtml(content)}</p>
+                    `
+                });
+            }
+        });
+    }
+    if (formEmailjsServiceId && formEmailjsTemplateId && formEmailjsPublicKey && formEmailjsPrivateKey) {
+        emailProviders.push({
+            name: 'emailjs',
+            send: () => emailjs.send(
+                formEmailjsServiceId,
+                formEmailjsTemplateId,
+                { title, type, content, message: content },
+                { publicKey: formEmailjsPublicKey, privateKey: formEmailjsPrivateKey }
+            )
         });
     }
 
-    const transporter = nodemailer.createTransport({
-        service: 'gmail',
-        auth: { user: emailUser, pass: emailPass }
-    });
-
-    const mailOptions = {
-        from: `"Musalingo Forms" <${emailUser}>`,
-        to: emailTo,
-        subject: `Musalingo Form: [${type}] ${title}`,
-        text: `You received a new form submission from Musalingo.\n\nTitle: ${title}\nType: ${type}\n\nContent:\n${content}`,
-        html: `
-            <h2>New Form Submission</h2>
-            <p><strong>Title:</strong> ${escapeHtml(title)}</p>
-            <p><strong>Type:</strong> ${escapeHtml(type)}</p>
-            <p><strong>Content:</strong></p>
-            <p style="white-space: pre-wrap; background: #f3f4f6; padding: 10px; border-radius: 8px;">${escapeHtml(content)}</p>
-        `
-    };
-
-    try {
-        await transporter.sendMail(mailOptions);
-        console.log(`[Email] Form sent: ${title}`);
-        res.json({ success: true, emailSent: true, message: 'Email sent successfully' });
-    } catch (error) {
-        console.error('[Email] Failed to send:', error.message || error);
-        res.status(500).json({ success: false, emailSent: false, error: 'Failed to send email. Check Render logs.' });
+    for (const provider of emailProviders) {
+        try {
+            await provider.send();
+            if (submissionRef) {
+                await submissionRef.update({
+                    emailSent: true,
+                    emailProvider: provider.name,
+                    deliveredAt: new Date()
+                }).catch(error => {
+                    console.warn('[Forms] Could not update delivery status:', error.message || error);
+                });
+            }
+            console.log(`[Forms] Submission emailed via ${provider.name}: ${title}`);
+            return res.json({
+                success: true,
+                emailSent: true,
+                stored: Boolean(submissionRef),
+                provider: provider.name,
+                message: 'Form sent successfully'
+            });
+        } catch (error) {
+            console.error(`[Forms] ${provider.name} failed:`, error?.text || error?.message || error);
+            if (submissionRef) {
+                submission.deliveryAttempts.push({
+                    provider: provider.name,
+                    failedAt: new Date(),
+                    error: String(error?.text || error?.message || error).slice(0, 500)
+                });
+                await submissionRef.update({
+                    deliveryAttempts: submission.deliveryAttempts
+                }).catch(() => { });
+            }
+        }
     }
+
+    if (submissionRef) {
+        return res.json({
+            success: true,
+            emailSent: false,
+            stored: true,
+            message: 'Form saved successfully. Email delivery is temporarily unavailable.'
+        });
+    }
+
+    return res.status(503).json({
+        success: false,
+        emailSent: false,
+        stored: false,
+        error: 'Form delivery is unavailable. Please try again later.'
+    });
 });
 
 // ============================================================

@@ -178,8 +178,10 @@
                 : prev + (Number(amount) || 0);
 
             localStorage.setItem(QUEST_STORAGE_KEY, JSON.stringify(profile));
+            return profile;
         } catch (err) {
             console.warn('[quest] bumpDailyProgress failed:', err);
+            return null;
         }
     }
 

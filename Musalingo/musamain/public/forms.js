@@ -75,20 +75,16 @@
 
             const result = await response.json().catch(() => ({}));
 
-            // Server returns 503 + { emailSent:false } when EMAIL_USER/EMAIL_PASS
-            // are missing. Treat that as a soft failure, not a hard error.
-            const emailNotConfigured = result.emailSent === false || response.status === 503;
-
-            if (!response.ok && !emailNotConfigured) {
+            if (!response.ok) {
                 throw new Error(result.error || 'Server error');
             }
 
-            if (emailNotConfigured) {
+            if (result.emailSent === false) {
                 showMessage(
                     savedLocally
-                        ? 'Saved locally. Email delivery is not configured on the server.'
-                        : 'Email delivery is not configured, and the form could not be saved locally.',
-                    savedLocally ? 'success' : 'error'
+                        ? 'Saved locally and on the server. Email delivery is temporarily unavailable.'
+                        : 'Saved on the server. Email delivery is temporarily unavailable.',
+                    'success'
                 );
                 if (savedLocally) {
                     form.reset();
