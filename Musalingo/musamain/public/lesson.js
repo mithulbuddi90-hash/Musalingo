@@ -226,6 +226,24 @@ function loadProfile() {
 }
 function saveProfile(p) { localStorage.setItem('MusalingoProfile', JSON.stringify(p)); }
 
+async function syncProfileToAccount(profile) {
+    const isGuest = localStorage.getItem('MusalingoGuest') === 'true';
+    const isSignedIn = localStorage.getItem('MusalingoLoggedIn') === 'true';
+    if (isGuest || !isSignedIn) return;
+
+    try {
+        const { auth, upsertSignedInUserDocument } = await import('./firebase.js');
+        if (!auth.currentUser) return;
+        await upsertSignedInUserDocument(
+            auth.currentUser.uid,
+            auth.currentUser.email || auth.currentUser.phoneNumber || `${auth.currentUser.uid}@auth.local`,
+            profile
+        );
+    } catch (error) {
+        console.error('[lesson] Could not sync lesson progress to the account:', error);
+    }
+}
+
 const HEART_CAP = 5;
 const HEART_REFILL_INTERVAL = 30 * 60 * 1000;
 const profile = loadProfile();
@@ -269,6 +287,8 @@ const hintBtn = document.getElementById('hintBtn');
 const completionPanel = document.getElementById('completionPanel');
 const completionAccuracy = document.getElementById('completionAccuracy');
 const completionXp = document.getElementById('completionXp');
+const completionHearts = document.getElementById('completionHearts');
+const completionSubtitle = document.getElementById('completionSubtitle');
 const heartGauge = document.getElementById('heartGauge');
 const heartGaugeCount = document.getElementById('heartGaugeCount');
 const promptHeading = document.getElementById('promptHeading');
@@ -964,8 +984,10 @@ if (!course || !lesson) {
 
                 completionPanel.hidden = false;
                 completionHeading.textContent = lessonText('outOfHearts');
+                completionSubtitle.textContent = 'Review your progress and try again when your hearts are ready.';
                 completionAccuracy.textContent = `${Math.round(currentAccuracy() * 100)}%`;
                 completionXp.textContent = '+0';
+                completionHearts.textContent = '❤️ 0';
 
                 // Replace the "Back to dashboard" button with heart-gate actions
                 const statsEl = completionPanel.querySelector('.completion-stats');
@@ -2488,6 +2510,7 @@ if (!course || !lesson) {
                     profile.diamonds = (Number(profile.diamonds) || 0) + PERFECT_BONUS_XP;
                     saveProfile(profile);
                 }
+                syncProfileToAccount(profile);
                 clearBottomState();
                 if (accuracy >= 70) fireConfetti();
                 playSound('complete');
@@ -2495,6 +2518,10 @@ if (!course || !lesson) {
                 const totalXp = rewardXp + (accuracy === 100 && !isReview && !isCombineJump ? PERFECT_BONUS_XP : 0);
                 completionAccuracy.textContent = accuracy + '%';
                 completionXp.textContent = '+' + totalXp + (accuracy === 100 && !isReview && !isCombineJump ? ' (perfect!)' : '');
+                completionHearts.textContent = `❤️ ${profile.hearts}`;
+                completionSubtitle.textContent = savedTheme.noGamification
+                    ? 'Your learning progress has been saved.'
+                    : 'You finished the lesson. Great work!';
                 (function(){
                     const old=completionPanel.querySelector('.missed-summary'); if(old)old.remove();
                     const html=buildMissedSummary();

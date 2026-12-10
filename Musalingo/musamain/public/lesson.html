@@ -14,7 +14,7 @@
     <meta name="apple-mobile-web-app-title" content="Musalingo">
     <meta name="description" content="Musalingo — free, open source language learning. Cheaper than chai.">
 
-        <link rel="stylesheet" href="lesson-inline.css">
+        <link rel="stylesheet" href="lesson-inline.css?v=2">
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="lesson.css">
 </head>
@@ -68,6 +68,7 @@
 
         <div class="completion-panel" id="completionPanel" hidden>
             <h2 id="completionHeading">Lesson complete!</h2>
+            <p class="completion-subtitle" id="completionSubtitle">You finished the lesson.</p>
             <div class="completion-stats">
                 <div class="completion-stat">
                     <strong id="completionAccuracy">0%</strong>
@@ -76,6 +77,10 @@
                 <div class="completion-stat">
                     <strong id="completionXp">+20</strong>
                     <span id="xpEarnedLabel">XP earned</span>
+                </div>
+                <div class="completion-stat">
+                    <strong id="completionHearts">❤️ 5</strong>
+                    <span id="heartsRemainingLabel">Hearts left</span>
                 </div>
             </div>
             <a class="btn" id="backDashboardLink" href="dashboard.html">Continue</a>
