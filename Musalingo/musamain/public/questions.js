@@ -1209,6 +1209,10 @@
         const fallbackTopic = String(topic || 'daily practice');
         const numberOfQuestions = Math.max(0, Math.floor(Number(count)) || 0);
 
+        if (options.lessonKind === 'sounds' || options.lessonKind === 'letters') {
+            return generateLanguageSkillQuestions(normalizedLanguage, options.lessonKind, numberOfQuestions);
+        }
+
         // ── Chess ────────────────────────────────────────────────────
         if (fallbackLanguage === 'Chess') {
             const generated = options.generateChessQuestions?.(numberOfQuestions, 1, fallbackTopic, options.unitIndex);
@@ -1257,7 +1261,9 @@
             words: ['multiple-choice', 'match-pairs'],
             listening: ['listen'],
             speaking: ['speak'],
-            speed: ['multiple-choice', 'listen']
+            speed: ['multiple-choice', 'listen'],
+            sounds: ['listen', 'spell', 'speak', 'match-pairs', 'multiple-choice'],
+            letters: ['multiple-choice', 'listen', 'spell', 'match-pairs']
         };
 
         // Base rotation: include 'translate' for all language courses (Part 8)
@@ -1344,6 +1350,75 @@
         });
     }
 
+    function generateLanguageSkillQuestions(language, skillKind, count) {
+        const courseId = String(language || 'English').trim().toLowerCase();
+        const data = globalThis.MusalingoLanguagePracticeData?.get(courseId)
+            || { letters: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''), phrases: ['hello', 'thank you', 'please', 'how are you?', 'goodbye'] };
+        const items = skillKind === 'letters' ? data.letters : data.phrases;
+        const types = skillKind === 'letters'
+            ? ['multiple-choice', 'listen', 'spell', 'match-pairs']
+            : ['listen', 'spell', 'speak', 'match-pairs', 'multiple-choice'];
+
+        return Array.from({ length: Math.max(0, count) }, (_, index) => {
+            const item = items[index % items.length];
+            const distractors = Array.from({ length: 3 }, (_, offset) =>
+                items[(index + offset + 1) % items.length]
+            );
+            const type = types[index % types.length];
+
+            if (type === 'multiple-choice') {
+                return {
+                    type,
+                    question: skillKind === 'letters' ? 'Which letter is shown?' : 'Which phrase is shown?',
+                    phrase: item,
+                    answer: item,
+                    distractors,
+                    hint: skillKind === 'letters' ? 'Listen for the letter and choose it.' : 'Listen for the phrase and choose it.'
+                };
+            }
+            if (type === 'listen') {
+                return {
+                    type,
+                    phrase: item,
+                    answer: item,
+                    distractors,
+                    pronunciationMap: Object.fromEntries([item, ...distractors].map(value => [value, value])),
+                    hint: skillKind === 'letters' ? 'Listen for the letter.' : 'Listen for the phrase.'
+                };
+            }
+            if (type === 'spell') {
+                return {
+                    type,
+                    phrase: item,
+                    answer: item,
+                    hint: skillKind === 'letters' ? 'Listen and type the letter.' : 'Listen and type the phrase.'
+                };
+            }
+            if (type === 'speak') {
+                return {
+                    type,
+                    phrase: item,
+                    answer: item,
+                    english: item,
+                    hint: 'Say the phrase aloud.'
+                };
+            }
+
+            const pairs = Array.from({ length: Math.min(4, items.length) }, (_, offset) => {
+                const value = items[(index + offset) % items.length];
+                return {
+                    left: value,
+                    right: skillKind === 'letters' ? `Letter ${((index + offset) % items.length) + 1}` : `Phrase ${((index + offset) % items.length) + 1}`
+                };
+            });
+            return {
+                type: 'match-pairs',
+                pairs,
+                hint: skillKind === 'letters' ? 'Match each letter with its position.' : 'Match each phrase with its position.'
+            };
+        });
+    }
+
     // ═══════════════════════════════════════════════════════════════════
     //  PUBLIC API
     // ═══════════════════════════════════════════════════════════════════
@@ -1352,6 +1427,7 @@
         englishTranslations: ENGLISH_TRANSLATIONS,
         translateBanks: TRANSLATE_BANKS,
         generateFallbackQuestions,
+        generateLanguageSkillQuestions,
         generateTranslateQuestions,
         generateMusicQuestions,
         resolveFallbackLanguage,

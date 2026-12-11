@@ -177,6 +177,34 @@
         .footer a { color: var(--accent-dark); text-decoration: none; font-weight: 700; }
         .footer a:hover { text-decoration: underline; }
 
+        .page-nav {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .back-link {
+            padding: 10px 14px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            background: var(--card);
+            color: var(--text);
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .back-link:hover {
+            border-color: var(--accent);
+        }
+
+        .player-status {
+            min-height: 24px;
+            margin: 14px 0 0;
+            color: var(--muted);
+            font-weight: 700;
+        }
+
         @media (max-width: 620px) {
             body { padding: 14px 12px 40px; }
             .section { padding: 16px; }
@@ -189,5 +217,7 @@
             .lp-stats { gap: 10px; }
             .lp-chess-layout { grid-template-columns: 1fr; }
             .lp-chess-board-wrap .board-container { margin: 0 auto; }
+            .page-nav { flex-direction: column; }
+            .back-link { text-align: center; }
         }
     

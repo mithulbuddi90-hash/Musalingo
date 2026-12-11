@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="icon" type="image/png" href="icons/logo.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Letters - Musalingo</title>
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#EC96C7">
+    <meta name="description" content="Learn and hear the letters in your active Musalingo language course.">
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="language-practice.css">
+</head>
+<body>
+    <main class="practice-page">
+        <nav class="page-nav" aria-label="Page navigation">
+            <a class="back-link" id="backLink" href="dashboard.html">← Back to dashboard</a>
+            <span class="course-chip"><span aria-hidden="true">🔤</span><span id="courseName">Your course</span></span>
+        </nav>
+
+        <header class="hero">
+            <div>
+                <p class="eyebrow">Alphabet practice</p>
+                <h1>Learn the letters</h1>
+                <p class="hero-copy">Tap each letter to hear its pronunciation and get familiar with the writing system.</p>
+                <a class="primary-btn practice-link" id="practiceLink" href="lesson.html">Practice letters</a>
+            </div>
+            <div class="hero-art" aria-hidden="true">Aあ</div>
+        </header>
+
+        <section class="section" aria-labelledby="lettersTitle">
+            <div class="section-heading">
+                <div>
+                    <h2 id="lettersTitle">Your alphabet</h2>
+                    <p>Tap a letter to hear it.</p>
+                </div>
+            </div>
+            <div class="practice-grid" id="letterGrid"></div>
+            <p class="status" id="speechStatus" aria-live="polite"></p>
+        </section>
+    </main>
+
+    <script src="audience.js"></script>
+    <script src="course-curriculum.js?v=2"></script>
+    <script src="sounds.js"></script>
+    <script src="letters-page.js?v=2"></script>
+    <script src="theme.js"></script>
+    <script src="bloat.js"></script>
+    <script src="pwa.js" defer></script>
+</body>
+</html>

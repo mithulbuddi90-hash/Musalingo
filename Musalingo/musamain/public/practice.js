@@ -128,6 +128,8 @@
         { mode: 'words', icon: '📚', title: 'Words', desc: 'Build vocabulary with quick translation rounds.', color: '#a560e8', tag: null, progressLabel: 'Vocabulary review', progressValue: '5 min', progressPct: 42 },
         { mode: 'listening', icon: '🎧', title: 'Listening', desc: 'Listen closely and choose the phrase you hear.', color: '#1cb0f6', tag: null, progressLabel: 'Audio practice', progressValue: '5 rounds', progressPct: 35 },
         { mode: 'speaking', icon: '🎙️', title: 'Speaking', desc: 'Say it out loud and practice your pronunciation.', color: '#ff4b4b', tag: null, progressLabel: 'Speaking practice', progressValue: '5 rounds', progressPct: 20 },
+        { mode: 'sounds', icon: '🔊', title: 'Sounds', desc: 'Practice phrases with listen, spell, and speaking drills.', color: '#00b8a9', tag: null, progressLabel: 'Sound practice', progressValue: '5 rounds', progressPct: 45 },
+        { mode: 'letters', icon: '🔤', title: 'Letters', desc: 'Recognize, listen to, and spell the letters in your language.', color: '#ff9600', tag: null, progressLabel: 'Letter practice', progressValue: '5 rounds', progressPct: 40 },
         { mode: 'speed', icon: '⚡', title: 'Quick practice', desc: 'How many can you get right before the timer runs out?', color: '#58a700', tag: '60 seconds', progressLabel: 'Fast recall', progressValue: 'Timed', progressPct: 64 },
         { mode: 'mixed', icon: '🔄', title: 'Mixed review', desc: 'A little bit of everything, adapted to keep you learning.', color: '#ec75aa', tag: null, progressLabel: 'All skills', progressValue: '5 rounds', progressPct: 55 }
     ];
@@ -228,11 +230,11 @@
             const isLatin = ['spanish', 'french', 'german', 'italian', 'english', 'portuguese', 'dutch', 'latin', 'swahili'].includes(courseId);
             if (isLatin) {
                 if (label.textContent !== 'Sounds') label.textContent = 'Sounds';
-                item.href = 'coming-soon.html?feature=sounds';
+                item.href = `sounds.html?courseId=${encodeURIComponent(courseId)}`;
                 window.MUSALINGO_ICONS?.replaceContainer(icon, 'icons/sounds.svg', 'Sounds');
             } else if (courseId) {
                 if (label.textContent !== 'Letters') label.textContent = 'Letters';
-                item.href = 'coming-soon.html?feature=letters';
+                item.href = `letters.html?courseId=${encodeURIComponent(courseId)}`;
                 window.MUSALINGO_ICONS?.replaceContainer(icon, 'icons/letters.svg', 'Letters');
             }
         }
@@ -408,7 +410,10 @@
 
         // Find a lesson to use as the "container" for the review
         const lessons = Array.isArray(course.lessons) ? course.lessons.filter(l => l && l.id) : [];
-        let lesson = lessons.find(l => !l.completed) || lessons[0];
+        const skillLessonKind = mode === 'sounds' || mode === 'letters' ? mode : null;
+        let lesson = skillLessonKind
+            ? lessons.find(l => l.kind === skillLessonKind)
+            : lessons.find(l => !l.completed) || lessons[0];
         if (!lesson) {
             window.location.href = `dashboard.html?courseId=${encodeURIComponent(course.id)}`;
             return;

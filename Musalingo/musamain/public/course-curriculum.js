@@ -568,9 +568,23 @@ window.MUSALINGO_CURRICULUM = (() => {
         ])
     );
 
+    const languageUnitsWithSkills = Object.fromEntries(
+        Object.entries({ ...languageUnits, ...additionalIndianLanguageUnits }).map(([courseId, sections]) => [
+            courseId,
+            sections.map((section, sectionIndex) =>
+                sectionIndex === 0
+                    ? [
+                        { topic: 'Sounds', kind: 'sounds' },
+                        { topic: 'Letters', kind: 'letters' },
+                        ...section
+                    ]
+                    : section
+            )
+        ])
+    );
+
     const unitData = {
-        ...languageUnits,
-        ...additionalIndianLanguageUnits,
+        ...languageUnitsWithSkills,
         chess: chessUnits,
         math: mathUnits,
         music: musicUnits
@@ -1014,6 +1028,8 @@ window.MUSALINGO_CURRICULUM = (() => {
         }
 
         if (courseId === 'math') return ['➕', '✖️', '➖', '➗'][index % 4];
+        if (kind === 'sounds') return '🔊';
+        if (kind === 'letters') return '🔤';
 
         if (index === 0) return '✦';
         return courses[courseId]?.icon || '★';

@@ -150,11 +150,11 @@
                 if (latinLanguages.includes(courseId)) {
                     if (label.textContent !== 'Sounds') label.textContent = 'Sounds';
                     replaceContainer(icon, 'icons/sounds.svg', 'Sounds');
-                    item.href = 'coming-soon.html?feature=sounds';
+                    item.href = `sounds.html?courseId=${encodeURIComponent(courseId)}`;
                 } else if (courseId) {
                     if (label.textContent !== 'Letters') label.textContent = 'Letters';
                     replaceContainer(icon, 'icons/letters.svg', 'Letters');
-                    item.href = 'coming-soon.html?feature=letters';
+                    item.href = `letters.html?courseId=${encodeURIComponent(courseId)}`;
                 }
             }
             item.hidden = false;

@@ -7,7 +7,7 @@
    - Falls back to /offline.html when a page isn't cached
    ============================================================ */
 
-const CACHE_VERSION = 'musalingo-v60';  // Update this to force a new cache
+const CACHE_VERSION = 'musalingo-v65';  // Update this to force a new cache
 
 const APP_SHELL = [
     '/',
@@ -63,6 +63,8 @@ const APP_SHELL = [
     '/practice.html',
     '/practice.js',
     '/sounds.html',
+    '/player.html',
+    '/letters.html',
     '/manifest.json',
     '/chessboard.css',
     '/chessboard.js',
@@ -109,6 +111,10 @@ const APP_SHELL = [
     '/signin-auth.js',
     '/sounds.css',
     '/sounds-page.js',
+    '/player.js',
+    '/letters-page.js',
+    '/language-practice.css',
+    '/language-practice-data.js',
     '/started.css',
     '/started.js',
     '/started-auth.js',

@@ -1,245 +1,65 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <link rel="icon" type="image/png" href="/icons/logo.png">
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Sound Player - Musalingo</title>
+    <link rel="icon" type="image/png" href="icons/logo.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sounds - Musalingo</title>
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#EC96C7">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="Musalingo">
-    <meta name="description" content="Musalingo sound test bench — hear every SFX and pronunciation voice.">
+    <meta name="description" content="Listen to and practice sounds and phrases in your active Musalingo course.">
     <meta name="robots" content="noindex, nofollow">
     <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="chessboard.css">
-        <link rel="stylesheet" href="sounds.css">
+    <link rel="stylesheet" href="language-practice.css">
 </head>
 <body>
-<div class="page">
+    <main class="practice-page">
+        <nav class="page-nav" aria-label="Page navigation">
+            <a class="back-link" id="backLink" href="dashboard.html">← Back to dashboard</a>
+            <span class="course-chip"><span aria-hidden="true">🎧</span><span id="courseName">Your course</span></span>
+        </nav>
 
-    <header class="hero">
-        <h1>🔊 Sound Player</h1>
-        <p>Every sound and voice in Musalingo, in one place.</p>
-    </header>
-
-    <div class="status-bar">
-        <span class="status-pill" id="statusSfx">SFX: checking…</span>
-        <span class="status-pill" id="statusSound">Sound: checking…</span>
-        <span class="status-pill" id="statusCtx">AudioContext: checking…</span>
-        <span class="status-pill" id="statusTTS">TTS: checking…</span>
-    </div>
-
-    <!-- ── UI SOUNDS ── -->
-    <section class="section">
-        <h2><span>👆 UI Sounds</span><span class="desc">Generic feedback</span></h2>
-        <div class="grid">
-            <button class="sound-btn" data-sfx="correct">
-                <span class="emoji">✅</span><span class="label">Correct<span class="sub">Two-note ding</span></span>
-            </button>
-            <button class="sound-btn" data-sfx="wrong">
-                <span class="emoji">❌</span><span class="label">Wrong<span class="sub">Two-tone buzzer</span></span>
-            </button>
-            <button class="sound-btn" data-sfx="complete">
-                <span class="emoji">🎉</span><span class="label">Complete<span class="sub">Four-note fanfare</span></span>
-            </button>
-            <button class="sound-btn" data-sfx="error">
-                <span class="emoji">⚠️</span><span class="label">Error<span class="sub">Generic buzz</span></span>
-            </button>
-            <button class="sound-btn" data-sfx="click">
-                <span class="emoji">🖱️</span><span class="label">Click<span class="sub">Short UI blip</span></span>
-            </button>
-            <button class="sound-btn" data-sfx="tap">
-                <span class="emoji">👆</span><span class="label">Tap<span class="sub">Piece select</span></span>
-            </button>
-            <button class="sound-btn" data-sfx="heartsLost">
-                <span class="emoji">💔</span><span class="label">Hearts Lost<span class="sub">Descending "aww"</span></span>
-            </button>
-            <button class="sound-btn" data-sfx="gemEarned">
-                <span class="emoji">💎</span><span class="label">Gem Earned<span class="sub">Sparkly high chime</span></span>
-            </button>
-        </div>
-    </section>
-
-    <!-- ── MATCH-PAIRS SOUNDS (new) ── -->
-    <section class="section">
-        <h2><span>🔗 Match-Pairs Sounds</span><span class="desc">New in v4 — lighter than the full correct/wrong</span></h2>
-        <div class="grid">
-            <button class="sound-btn" data-sfx="matchCorrect">
-                <span class="emoji">🟢</span>
-                <span class="label">Pair Matched<span class="sub">Soft ascending chime</span></span>
-            </button>
-            <button class="sound-btn" data-sfx="matchWrong">
-                <span class="emoji">🔴</span>
-                <span class="label">Wrong Pair<span class="sub">Single low thud</span></span>
-            </button>
-            <button class="sound-btn" data-sfx="matchComplete">
-                <span class="emoji">🏅</span>
-                <span class="label">All Pairs Done<span class="sub">Triple chime</span></span>
-            </button>
-        </div>
-    </section>
-
-    <!-- ── LEARNING & REWARDS ── -->
-    <section class="section">
-        <h2><span>🎓 Learning &amp; Rewards</span><span class="desc">Lesson, progress, and reward feedback</span></h2>
-        <div class="grid">
-            <button class="sound-btn" data-sfx="lessonStart">
-                <span class="emoji">🚀</span><span class="label">Lesson Start<span class="sub">Warm two-note pickup</span></span>
-            </button>
-            <button class="sound-btn" data-sfx="hint">
-                <span class="emoji">💡</span><span class="label">Hint<span class="sub">Soft guiding chime</span></span>
-            </button>
-            <button class="sound-btn" data-sfx="xpEarned">
-                <span class="emoji">⭐</span><span class="label">XP Earned<span class="sub">Bright ascending notes</span></span>
-            </button>
-            <button class="sound-btn" data-sfx="streak">
-                <span class="emoji">🔥</span><span class="label">Streak<span class="sub">Rising streak fanfare</span></span>
-            </button>
-            <button class="sound-btn" data-sfx="levelUp">
-                <span class="emoji">⬆️</span><span class="label">Level Up<span class="sub">Four-note level fanfare</span></span>
-            </button>
-            <button class="sound-btn" data-sfx="achievement">
-                <span class="emoji">🏅</span><span class="label">Achievement<span class="sub">Celebration arpeggio</span></span>
-            </button>
-            <button class="sound-btn" data-sfx="reward">
-                <span class="emoji">🎁</span><span class="label">Reward<span class="sub">Opening chime</span></span>
-            </button>
-            <button class="sound-btn" data-sfx="notification">
-                <span class="emoji">🔔</span><span class="label">Notification<span class="sub">Short double ping</span></span>
-            </button>
-            <button class="sound-btn" data-sfx="heartRestored">
-                <span class="emoji">❤️</span><span class="label">Heart Restored<span class="sub">Three-note recovery cue</span></span>
-            </button>
-        </div>
-    </section>
-
-    <!-- ── CHESS MOVES ── -->
-    <section class="section">
-        <h2><span>♟️ Your Chess Moves</span><span class="desc">Normal pitch — this is you</span></h2>
-        <div class="grid">
-            <button class="sound-btn" data-sfx="move">
-                <span class="emoji">♟️</span><span class="label">Move<span class="sub">440 Hz click</span></span>
-            </button>
-            <button class="sound-btn" data-sfx="capturePawn">
-                <span class="emoji">♙</span><span class="label">Capture Pawn<span class="sub">330 Hz</span></span>
-            </button>
-            <button class="sound-btn" data-sfx="captureMinor">
-                <span class="emoji">♘</span><span class="label">Capture Knight/Bishop<span class="sub">440 Hz</span></span>
-            </button>
-            <button class="sound-btn" data-sfx="captureRook">
-                <span class="emoji">♖</span><span class="label">Capture Rook<span class="sub">587 Hz</span></span>
-            </button>
-            <button class="sound-btn" data-sfx="captureQueen">
-                <span class="emoji">♕</span><span class="label">Capture Queen<span class="sub">784 Hz</span></span>
-            </button>
-            <button class="sound-btn" data-sfx="check">
-                <span class="emoji">👑</span><span class="label">Check<span class="sub">Double beep</span></span>
-            </button>
-            <button class="sound-btn" data-sfx="win">
-                <span class="emoji">🏆</span><span class="label">Win<span class="sub">Rising triad</span></span>
-            </button>
-            <button class="sound-btn" data-sfx="lose">
-                <span class="emoji">😔</span><span class="label">Lose<span class="sub">Descending minor</span></span>
-            </button>
-        </div>
-    </section>
-
-    <!-- ── OPPONENT MOVES ── -->
-    <section class="section">
-        <h2><span>👤 Opponent Chess Moves</span><span class="desc">Lower pitch — reversed feel</span></h2>
-        <div class="grid">
-            <button class="sound-btn" data-sfx="moveOpponent">
-                <span class="emoji">♟️</span><span class="label">Opponent Move<span class="sub">311 Hz — lower</span></span>
-            </button>
-            <button class="sound-btn" data-sfx-arg="captureOpponent" data-sfx-arg-value="P">
-                <span class="emoji">♙</span><span class="label">Opponent captures Pawn<span class="sub">220 Hz slide</span></span>
-            </button>
-            <button class="sound-btn" data-sfx-arg="captureOpponent" data-sfx-arg-value="N">
-                <span class="emoji">♘</span><span class="label">Opponent captures Knight<span class="sub">294 Hz slide</span></span>
-            </button>
-            <button class="sound-btn" data-sfx-arg="captureOpponent" data-sfx-arg-value="R">
-                <span class="emoji">♖</span><span class="label">Opponent captures Rook<span class="sub">392 Hz slide</span></span>
-            </button>
-            <button class="sound-btn" data-sfx-arg="captureOpponent" data-sfx-arg-value="Q">
-                <span class="emoji">♕</span><span class="label">Opponent captures Queen<span class="sub">523 Hz slide</span></span>
-            </button>
-        </div>
-    </section>
-
-    <!-- ── PRONUNCIATION ── -->
-    <section class="section">
-        <h2><span>🗣️ Pronunciation</span><span class="desc">Same-origin Google TTS with Web Speech fallback</span></h2>
-        <div class="lang-chips" id="langChips">
-            <button class="chip active" data-lang="Japanese">Japanese</button>
-            <button class="chip" data-lang="Spanish">Spanish</button>
-            <button class="chip" data-lang="French">French</button>
-            <button class="chip" data-lang="German">German</button>
-            <button class="chip" data-lang="Italian">Italian</button>
-            <button class="chip" data-lang="Hindi">Hindi</button>
-            <button class="chip" data-lang="Arabic">Arabic</button>
-            <button class="chip" data-lang="Korean">Korean</button>
-            <button class="chip" data-lang="Telugu">Telugu</button>
-            <button class="chip" data-lang="English">English</button>
-        </div>
-        <div class="tts-row">
-            <input id="ttsInput" class="tts-input" type="text" placeholder="Type or paste text to speak…" />
-            <button class="btn-primary" id="speakBtn">🔈 Speak</button>
-        </div>
-        <div class="controls">
-            <button class="btn-control" id="normalRateBtn">Normal (0.85×)</button>
-            <button class="btn-control" id="slowRateBtn">Slow (0.5×)</button>
-            <button class="btn-control" id="fastRateBtn">Fast (1.2×)</button>
-            <button class="btn-control danger" id="cancelSpeechBtn">⏹️ Stop speaking</button>
-        </div>
-    </section>
-
-    <!-- ── LESSON PREVIEW (Duolingo-style UI) ── -->
-    <section class="section">
-        <h2><span>🎓 Lesson Screen Preview</span><span class="desc">Interactive Duolingo-style layout with live sounds</span></h2>
-        <div class="preview-wrap">
-            <!-- top bar -->
-            <div class="lp-top">
-                <button class="lp-close" id="lpRestart" title="Restart preview">✕</button>
-                <div class="lp-progress-track">
-                    <div class="lp-progress-fill" id="lpProgressFill"></div>
-                </div>
-                <div class="lp-hearts" id="lpHearts">❤️ 5</div>
+        <header class="hero">
+            <div>
+                <p class="eyebrow">Listening practice</p>
+                <h1>Hear the sounds</h1>
+                <p class="hero-copy">Listen to common phrases, then practice a word or sentence of your own.</p>
+                <a class="primary-btn practice-link" id="practiceLink" href="lesson.html">Practice sounds</a>
             </div>
-            <!-- question -->
-            <div class="lp-main" id="lpMain"></div>
-            <!-- bottom bar -->
-            <div class="lp-bottom" id="lpBottom">
-                <div class="lp-bottom-inner">
-                    <div class="lp-feedback" id="lpFeedback"></div>
-                    <button class="lp-action" id="lpAction" disabled>Check</button>
+            <div class="hero-art" aria-hidden="true">🔊</div>
+        </header>
+
+        <section class="section" aria-labelledby="phrasesTitle">
+            <div class="section-heading">
+                <div>
+                    <h2 id="phrasesTitle">Common phrases</h2>
+                    <p>Tap a card to hear it spoken slowly.</p>
                 </div>
             </div>
-        </div>
-    </section>
+            <div class="practice-grid" id="phraseGrid"></div>
+        </section>
 
-    <!-- ── SYSTEM ── -->
-    <section class="section">
-        <h2><span>⚙️ System</span><span class="desc">Audio context and mute toggle</span></h2>
-        <div class="controls">
-            <button class="btn-control success" id="unlockBtn">🔓 Unlock audio</button>
-            <button class="btn-control" id="toggleMuteBtn">🔇 Toggle mute</button>
-            <button class="btn-control" id="showSettingsBtn">📋 Show settings</button>
-        </div>
-        <div class="log" id="log">
-            <div class="entry"><span class="time">—</span><span class="type-info">Ready. Tap any button to test audio.</span></div>
-        </div>
-    </section>
+        <section class="section" aria-labelledby="customTitle">
+            <div class="section-heading">
+                <div>
+                    <h2 id="customTitle">Practice your own words</h2>
+                    <p>Enter any word or phrase and listen to it.</p>
+                </div>
+            </div>
+            <div class="speaker-panel">
+                <input id="customText" type="text" maxlength="120" placeholder="Type a word or phrase…" aria-label="Word or phrase to pronounce">
+                <button class="primary-btn" id="speakCustom" type="button">Listen 🔊</button>
+            </div>
+            <p class="status" id="speechStatus" aria-live="polite"></p>
+        </section>
+    </main>
 
-    <footer class="footer">
-        <a href="dashboard.html">← Back to dashboard</a> &nbsp;·&nbsp; <a href="settings.html">Settings</a>
-    </footer>
-</div>
-
-<script src="sounds.js"></script>
-<script src="chessboard.js"></script>
-<script src="sounds-page.js"></script>
-<script src="theme.js"></script>
+    <script src="audience.js"></script>
+    <script src="course-curriculum.js?v=2"></script>
+    <script src="sounds.js"></script>
+    <script src="sounds-page.js?v=2"></script>
+    <script src="theme.js"></script>
+    <script src="bloat.js"></script>
+    <script src="pwa.js" defer></script>
 </body>
 </html>

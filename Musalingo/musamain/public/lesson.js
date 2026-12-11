@@ -126,7 +126,12 @@ function buildFallbackQuestions(language, topic, count, audienceLanguage, unitIn
     if (!bank || typeof bank.generateFallbackQuestions !== 'function') {
         throw new Error('Question bank did not load. Make sure lesson.html includes questions.js before lesson.js.');
     }
-    return bank.generateFallbackQuestions(language, topic, count, audienceLanguage, { unitIndex, practiceMode, localizeMeaning: localizeEnglishMeaning });
+    return bank.generateFallbackQuestions(language, topic, count, audienceLanguage, {
+        unitIndex,
+        practiceMode,
+        lessonKind: lesson?.kind,
+        localizeMeaning: localizeEnglishMeaning
+    });
 }
 
 // ---------- FETCH AI QUESTIONS (with AbortController) ----------
@@ -801,6 +806,34 @@ if (!course || !lesson) {
                         source: 'review',
                         error: null
                     };
+                } else if (isReview && ['words', 'listening', 'speaking', 'sounds', 'letters', 'speed', 'mixed'].includes(practiceMode)) {
+                    const bank = window.MusalingoQuestions;
+                    if (!bank?.generateFallbackQuestions) throw new Error('Practice question bank did not load.');
+                    const skillKind = practiceMode === 'sounds' || practiceMode === 'letters'
+                        ? practiceMode
+                        : undefined;
+                    practice = {
+                        language: selectedLanguage,
+                        title: lesson.title,
+                        questions: bank.generateFallbackQuestions(selectedLanguage, lesson.title || course.name, questionCount, audienceLanguage, {
+                            unitIndex: lesson.unitIndex ?? null,
+                            practiceMode,
+                            lessonKind: skillKind,
+                            localizeMeaning: localizeEnglishMeaning
+                        }),
+                        source: 'built-in',
+                        error: null
+                    };
+                } else if (lesson.kind === 'sounds' || lesson.kind === 'letters') {
+                    const bank = window.MusalingoQuestions;
+                    if (!bank?.generateLanguageSkillQuestions) throw new Error('Language practice question bank did not load.');
+                    practice = {
+                        language: selectedLanguage,
+                        title: lesson.title,
+                        questions: bank.generateLanguageSkillQuestions(selectedLanguage, lesson.kind, questionCount),
+                        source: 'built-in',
+                        error: null
+                    };
                 } else {
                     const aiResult = await fetchAIQuestions(
                         lesson.title || course.name,
@@ -856,6 +889,8 @@ if (!course || !lesson) {
                     words: 'Word practice',
                     listening: 'Listening practice',
                     speaking: 'Speaking practice',
+                    sounds: 'Sounds practice',
+                    letters: 'Letters practice',
                     speed: 'Quick practice',
                     mixed: 'Mixed practice'
                 };

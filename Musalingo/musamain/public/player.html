@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="icon" type="image/png" href="icons/logo.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sound Player - Musalingo</title>
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#EC96C7">
+    <meta name="description" content="Test and preview every Musalingo sound and pronunciation voice.">
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="sounds.css">
+</head>
+<body>
+    <main class="page">
+        <nav class="page-nav" aria-label="Page navigation">
+            <a class="back-link" href="dashboard.html">← Back to dashboard</a>
+            <a class="back-link" href="sounds.html">Open learning sounds</a>
+        </nav>
+
+        <header class="hero">
+            <h1>🔊 Sound Player</h1>
+            <p>Test every feedback sound and pronunciation voice in Musalingo.</p>
+        </header>
+
+        <div class="status-bar" aria-live="polite">
+            <span class="status-pill" id="statusSfx">SFX: checking…</span>
+            <span class="status-pill" id="statusSound">Sound: checking…</span>
+            <span class="status-pill" id="statusCtx">AudioContext: checking…</span>
+            <span class="status-pill" id="statusTts">TTS: checking…</span>
+        </div>
+
+        <section class="section" aria-labelledby="feedbackTitle">
+            <h2><span id="feedbackTitle">Feedback sounds</span><span class="desc">Lesson and interface cues</span></h2>
+            <div class="grid" id="feedbackSounds"></div>
+        </section>
+
+        <section class="section" aria-labelledby="rewardTitle">
+            <h2><span id="rewardTitle">Rewards and progress</span><span class="desc">Celebration and achievement cues</span></h2>
+            <div class="grid" id="rewardSounds"></div>
+        </section>
+
+        <section class="section" aria-labelledby="chessTitle">
+            <h2><span id="chessTitle">Chess sounds</span><span class="desc">Moves, captures, and results</span></h2>
+            <div class="grid" id="chessSounds"></div>
+        </section>
+
+        <section class="section" aria-labelledby="voiceTitle">
+            <h2><span id="voiceTitle">Pronunciation</span><span class="desc">Server TTS with browser fallback</span></h2>
+            <div class="lang-chips" id="languageChips" aria-label="Pronunciation language"></div>
+            <div class="tts-row">
+                <input id="ttsInput" class="tts-input" type="text" maxlength="240" placeholder="Type text to speak…" aria-label="Text to pronounce">
+                <button class="btn-primary" id="speakBtn" type="button">🔈 Speak</button>
+            </div>
+            <div class="controls">
+                <button class="btn-control" id="slowRateBtn" type="button">Slow (0.5×)</button>
+                <button class="btn-control" id="normalRateBtn" type="button">Normal (0.85×)</button>
+                <button class="btn-control" id="fastRateBtn" type="button">Fast (1.2×)</button>
+                <button class="btn-control danger" id="stopBtn" type="button">⏹ Stop</button>
+            </div>
+            <p class="player-status" id="playerStatus" aria-live="polite"></p>
+        </section>
+    </main>
+
+    <script src="sounds.js"></script>
+    <script src="player.js?v=2"></script>
+    <script src="theme.js"></script>
+    <script src="bloat.js"></script>
+    <script src="pwa.js" defer></script>
+</body>
+</html>

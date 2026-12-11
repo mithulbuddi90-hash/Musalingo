@@ -251,11 +251,11 @@ function updateSidebarNav() {
     if (isLatin) {
         navText.textContent = 'Sounds';
         window.MUSALINGO_ICONS?.replaceContainer(navIcon, 'icons/sounds.svg', 'Sounds');
-        navItem.href = 'coming-soon.html?feature=sounds';
+        navItem.href = `sounds.html?courseId=${encodeURIComponent(activeCourse.id)}`;
     } else {
         navText.textContent = 'Letters';
         window.MUSALINGO_ICONS?.replaceContainer(navIcon, 'icons/letters.svg', 'Letters');
-        navItem.href = 'coming-soon.html?feature=letters';
+        navItem.href = `letters.html?courseId=${encodeURIComponent(activeCourse.id)}`;
     }
 }
 
