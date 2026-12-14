@@ -3,7 +3,12 @@
    New Duolingo look for streak.html. Tokens from styles.css.
    ============================================================ */
 
+body {
+    margin: 0;
+}
+
 .streak-page {
+    box-sizing: border-box;
     min-height: 100vh;
     padding: 24px;
     background: linear-gradient(135deg, #fdf2f8 0%, #f4f8ff 100%);
@@ -16,6 +21,7 @@ body.dark-mode .streak-page {
 }
 
 .streak-shell {
+    box-sizing: border-box;
     width: min(860px, 100%);
     margin: 0 auto;
     background: var(--panel);
@@ -407,31 +413,169 @@ body.dark-mode .streak-page {
 /* ===== RESPONSIVE ===== */
 @media (max-width: 700px) {
     .streak-page {
-        padding: 14px;
+        padding: 12px;
+        padding-left: max(12px, env(safe-area-inset-left));
+        padding-right: max(12px, env(safe-area-inset-right));
     }
 
     .streak-shell {
-        padding: 20px 16px;
-        border-radius: 20px;
+        width: 100%;
+        padding: 18px 14px;
+        border-radius: 18px;
     }
 
     .streak-hero {
-        flex-direction: column;
-        align-items: flex-start;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 92px;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 18px;
     }
 
     .streak-character {
-        align-self: center;
-        margin-top: 8px;
+        width: 92px;
+        height: 92px;
+    }
+
+    .streak-character-img,
+    .streak-character-fallback {
+        width: 80px;
+        height: 80px;
+    }
+
+    .streak-speech {
+        display: none;
+    }
+
+    .streak-hero h1 {
+        font-size: clamp(1.45rem, 7vw, 1.85rem);
+    }
+
+    .streak-hero p {
+        font-size: 0.88rem;
     }
 
     .streak-stats {
-        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .streak-stat-card {
+        gap: 8px;
+        padding: 12px 10px;
+    }
+
+    .streak-stat-icon {
+        font-size: 1.7rem;
+    }
+
+    .streak-stat-card strong {
+        font-size: clamp(1.05rem, 5vw, 1.35rem);
+    }
+
+    .streak-stat-card span:last-child {
+        font-size: 0.72rem;
+    }
+
+    .pause-label {
+        min-height: 44px;
+    }
+
+    .calendar-header {
+        margin-bottom: 10px;
+    }
+
+    .calendar-nav {
+        width: 44px;
+        height: 44px;
+    }
+
+    .weekday-row,
+    .calendar-grid {
+        gap: 4px;
+    }
+
+    .weekday-row {
+        font-size: 0.62rem;
+    }
+
+    .calendar-day {
+        min-height: 40px;
+        border-radius: 10px;
+        font-size: 0.82rem;
+    }
+
+    .calendar-legend {
+        gap: 8px 12px;
+        font-size: 0.76rem;
+    }
+
+    .friend-streak-row {
+        padding: 11px 12px;
+    }
+
+    .add-friends-link {
+        display: inline-flex;
+        min-height: 44px;
+        align-items: center;
+        box-sizing: border-box;
     }
 
     .btn-back {
         width: 100%;
+        min-height: 44px;
         text-align: center;
+        box-sizing: border-box;
+    }
+}
+
+@media (max-width: 380px) {
+    .streak-page {
+        padding: 8px;
+    }
+
+    .streak-shell {
+        padding: 16px 12px;
+    }
+
+    .streak-hero {
+        grid-template-columns: minmax(0, 1fr) 76px;
+    }
+
+    .streak-character {
+        width: 76px;
+        height: 76px;
+    }
+
+    .streak-character-img,
+    .streak-character-fallback {
+        width: 68px;
+        height: 68px;
+    }
+
+    .streak-stats {
+        gap: 8px;
+    }
+
+    .streak-stat-card {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 5px;
+    }
+
+    .weekday-row,
+    .calendar-grid {
+        gap: 3px;
+    }
+
+    .weekday-row {
+        font-size: 0.56rem;
+    }
+
+    .calendar-day {
+        min-height: 36px;
+        border-width: 1px;
+        border-radius: 8px;
+        font-size: 0.76rem;
     }
 }
 

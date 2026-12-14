@@ -23,7 +23,6 @@ html {
 
 body {
     margin: 0;
-    min-width: 320px;
     background: var(--home-bg);
     color: var(--home-ink);
     font-family: Arial, Helvetica, sans-serif;
@@ -482,14 +481,14 @@ footer p {
     }
 
     .comparison-table {
-        display: block;
-        overflow-x: auto;
-        white-space: nowrap;
+        display: table;
+        table-layout: fixed;
     }
 
     .comparison-table th,
     .comparison-table td {
         padding: 12px 10px;
+        overflow-wrap: anywhere;
     }
 
     .section-grid {
