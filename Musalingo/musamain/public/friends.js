@@ -22,11 +22,14 @@ const {
     sendFriendRequest,
     acceptFriendRequest,
     declineFriendRequest,
+    cancelFriendRequest,
     removeFriend,
     loadFriendsProfiles,
     listenToIncomingRequests,
     listenToOutgoingRequests,
-    listenToUserDocument
+    listenToUserDocument,
+    syncAcceptedFriendRequests,
+    syncFriendshipState
 } = fb;
 
 const profile = loadLocalProfile();
@@ -282,7 +285,7 @@ outgoingList.addEventListener('click', async (e) => {
     if (!btn) return;
     setRowLoading(btn, true, 'Cancelling…');
     try {
-        await declineFriendRequest(btn.dataset.req);
+        await cancelFriendRequest(btn.dataset.req);
         SFX.click();
     } catch (err) {
         console.error('[friends] cancel outgoing:', err);
@@ -300,6 +303,8 @@ refreshBtn?.addEventListener('click', () => {
 /* ---------- LIVE LISTENERS ---------- */
 let unsubIn = null, unsubOut = null, unsubMe = null;
 if (!isGuest) {
+    Promise.allSettled([syncAcceptedFriendRequests(), syncFriendshipState()]).catch((error) =>
+        console.warn('[friends] Initial friendship sync failed:', error));
     unsubIn = listenToIncomingRequests(myUid, renderIncoming);
     unsubOut = listenToOutgoingRequests(myUid, renderOutgoing);
     unsubMe = listenToUserDocument(myUid, (doc) => {

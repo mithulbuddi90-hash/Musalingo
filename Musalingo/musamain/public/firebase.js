@@ -18,9 +18,11 @@ import {
     getAuth,
     onAuthStateChanged,
     signInWithPopup,
+    signInAnonymously,
     signInWithEmailAndPassword,
     createUserWithEmailAndPassword,
     updateProfile,
+    signOut,
     GoogleAuthProvider,
     OAuthProvider,
     RecaptchaVerifier,
@@ -44,6 +46,7 @@ import {
     runTransaction,
     serverTimestamp,
     arrayUnion,
+    arrayRemove,
     writeBatch
 } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js';
 
@@ -91,6 +94,8 @@ export {
     auth,
     db,
     onAuthStateChanged,
+    signInAnonymously,
+    signOut,
     signInWithEmailAndPassword,
     createUserWithEmailAndPassword,
     updateProfile
@@ -406,6 +411,9 @@ const _pendingProfileWrites = new Map();
  */
 export async function upsertSignedInUserDocument(uid, email, extraProfile = {}) {
     if (!uid) throw new Error('[firebase] upsertSignedInUserDocument: uid is required');
+    if (!auth.currentUser || auth.currentUser.uid !== uid) {
+        throw new Error('[firebase] upsertSignedInUserDocument: signed-in UID mismatch');
+    }
 
     // If a write is already in flight for this uid, wait for it
     if (_pendingProfileWrites.has(uid)) {
@@ -451,6 +459,37 @@ export async function upsertSignedInUserDocument(uid, email, extraProfile = {}) 
             uid,
             email: safeEmail,
             name: extraProfile.name || remote?.name || localProfile.name || 'Learner',
+            profile: {
+                ...(remote?.profile || {}),
+                username: extraProfile.name || remote?.profile?.username || remote?.name || localProfile.name || 'Learner',
+                avatar: extraProfile.avatar || remote?.profile?.avatar || localProfile.avatar || '',
+                createdAt: remote?.profile?.createdAt || serverTimestamp()
+            },
+            sync: {
+                ...(remote?.sync || {}),
+                currentCourse: extraProfile.currentCourse ?? remote?.sync?.currentCourse ?? localProfile.currentCourse ?? null,
+                completedLessons: [...new Set([
+                    ...(Array.isArray(remote?.sync?.completedLessons) ? remote.sync.completedLessons : []),
+                    ...(Array.isArray(localProfile.completedLessons) ? localProfile.completedLessons : [])
+                ])],
+                settings: { ...(localProfile.settings || {}), ...(remote?.sync?.settings || {}) }
+            },
+            duolingo: {
+                totalXp: 0,
+                weeklyXp: 0,
+                leagueTier: 'bronze',
+                streakCount: 0,
+                lastActiveDate: null,
+                hearts: 5,
+                lastHeartLostAt: null,
+                ...(remote?.duolingo || {})
+            },
+            chess: {
+                rating: 1200,
+                wins: 0,
+                losses: 0,
+                ...(remote?.chess || {})
+            },
             streak: Math.max(0, Math.floor(safeNumber(
                 extraProfile.streak ?? remote?.streak ?? localProfile.streak, 0
             ))),
@@ -603,7 +642,10 @@ function invalidateFriendsCache(uid) {
 }
 
 export async function sendFriendRequest({ fromUid, fromEmail, fromName, toEmail }) {
-    if (!fromUid) return { status: 'error', message: 'Sign in first.' };
+    const user = auth.currentUser;
+    if (!user) return { status: 'error', message: 'Sign in first.' };
+    if (fromUid && fromUid !== user.uid) return { status: 'error', message: 'Cannot send as another user.' };
+    fromUid = user.uid;
 
     const target = await findUserByEmail(toEmail);
     if (!target || !target.uid) {
@@ -656,41 +698,75 @@ export async function sendFriendRequest({ fromUid, fromEmail, fromName, toEmail 
 }
 
 export async function acceptFriendRequest(requestId, accepterUid, requesterUid) {
-    await updateDoc(doc(db, 'users', accepterUid), {
-        friends: arrayUnion(requesterUid)
-    });
-    await updateDoc(doc(db, 'users', requesterUid), {
-        friends: arrayUnion(accepterUid)
-    });
-    await updateDoc(doc(db, 'friendRequests', requestId), {
-        status: 'accepted',
-        acceptedAt: serverTimestamp()
-    });
-    invalidateFriendsCache(accepterUid);
-    invalidateFriendsCache(requesterUid);
+    const user = auth.currentUser;
+    if (!user) throw new Error('[firebase] Sign in to accept a friend request.');
+    if (accepterUid && accepterUid !== user.uid) throw new Error('[firebase] Cannot accept as another user.');
+
+    const requestRef = doc(db, 'friendRequests', requestId);
+    const requestSnap = await getDoc(requestRef);
+    if (!requestSnap.exists()) throw new Error('[firebase] Friend request not found.');
+    const request = requestSnap.data();
+    if (request.toUid !== user.uid) throw new Error('[firebase] You cannot accept this request.');
+    if (request.status !== 'pending') throw new Error('[firebase] Friend request is no longer pending.');
+    if (!request.fromUid) throw new Error('[firebase] Friend request is missing requester UID.');
+
+    const batch = writeBatch(db);
+    batch.update(requestRef, { status: 'accepted', acceptedAt: serverTimestamp() });
+    batch.update(doc(db, 'users', user.uid), { friends: arrayUnion(request.fromUid) });
+    await batch.commit();
+    invalidateFriendsCache(user.uid);
+    invalidateFriendsCache(request.fromUid);
 }
 
 export async function declineFriendRequest(requestId) {
-    await updateDoc(doc(db, 'friendRequests', requestId), {
-        status: 'declined',
-        declinedAt: serverTimestamp()
-    });
+    const user = auth.currentUser;
+    if (!user) throw new Error('[firebase] Sign in to decline a friend request.');
+    const requestRef = doc(db, 'friendRequests', requestId);
+    const requestSnap = await getDoc(requestRef);
+    if (!requestSnap.exists()) throw new Error('[firebase] Friend request not found.');
+    const request = requestSnap.data();
+    if (request.toUid !== user.uid) throw new Error('[firebase] You cannot decline this request.');
+    await updateDoc(requestRef, { status: 'declined', declinedAt: serverTimestamp() });
+}
+
+export async function cancelFriendRequest(requestId) {
+    const user = auth.currentUser;
+    if (!user) throw new Error('[firebase] Sign in to cancel a friend request.');
+    const requestRef = doc(db, 'friendRequests', requestId);
+    const requestSnap = await getDoc(requestRef);
+    if (!requestSnap.exists()) return;
+    const request = requestSnap.data();
+    if (request.fromUid !== user.uid) throw new Error('[firebase] You cannot cancel this request.');
+    if (request.status !== 'pending') throw new Error('[firebase] Only pending requests can be cancelled.');
+    await deleteDoc(requestRef);
 }
 
 export async function removeFriend(myUid, friendUid) {
-    if (!myUid || !friendUid) return;
+    const user = auth.currentUser;
+    if (!user) throw new Error('[firebase] Sign in to remove a friend.');
+    if (myUid && myUid !== user.uid) throw new Error('[firebase] Cannot remove friends for another user.');
+    if (!friendUid) return;
 
-    const myDoc = await loadUserDocument(myUid);
-    const friendDoc = await loadUserDocument(friendUid);
-    const myFriends = (myDoc?.friends || []).filter((u) => u !== friendUid);
-    const theirFriends = (friendDoc?.friends || []).filter((u) => u !== myUid);
+    await updateDoc(doc(db, 'users', user.uid), { friends: arrayRemove(friendUid) });
 
-    const batch = writeBatch(db);
-    batch.update(doc(db, 'users', myUid), { friends: myFriends });
-    batch.update(doc(db, 'users', friendUid), { friends: theirFriends });
-    await batch.commit();
+    const incoming = await getDocs(query(
+        collection(db, 'friendRequests'),
+        where('toUid', '==', user.uid),
+        where('status', '==', 'accepted')
+    ));
+    const outgoing = await getDocs(query(
+        collection(db, 'friendRequests'),
+        where('fromUid', '==', user.uid),
+        where('status', '==', 'accepted')
+    ));
+    const related = [...incoming.docs, ...outgoing.docs].filter((requestDoc) => {
+        const request = requestDoc.data();
+        return (request.fromUid === user.uid && request.toUid === friendUid)
+            || (request.toUid === user.uid && request.fromUid === friendUid);
+    });
+    await Promise.all(related.map((requestDoc) => deleteDoc(doc(db, 'friendRequests', requestDoc.id))));
 
-    invalidateFriendsCache(myUid);
+    invalidateFriendsCache(user.uid);
     invalidateFriendsCache(friendUid);
 }
 
@@ -720,6 +796,55 @@ export function listenToOutgoingRequests(myUid, callback) {
         (snap) => callback(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
         (err) => console.warn('[firebase] listenToOutgoingRequests error:', err)
     );
+}
+
+export async function syncAcceptedFriendRequests() {
+    const user = auth.currentUser;
+    if (!user) return;
+
+    const outgoing = await getDocs(query(
+        collection(db, 'friendRequests'),
+        where('fromUid', '==', user.uid),
+        where('status', '==', 'accepted')
+    ));
+    const counterpartIds = [...new Set(outgoing.docs
+        .map((requestDoc) => requestDoc.data().toUid)
+        .filter(Boolean))];
+    if (counterpartIds.length) {
+        await Promise.all(counterpartIds.map((uid) =>
+            updateDoc(doc(db, 'users', user.uid), { friends: arrayUnion(uid) })));
+    }
+    invalidateFriendsCache(user.uid);
+}
+
+export async function syncFriendshipState() {
+    const user = auth.currentUser;
+    if (!user) return;
+
+    const [incoming, outgoing] = await Promise.all([
+        getDocs(query(collection(db, 'friendRequests'), where('toUid', '==', user.uid), where('status', '==', 'accepted'))),
+        getDocs(query(collection(db, 'friendRequests'), where('fromUid', '==', user.uid), where('status', '==', 'accepted')))
+    ]);
+    const acceptedIds = new Set();
+    incoming.docs.forEach((requestDoc) => {
+        const request = requestDoc.data();
+        if (request.fromUid) acceptedIds.add(request.fromUid);
+    });
+    outgoing.docs.forEach((requestDoc) => {
+        const request = requestDoc.data();
+        if (request.toUid) acceptedIds.add(request.toUid);
+    });
+
+    const userSnap = await getDoc(doc(db, 'users', user.uid));
+    const currentFriends = userSnap.exists() && Array.isArray(userSnap.data().friends)
+        ? userSnap.data().friends
+        : [];
+    const staleFriends = currentFriends.filter((uid) => !acceptedIds.has(uid));
+    if (staleFriends.length) {
+        await Promise.all(staleFriends.map((uid) =>
+            updateDoc(doc(db, 'users', user.uid), { friends: arrayRemove(uid) })));
+    }
+    invalidateFriendsCache(user.uid);
 }
 
 /* ---------- Friend profile helpers ---------- */
@@ -787,7 +912,11 @@ export async function createFriendChessGame({
     myColor = 'white',
     fen = START_FEN
 }) {
-    if (!myUid || !friendUid) throw new Error('Missing uid');
+    const user = auth.currentUser;
+    if (!user) throw new Error('[firebase] Sign in to create a chess game.');
+    if (!myUid || myUid !== user.uid) throw new Error('[firebase] Invalid chess creator.');
+    if (!friendUid) throw new Error('Missing friend uid');
+    if (friendUid === user.uid) throw new Error('[firebase] Cannot create a game with yourself.');
 
     const me = {
         uid: myUid,
@@ -818,45 +947,47 @@ export async function createFriendChessGame({
         drawOfferFrom: null
     });
 
-    const batch = writeBatch(db);
-    batch.update(doc(db, 'users', friendUid), { pendingChessGameId: ref.id });
-    batch.update(doc(db, 'users', myUid), { pendingChessGameId: ref.id });
-    await batch.commit();
-
     return ref.id;
 }
 
 export async function acceptFriendChessGame(gameId, myUid) {
+    const user = auth.currentUser;
+    if (!user || (myUid && myUid !== user.uid)) throw new Error('[firebase] Invalid chess participant.');
+    const gameSnap = await getDoc(doc(db, CHESS_GAMES, gameId));
+    if (!gameSnap.exists()) throw new Error('[firebase] Chess game not found.');
+    const game = gameSnap.data();
+    if (game.white?.uid !== user.uid && game.black?.uid !== user.uid) {
+        throw new Error('[firebase] You are not a participant in this game.');
+    }
     await updateDoc(doc(db, CHESS_GAMES, gameId), {
         status: 'active',
         updatedAt: serverTimestamp()
     });
-    try {
-        await updateDoc(doc(db, 'users', myUid), { pendingChessGameId: null });
-    } catch { /* non-fatal */ }
 }
 
 export async function abortFriendChessGame(gameId, myUid) {
+    const user = auth.currentUser;
+    if (!user || (myUid && myUid !== user.uid)) throw new Error('[firebase] Invalid chess participant.');
     const gameSnap = await getDoc(doc(db, CHESS_GAMES, gameId));
-    const game = gameSnap.exists() ? gameSnap.data() : null;
-
+    if (!gameSnap.exists()) throw new Error('[firebase] Chess game not found.');
+    const game = gameSnap.data();
+    if (game.white?.uid !== user.uid && game.black?.uid !== user.uid) {
+        throw new Error('[firebase] You are not a participant in this game.');
+    }
     await updateDoc(doc(db, CHESS_GAMES, gameId), {
         status: 'aborted',
         updatedAt: serverTimestamp()
     });
-
-    const batch = writeBatch(db);
-    if (myUid) batch.update(doc(db, 'users', myUid), { pendingChessGameId: null });
-    if (game?.white?.uid && game.white.uid !== myUid) {
-        try { batch.update(doc(db, 'users', game.white.uid), { pendingChessGameId: null }); } catch { }
-    }
-    if (game?.black?.uid && game.black.uid !== myUid) {
-        try { batch.update(doc(db, 'users', game.black.uid), { pendingChessGameId: null }); } catch { }
-    }
-    try { await batch.commit(); } catch { /* non-fatal */ }
 }
 
 export async function pushChessMove(gameId, { from, to, promo, san, fen, turn, by }) {
+    if (!auth.currentUser) throw new Error('[firebase] Sign in to move.');
+    const gameSnap = await getDoc(doc(db, CHESS_GAMES, gameId));
+    if (!gameSnap.exists()) throw new Error('[firebase] Chess game not found.');
+    const game = gameSnap.data();
+    if (game.white?.uid !== auth.currentUser.uid && game.black?.uid !== auth.currentUser.uid) {
+        throw new Error('[firebase] You are not a participant in this game.');
+    }
     await updateDoc(doc(db, CHESS_GAMES, gameId), {
         fen,
         turn,
@@ -873,28 +1004,31 @@ export async function pushChessMove(gameId, { from, to, promo, san, fen, turn, b
 }
 
 export async function finishChessGame(gameId, { result, reason }) {
+    const user = auth.currentUser;
+    if (!user) throw new Error('[firebase] Sign in to finish a chess game.');
     const gameSnap = await getDoc(doc(db, CHESS_GAMES, gameId));
-    if (!gameSnap.exists()) return;
+    if (!gameSnap.exists()) throw new Error('[firebase] Chess game not found.');
     const game = gameSnap.data();
-
+    if (game.white?.uid !== user.uid && game.black?.uid !== user.uid) {
+        throw new Error('[firebase] You are not a participant in this game.');
+    }
     await updateDoc(doc(db, CHESS_GAMES, gameId), {
         status: 'finished',
         result,
         resultReason: reason,
         updatedAt: serverTimestamp()
     });
-
-    const batch = writeBatch(db);
-    if (game.white?.uid) {
-        batch.update(doc(db, 'users', game.white.uid), { pendingChessGameId: null });
-    }
-    if (game.black?.uid) {
-        batch.update(doc(db, 'users', game.black.uid), { pendingChessGameId: null });
-    }
-    await batch.commit();
 }
 
 export async function offerChessDraw(gameId, fromUid) {
+    const user = auth.currentUser;
+    if (!user || (fromUid && fromUid !== user.uid)) throw new Error('[firebase] Invalid draw participant.');
+    const gameSnap = await getDoc(doc(db, CHESS_GAMES, gameId));
+    if (!gameSnap.exists()) throw new Error('[firebase] Chess game not found.');
+    const game = gameSnap.data();
+    if (game.white?.uid !== user.uid && game.black?.uid !== user.uid) {
+        throw new Error('[firebase] You are not a participant in this game.');
+    }
     await updateDoc(doc(db, CHESS_GAMES, gameId), {
         drawOfferFrom: fromUid,
         updatedAt: serverTimestamp()
@@ -902,6 +1036,14 @@ export async function offerChessDraw(gameId, fromUid) {
 }
 
 export async function clearChessDrawOffer(gameId) {
+    const user = auth.currentUser;
+    if (!user) throw new Error('[firebase] Sign in to clear a draw offer.');
+    const gameSnap = await getDoc(doc(db, CHESS_GAMES, gameId));
+    if (!gameSnap.exists()) throw new Error('[firebase] Chess game not found.');
+    const game = gameSnap.data();
+    if (game.white?.uid !== user.uid && game.black?.uid !== user.uid) {
+        throw new Error('[firebase] You are not a participant in this game.');
+    }
     await updateDoc(doc(db, CHESS_GAMES, gameId), {
         drawOfferFrom: null,
         updatedAt: serverTimestamp()
@@ -948,6 +1090,220 @@ export async function loadMyRecentChessResults(myUid, max = 20) {
         console.warn('[firebase] loadMyRecentChessResults failed:', e);
         return [];
     }
+}
+
+/* ============================================================
+   AUTH, DUOLINGO STATE, LEADERBOARDS, AND MATCHES (SPARK)
+   ============================================================ */
+
+export async function signInGuest() {
+    clearGuestMode();
+    return signInAnonymously(auth);
+}
+
+export async function signOutCurrentUser() {
+    await signOut(auth);
+    localStorage.removeItem(MUSALINGO_KEYS.guest);
+    localStorage.removeItem(MUSALINGO_KEYS.loggedIn);
+}
+
+export function mergeLocalAndCloudState(localState = {}, cloudData = {}) {
+    const localSync = localState.sync || {};
+    const cloudSync = cloudData.sync || {};
+    return {
+        currentCourse: cloudSync.currentCourse ?? localSync.currentCourse ?? localState.currentCourse ?? null,
+        completedLessons: [...new Set([
+            ...(Array.isArray(localSync.completedLessons) ? localSync.completedLessons : []),
+            ...(Array.isArray(cloudSync.completedLessons) ? cloudSync.completedLessons : []),
+            ...(Array.isArray(localState.completedLessons) ? localState.completedLessons : [])
+        ])],
+        settings: { ...(localSync.settings || localState.settings || {}), ...(cloudSync.settings || {}) }
+    };
+}
+
+export async function syncUserState(state = {}) {
+    const user = auth.currentUser;
+    if (!user) throw new Error('[firebase] A signed-in user is required');
+    const ref = doc(db, 'users', user.uid);
+    const snap = await getDoc(ref);
+    const cloud = snap.exists() ? snap.data() : {};
+    const merged = mergeLocalAndCloudState(state, cloud);
+    await setDoc(ref, { sync: merged, updatedAt: serverTimestamp() }, { merge: true });
+    const localProfile = loadLocalProfile();
+    saveLocalProfile({ ...localProfile, currentCourse: merged.currentCourse, completedLessons: merged.completedLessons, settings: merged.settings });
+    return merged;
+}
+
+export async function loadUserState(uid) {
+    if (!uid) return null;
+    const snap = await getDoc(doc(db, 'users', uid));
+    if (!snap.exists()) return null;
+    const data = snap.data();
+    return {
+        profile: data.profile || null,
+        sync: data.sync || null,
+        duolingo: data.duolingo || null,
+        chess: data.chess || null
+    };
+}
+
+function dateKeyInUtc(date = new Date()) {
+    return date.toISOString().slice(0, 10);
+}
+
+function previousUtcDateKey(dateKey) {
+    const date = new Date(`${dateKey}T00:00:00Z`);
+    date.setUTCDate(date.getUTCDate() - 1);
+    return date.toISOString().slice(0, 10);
+}
+
+export async function awardLessonXp({ xp = 10, exercise = false } = {}) {
+    const user = auth.currentUser;
+    if (!user) throw new Error('[firebase] A signed-in user is required');
+    const amount = Math.max(0, Math.floor(Number(xp) || 0));
+    const ref = doc(db, 'users', user.uid);
+    return runTransaction(db, async (transaction) => {
+        const snap = await transaction.get(ref);
+        const data = snap.exists() ? snap.data() : {};
+        const duolingo = data.duolingo || {};
+        const today = dateKeyInUtc();
+        const lastActive = typeof duolingo.lastActiveDate === 'string' ? duolingo.lastActiveDate : null;
+        let streak = Math.max(0, Math.floor(Number(duolingo.streakCount) || 0));
+        if (lastActive !== today) {
+            streak = lastActive === previousUtcDateKey(today) ? streak + 1 : 1;
+        }
+        transaction.set(ref, {
+            duolingo: {
+                ...duolingo,
+                totalXp: Math.max(0, Math.floor(Number(duolingo.totalXp) || 0)) + amount,
+                weeklyXp: Math.max(0, Math.floor(Number(duolingo.weeklyXp) || 0)) + amount,
+                streakCount: streak,
+                lastActiveDate: today,
+                hearts: duolingo.hearts ?? 5
+            },
+            xp: Math.max(0, Math.floor(Number(data.xp) || 0)) + amount,
+            updatedAt: serverTimestamp()
+        }, { merge: true });
+        return { xpAwarded: amount, exercise: Boolean(exercise), streakCount: streak };
+    });
+}
+
+export async function deductHeart() {
+    const user = auth.currentUser;
+    if (!user) throw new Error('[firebase] A signed-in user is required');
+    const ref = doc(db, 'users', user.uid);
+    return runTransaction(db, async (transaction) => {
+        const snap = await transaction.get(ref);
+        const data = snap.exists() ? snap.data() : {};
+        const duolingo = data.duolingo || {};
+        const regenerated = calculateRegeneratedHearts(duolingo);
+        const hearts = Math.max(0, regenerated.hearts - 1);
+        transaction.set(ref, {
+            duolingo: {
+                ...duolingo,
+                hearts,
+                lastHeartLostAt: hearts < 5 ? serverTimestamp() : (duolingo.lastHeartLostAt || null)
+            },
+            updatedAt: serverTimestamp()
+        }, { merge: true });
+        return hearts;
+    });
+}
+
+export function calculateRegeneratedHearts(duolingo = {}, now = new Date(), intervalMinutes = 30, maxHearts = 5) {
+    let hearts = Math.min(maxHearts, Math.max(0, Math.floor(Number(duolingo.hearts) || 0)));
+    const lostAt = duolingo.lastHeartLostAt;
+    if (hearts >= maxHearts || !lostAt) return { hearts, nextHeartAt: null };
+    const millis = typeof lostAt?.toMillis === 'function' ? lostAt.toMillis()
+        : typeof lostAt === 'string' ? Date.parse(lostAt) : Number(lostAt) || 0;
+    if (!millis) return { hearts, nextHeartAt: null };
+    const elapsed = Math.max(0, now.getTime() - millis);
+    const interval = intervalMinutes * 60000;
+    const regenerated = Math.floor(elapsed / interval);
+    hearts = Math.min(maxHearts, hearts + regenerated);
+    return {
+        hearts,
+        nextHeartAt: hearts >= maxHearts ? null : new Date(millis + (regenerated + 1) * interval)
+    };
+}
+
+export function listenToLeaderboard({ field = 'duolingo.weeklyXp', leagueTier = null, max = 20, callback }) {
+    if (typeof callback !== 'function') throw new TypeError('[firebase] callback is required');
+    const safeMax = Math.min(20, Math.max(1, Math.floor(Number(max) || 20)));
+    const constraints = [orderBy(field, 'desc'), limit(safeMax)];
+    if (leagueTier) constraints.unshift(where('duolingo.leagueTier', '==', leagueTier));
+    const q = query(collection(db, 'users'), ...constraints);
+    return onSnapshot(q,
+        snap => callback(snap.docs.map(d => ({ uid: d.id, ...d.data() }))),
+        err => console.warn('[firebase] leaderboard listener error:', err));
+}
+
+export async function findOrCreateWaitingMatch() {
+    const user = auth.currentUser;
+    if (!user) throw new Error('[firebase] A signed-in user is required');
+    const matches = collection(db, 'matches');
+    const snap = await getDocs(query(matches, where('status', '==', 'waiting'), limit(20)));
+    const available = snap.docs.find(d => d.data().whiteUid !== user.uid && d.data().blackUid == null);
+    if (available) {
+        const opponentUid = available.data().whiteUid;
+        const created = await addDoc(matches, {
+            whiteUid: user.uid,
+            blackUid: opponentUid,
+            status: 'active',
+            fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
+            turn: 'w',
+            moves: [],
+            winnerUid: null,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp()
+        });
+        return created.id;
+    }
+    const created = await addDoc(matches, {
+        whiteUid: user.uid,
+        blackUid: null,
+        status: 'waiting',
+        fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
+        turn: 'w',
+        moves: [],
+        winnerUid: null,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+    });
+    return created.id;
+}
+
+export function listenToMatch(matchId, callback) {
+    if (!matchId || typeof callback !== 'function') return () => {};
+    return onSnapshot(doc(db, 'matches', matchId),
+        snap => callback(snap.exists() ? { id: snap.id, ...snap.data() } : null),
+        err => console.warn('[firebase] match listener error:', err));
+}
+
+export async function submitMatchMove(matchId, move = {}) {
+    const user = auth.currentUser;
+    if (!user) throw new Error('[firebase] A signed-in user is required');
+    if (!move.fen || !['w', 'b'].includes(move.nextTurn)) throw new Error('[firebase] fen and nextTurn are required');
+    const ref = doc(db, 'matches', matchId);
+    await runTransaction(db, async transaction => {
+        const snap = await transaction.get(ref);
+        if (!snap.exists()) throw new Error('[firebase] Match not found');
+        const match = snap.data();
+        if (match.status !== 'active') throw new Error('[firebase] Match is not active');
+        const expectedUid = match.turn === 'w' ? match.whiteUid : match.blackUid;
+        if (expectedUid !== user.uid) throw new Error('[firebase] It is not this player\'s turn');
+        const moves = [...(Array.isArray(match.moves) ? match.moves : [])];
+        if (typeof move.san === 'string' && move.san) moves.push(move.san);
+        const finished = move.status === 'finished';
+        transaction.update(ref, {
+            fen: move.fen,
+            turn: move.nextTurn,
+            moves,
+            status: finished ? 'finished' : 'active',
+            winnerUid: finished ? (move.winnerUid || null) : null,
+            updatedAt: serverTimestamp()
+        });
+    });
 }
 
 /* ============================================================
