@@ -171,6 +171,29 @@
             font-size: 0.9rem;
         }
 
+        .leader-tabs {
+            display: flex;
+            gap: 8px;
+            margin: 18px 0 12px;
+        }
+
+        .leader-tab {
+            flex: 1;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--card);
+            color: var(--text);
+            padding: 10px 14px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .leader-tab.active {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+        }
+
         .you-row {
             margin-top: 20px;
             padding: 16px;

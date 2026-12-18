@@ -11,8 +11,6 @@
     <meta name="apple-mobile-web-app-title" content="Musalingo">
     <meta name="description" content="Weekly leaderboards on Musalingo.">
     <meta name="robots" content="noindex, nofollow">
-    <meta http-equiv="refresh" content="0;url=coming-soon.html?feature=leaderboards">
-        <script src="leaderboards-redirect.js"></script>
         <link rel="stylesheet" href="leaderboards.css">
 </head>
 
@@ -33,6 +31,11 @@
                 <p class="league-sub" id="leagueStatus">Loading…</p>
             </div>
 
+            <div class="leader-tabs" role="tablist" aria-label="Leaderboard scope">
+                <button type="button" id="onlineTab" class="leader-tab active" role="tab" aria-selected="true">Online</button>
+                <button type="button" id="friendsTab" class="leader-tab" role="tab" aria-selected="false">Friends</button>
+            </div>
+
             <div class="leader-list" id="leaderList"></div>
 
             <div class="you-row">
@@ -41,8 +44,7 @@
             </div>
 
             <div class="note">
-                💡 <strong>Coming soon:</strong> Live rankings across all users. Right now this shows a sample
-                leaderboard and your own stats.
+                💡 Live rankings from Musalingo accounts. Friend rankings include accounts connected to you.
             </div>
         </div>
     </div>

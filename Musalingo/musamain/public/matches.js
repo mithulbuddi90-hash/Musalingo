@@ -48,6 +48,9 @@ const {
     listenToMyChessInvites = () => () => { },
     loadFriendsProfiles = () => Promise.resolve([]),
     loadFriendProfile = () => Promise.resolve(null),
+    findOrCreateWaitingMatch = () => Promise.reject(new Error('Firebase unavailable')),
+    listenToMatch = () => () => { },
+    submitMatchMove = () => Promise.reject(new Error('Firebase unavailable')),
     awardChessMatchReward = () => Promise.resolve({ alreadyRewarded: true, profile: {}, xpEarned: 0 }),
     loadLocalProfile = () => {
         try {
@@ -75,7 +78,8 @@ window.__musalingoPlayerName = p.name || 'Player';
 window.MF = {
     createFriendChessGame, acceptFriendChessGame, abortFriendChessGame, pushChessMove,
     finishChessGame, offerChessDraw, clearChessDrawOffer, listenToChessGame,
-    listenToMyChessInvites, loadFriendsProfiles, loadLocalProfile, loadFriendProfile
+    listenToMyChessInvites, loadFriendsProfiles, loadLocalProfile, loadFriendProfile,
+    findOrCreateWaitingMatch, listenToMatch, submitMatchMove
 };
 
 // Early stub — real one is attached at the bottom after chessCoach exists.
@@ -1001,6 +1005,7 @@ function renderBoard() {
 function canMoveColor(color) {
     if (gameMode === "1v1") return true;
     if (gameMode === "friend") return color === myLiveColor;
+    if (gameMode === "online") return color === myLiveColor;
     return color === "w";
 }
 
@@ -1037,6 +1042,7 @@ function afterMove() {
         let isMyMove;
         if (gameMode === '1v1') isMyMove = true;
         else if (gameMode === 'friend') isMyMove = moverColor === myLiveColor;
+        else if (gameMode === 'online') isMyMove = moverColor === myLiveColor;
         else isMyMove = moverColor === 'w';
 
         if (window.SFX) {
@@ -1062,6 +1068,18 @@ function afterMove() {
                 turn: turn,
                 by: myLiveColor
             }).catch(err => console.warn("pushChessMove failed", err));
+        }
+        updateLiveStatus();
+        return;
+    }
+    if (gameMode === "online" && liveGameId && window.MF) {
+        const last = gameMoves[gameMoves.length - 1];
+        if (last) {
+            window.MF.submitMatchMove(liveGameId, {
+                fen: serializeBoardToFen(),
+                nextTurn: turn,
+                san: last.san || ''
+            }).catch(err => console.warn("submitMatchMove failed", err));
         }
         updateLiveStatus();
         return;
@@ -1848,6 +1866,69 @@ function subscribeToLiveGame() {
     });
 }
 
+async function startOnlineMatch() {
+    if (!FIREBASE_READY) { alert('Online matches are unavailable — Firebase could not be loaded.'); return; }
+    if (!window.__musalingoUid) { alert('Sign in before starting an online match.'); return; }
+    setStatus('Finding an opponent…', 'thinking');
+    try {
+        liveGameId = await window.MF.findOrCreateWaitingMatch();
+        if (liveUnsub) liveUnsub();
+        liveUnsub = window.MF.listenToMatch(liveGameId, (remote) => {
+            if (!remote) return;
+            if (remote.whiteUid === window.__musalingoUid) myLiveColor = 'w';
+            else if (remote.blackUid === window.__musalingoUid) myLiveColor = 'b';
+            if (remote.status === 'waiting') {
+                setStatus('Waiting for an opponent…', 'thinking');
+                return;
+            }
+            startOnlineGameView();
+            applyOnlineMatchState(remote);
+        });
+    } catch (error) {
+        alert('Could not start an online match: ' + (error.message || error));
+    }
+}
+
+function startOnlineGameView() {
+    if (document.getElementById('gameView').style.display === 'flex' && gameMode === 'online') return;
+    hideAllPlaySubviews();
+    gameMode = 'online';
+    playerColor = myLiveColor || 'w';
+    flipped = playerColor === 'b';
+    document.getElementById("gameView").style.display = "flex";
+    document.getElementById("gameModeBadge").style.display = "inline-block";
+    document.getElementById("gameModeBadge").textContent = '🌐 Online';
+    document.getElementById("playTitle").textContent = 'Online match';
+    document.getElementById("opponentControl").style.display = "none";
+    document.getElementById("btnUndo").style.display = 'none';
+    document.getElementById("btnNew").style.display = 'none';
+    newGame();
+    for (let i = 0; i < 10; i++) setTimeout(fitBoards, i * 100);
+}
+
+function applyOnlineMatchState(remote) {
+    if (remote.status === 'finished') {
+        showLiveResult(remote);
+        return;
+    }
+    if (!remote.fen || remote.fen === serializeBoardToFen()) return;
+    let parsed;
+    try {
+        parsed = parseFen(remote.fen);
+    } catch (error) {
+        console.warn('[matches] Could not parse online match FEN:', remote.fen, error);
+        return;
+    }
+    boardState = parsed.board;
+    turn = parsed.turn;
+    castlingRights = parsed.castling;
+    enPassant = parsed.ep;
+    halfmoveClock = parsed.halfmoveClock;
+    fullmoveNumber = parsed.fullmoveNumber;
+    renderBoard();
+    updateLiveStatus();
+}
+
 function applyRemoteGameState(remote) {
     if (remote.status === 'finished') {
         showLiveResult(remote);
@@ -1945,16 +2026,18 @@ function applyRemoteGameState(remote) {
 }
 
 function updateLiveStatus() {
-    if (gameMode !== 'friend') return;
+    if (gameMode !== 'friend' && gameMode !== 'online') return;
     const myTurn = (myLiveColor === 'w' && turn === 'w') || (myLiveColor === 'b' && turn === 'b');
     if (gameOver) return;
-    setStatus(myTurn ? 'Your turn' : "Friend's turn", myTurn ? '' : 'thinking');
+    setStatus(myTurn ? 'Your turn' : (gameMode === 'friend' ? "Friend's turn" : "Opponent's turn"), myTurn ? '' : 'thinking');
 }
 
 function showLiveResult(remote) {
     if (gameOver) return;
     gameOver = true;
-    const winner = remote.result;
+    const winner = remote.result || (remote.winnerUid
+        ? (remote.winnerUid === remote.whiteUid ? 'white' : remote.winnerUid === remote.blackUid ? 'black' : null)
+        : null);
     const iWon = (winner === 'white' && myLiveColor === 'w') || (winner === 'black' && myLiveColor === 'b');
     const isDraw = winner === 'draw';
     document.getElementById("resultIcon").textContent = isDraw ? '🤝' : (iWon ? '🏆' : '😔');
@@ -2078,6 +2161,7 @@ window.openChessCoach = () => chessCoach.open({ listen: false });
 
 /* ============ GLOBAL HANDLERS FOR INLINE onclick ============ */
 window.start1v1 = start1v1;
+window.startOnlineMatch = startOnlineMatch;
 window.showBotMenu = showBotMenu;
 window.startAICoachGame = startAICoachGame;
 window.showFriendMenu = showFriendMenu;

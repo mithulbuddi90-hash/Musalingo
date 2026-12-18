@@ -58,10 +58,16 @@ service cloud.firestore {
                     && (request.resource.data.whiteUid == request.auth.uid
                         || request.resource.data.blackUid == request.auth.uid);
       allow update: if isSignedIn()
-                    && (resource.data.whiteUid == request.auth.uid
+                    && ((resource.data.whiteUid == request.auth.uid
                         || resource.data.blackUid == request.auth.uid)
+                        || (resource.data.status == "waiting"
+                            && resource.data.blackUid == null
+                            && request.resource.data.blackUid == request.auth.uid))
                     && request.resource.data.whiteUid == resource.data.whiteUid
-                    && request.resource.data.blackUid == resource.data.blackUid;
+                    && (resource.data.blackUid == null
+                        ? request.resource.data.blackUid == request.auth.uid
+                            || request.resource.data.blackUid == null
+                        : request.resource.data.blackUid == resource.data.blackUid);
       allow delete: if false;
     }
 

@@ -414,6 +414,7 @@ export async function upsertSignedInUserDocument(uid, email, extraProfile = {}) 
     if (!auth.currentUser || auth.currentUser.uid !== uid) {
         throw new Error('[firebase] upsertSignedInUserDocument: signed-in UID mismatch');
     }
+    if (!extraProfile || typeof extraProfile !== 'object' || Array.isArray(extraProfile)) extraProfile = {};
 
     // If a write is already in flight for this uid, wait for it
     if (_pendingProfileWrites.has(uid)) {
@@ -434,20 +435,20 @@ export async function upsertSignedInUserDocument(uid, email, extraProfile = {}) 
 
         // Merge friends / courses / inventory without data loss
         const mergedFriends = [...new Set([
-            ...(remote?.friends || []),
-            ...(extraProfile.friends || []),
-            ...(localProfile.friends || [])
-        ])];
+            ...(Array.isArray(remote?.friends) ? remote.friends : []),
+            ...(Array.isArray(extraProfile.friends) ? extraProfile.friends : []),
+            ...(Array.isArray(localProfile.friends) ? localProfile.friends : [])
+        ].filter((friendUid) => typeof friendUid === 'string'))];
 
         const mergedCourses = dedupeCoursesById(
             (Array.isArray(extraProfile.courses) && extraProfile.courses.length > 0)
                 ? extraProfile.courses
-                : (remote?.courses || localProfile.courses || [])
+                : (Array.isArray(remote?.courses) ? remote.courses : localProfile.courses)
         );
 
         const mergedInventory = (Array.isArray(extraProfile.inventory) && extraProfile.inventory.length > 0)
             ? extraProfile.inventory
-            : (remote?.inventory || localProfile.inventory || []);
+            : (Array.isArray(remote?.inventory) ? remote.inventory : (Array.isArray(localProfile.inventory) ? localProfile.inventory : []));
 
         // Phone-only users have no email — fall back to a synthetic one
         const safeEmail = normalizeEmail(email) || remote?.email || localProfile.email || `${uid}@phone.local`;
@@ -956,6 +957,8 @@ export async function acceptFriendChessGame(gameId, myUid) {
     const gameSnap = await getDoc(doc(db, CHESS_GAMES, gameId));
     if (!gameSnap.exists()) throw new Error('[firebase] Chess game not found.');
     const game = gameSnap.data();
+    if (game.status !== 'pending') throw new Error('[firebase] Chess game is no longer pending.');
+    if (game.invitedFriendUid !== user.uid) throw new Error('[firebase] You are not the invited player.');
     if (game.white?.uid !== user.uid && game.black?.uid !== user.uid) {
         throw new Error('[firebase] You are not a participant in this game.');
     }
@@ -981,13 +984,22 @@ export async function abortFriendChessGame(gameId, myUid) {
 }
 
 export async function pushChessMove(gameId, { from, to, promo, san, fen, turn, by }) {
-    if (!auth.currentUser) throw new Error('[firebase] Sign in to move.');
+    const user = auth.currentUser;
+    if (!user) throw new Error('[firebase] Sign in to move.');
+    if (!gameId || !from || !to || !fen) throw new Error('[firebase] Game and move fields are required.');
     const gameSnap = await getDoc(doc(db, CHESS_GAMES, gameId));
     if (!gameSnap.exists()) throw new Error('[firebase] Chess game not found.');
     const game = gameSnap.data();
-    if (game.white?.uid !== auth.currentUser.uid && game.black?.uid !== auth.currentUser.uid) {
+    if (game.status !== 'active') throw new Error('[firebase] Chess game is not active.');
+    if (game.white?.uid !== user.uid && game.black?.uid !== user.uid) {
         throw new Error('[firebase] You are not a participant in this game.');
     }
+    const expectedUid = game.turn === 'w' ? game.white?.uid : game.black?.uid;
+    if (expectedUid !== user.uid) throw new Error('[firebase] It is not your turn.');
+    if (turn !== (game.turn === 'w' ? 'b' : 'w')) throw new Error('[firebase] Invalid next turn.');
+    const currentColor = game.white?.uid === user.uid ? 'white' : 'black';
+    const currentSide = game.white?.uid === user.uid ? 'w' : 'b';
+    if (by && by !== user.uid && by !== currentColor && by !== currentSide) throw new Error('[firebase] Invalid move player.');
     await updateDoc(doc(db, CHESS_GAMES, gameId), {
         fen,
         turn,
@@ -996,7 +1008,7 @@ export async function pushChessMove(gameId, { from, to, promo, san, fen, turn, b
             to,
             promo: promo || null,
             san: san || '',
-            by: by || null,
+            by: user.uid,
             at: Date.now()
         }),
         updatedAt: serverTimestamp()
@@ -1009,6 +1021,7 @@ export async function finishChessGame(gameId, { result, reason }) {
     const gameSnap = await getDoc(doc(db, CHESS_GAMES, gameId));
     if (!gameSnap.exists()) throw new Error('[firebase] Chess game not found.');
     const game = gameSnap.data();
+    if (game.status !== 'active') throw new Error('[firebase] Chess game is not active.');
     if (game.white?.uid !== user.uid && game.black?.uid !== user.uid) {
         throw new Error('[firebase] You are not a participant in this game.');
     }
@@ -1022,15 +1035,16 @@ export async function finishChessGame(gameId, { result, reason }) {
 
 export async function offerChessDraw(gameId, fromUid) {
     const user = auth.currentUser;
-    if (!user || (fromUid && fromUid !== user.uid)) throw new Error('[firebase] Invalid draw participant.');
+    if (!user || fromUid !== user.uid) throw new Error('[firebase] Invalid draw participant.');
     const gameSnap = await getDoc(doc(db, CHESS_GAMES, gameId));
     if (!gameSnap.exists()) throw new Error('[firebase] Chess game not found.');
     const game = gameSnap.data();
+    if (game.status !== 'active') throw new Error('[firebase] Chess game is not active.');
     if (game.white?.uid !== user.uid && game.black?.uid !== user.uid) {
         throw new Error('[firebase] You are not a participant in this game.');
     }
     await updateDoc(doc(db, CHESS_GAMES, gameId), {
-        drawOfferFrom: fromUid,
+        drawOfferFrom: user.uid,
         updatedAt: serverTimestamp()
     });
 }
@@ -1097,8 +1111,13 @@ export async function loadMyRecentChessResults(myUid, max = 20) {
    ============================================================ */
 
 export async function signInGuest() {
-    clearGuestMode();
-    return signInAnonymously(auth);
+    setGuestMode();
+    try {
+        return await signInAnonymously(auth);
+    } catch (error) {
+        await signOut(auth);
+        throw error;
+    }
 }
 
 export async function signOutCurrentUser() {
@@ -1245,19 +1264,12 @@ export async function findOrCreateWaitingMatch() {
     const snap = await getDocs(query(matches, where('status', '==', 'waiting'), limit(20)));
     const available = snap.docs.find(d => d.data().whiteUid !== user.uid && d.data().blackUid == null);
     if (available) {
-        const opponentUid = available.data().whiteUid;
-        const created = await addDoc(matches, {
-            whiteUid: user.uid,
-            blackUid: opponentUid,
+        await updateDoc(doc(db, 'matches', available.id), {
+            blackUid: user.uid,
             status: 'active',
-            fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
-            turn: 'w',
-            moves: [],
-            winnerUid: null,
-            createdAt: serverTimestamp(),
             updatedAt: serverTimestamp()
         });
-        return created.id;
+        return available.id;
     }
     const created = await addDoc(matches, {
         whiteUid: user.uid,
