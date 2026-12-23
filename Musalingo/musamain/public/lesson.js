@@ -2548,17 +2548,21 @@ if (!course || !lesson) {
                     bump('accuracy', accuracy);
                     bump('streak', profile.streak > 0 ? 1 : 0);
                     if (!isReview && !isCombineJump) bump('lessons', 1);
+                    if (!isReview && !isCombineJump && accuracy === 100) bump('perfectLessons', 1);
                 } else {
                     if (profile.dailyQuestDate !== today) {
                         profile.dailyQuestDate = today;
                         profile.dailyQuestProgress = {
                             lessons: 0, xp: 0, practice: 0, accuracy: 0, streak: 0,
-                            chessMatches: 0, chessWins: 0
+                            chessMatches: 0, chessWins: 0, friends: 0, perfectLessons: 0
                         };
                     }
                     const qp = profile.dailyQuestProgress || {};
                     profile.dailyQuestProgress = qp;
                     if (!isReview && !isCombineJump) qp.lessons = (Number(qp.lessons) || 0) + 1;
+                    if (!isReview && !isCombineJump && accuracy === 100) {
+                        qp.perfectLessons = (Number(qp.perfectLessons) || 0) + 1;
+                    }
                     qp.xp = (Number(qp.xp) || 0) + totalXp;
                     qp.practice = (Number(qp.practice) || 0) + 10;
                     qp.accuracy = Math.max(Number(qp.accuracy) || 0, accuracy);

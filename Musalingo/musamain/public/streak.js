@@ -172,7 +172,7 @@
     }
 
     /* ---------- events ---------- */
-    pauseToggle.addEventListener('change', () => {
+    pauseToggle?.addEventListener('change', () => {
         profile.streakStatus = pauseToggle.checked ? 'paused' : 'active';
         try {
             localStorage.setItem('MusalingoProfile', JSON.stringify(profile));

@@ -7,7 +7,7 @@
    - Falls back to /offline.html when a page isn't cached
    ============================================================ */
 
-const CACHE_VERSION = 'musalingo-v69';  // Update this to force a new cache
+const CACHE_VERSION = 'musalingo-v72';  // Update this to force a new cache
 
 const APP_SHELL = [
     '/',
@@ -31,6 +31,7 @@ const APP_SHELL = [
     '/matches.html',
     '/leaderboards.html',
     '/matches.css',
+    '/coach.css',
     '/privacy-policy.html',
     '/terms-of-service.html',
     '/audience.js',
@@ -192,6 +193,23 @@ self.addEventListener('fetch', (event) => {
                         return caches.match('/offline.html');
                     });
                 })
+        );
+        return;
+    }
+
+    // Static code should update promptly; fall back to cache when offline.
+    if (request.destination === 'script' || request.destination === 'style'
+        || /\.(?:js|css)$/i.test(url.pathname)) {
+        event.respondWith(
+            fetch(request).then((response) => {
+                if (response && response.ok && response.type === 'basic') {
+                    const clone = response.clone();
+                    caches.open(CACHE_VERSION)
+                        .then((cache) => cache.put(request, clone))
+                        .catch(() => {});
+                }
+                return response;
+            }).catch(() => caches.match(request))
         );
         return;
     }

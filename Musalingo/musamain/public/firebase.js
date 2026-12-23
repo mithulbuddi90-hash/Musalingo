@@ -966,6 +966,9 @@ export async function acceptFriendChessGame(gameId, myUid) {
         status: 'active',
         updatedAt: serverTimestamp()
     });
+    return {
+        color: game.white?.uid === user.uid ? 'white' : 'black'
+    };
 }
 
 export async function abortFriendChessGame(gameId, myUid) {
@@ -1262,14 +1265,27 @@ export async function findOrCreateWaitingMatch() {
     if (!user) throw new Error('[firebase] A signed-in user is required');
     const matches = collection(db, 'matches');
     const snap = await getDocs(query(matches, where('status', '==', 'waiting'), limit(20)));
-    const available = snap.docs.find(d => d.data().whiteUid !== user.uid && d.data().blackUid == null);
-    if (available) {
-        await updateDoc(doc(db, 'matches', available.id), {
-            blackUid: user.uid,
-            status: 'active',
-            updatedAt: serverTimestamp()
-        });
-        return available.id;
+    const candidates = snap.docs.filter(d => d.data().whiteUid !== user.uid && d.data().blackUid == null);
+    for (const candidate of candidates) {
+        try {
+            await runTransaction(db, async transaction => {
+                const ref = doc(db, 'matches', candidate.id);
+                const current = await transaction.get(ref);
+                if (!current.exists()) throw new Error('MATCH_UNAVAILABLE');
+                const match = current.data();
+                if (match.status !== 'waiting' || match.blackUid != null || match.whiteUid === user.uid) {
+                    throw new Error('MATCH_UNAVAILABLE');
+                }
+                transaction.update(ref, {
+                    blackUid: user.uid,
+                    status: 'active',
+                    updatedAt: serverTimestamp()
+                });
+            });
+            return candidate.id;
+        } catch (error) {
+            if (error?.message !== 'MATCH_UNAVAILABLE') throw error;
+        }
     }
     const created = await addDoc(matches, {
         whiteUid: user.uid,

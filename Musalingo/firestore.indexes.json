@@ -15,6 +15,14 @@
         { "fieldPath": "toUid", "order": "ASCENDING" },
         { "fieldPath": "status", "order": "ASCENDING" }
       ]
+    },
+    {
+      "collectionGroup": "users",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "duolingo.leagueTier", "order": "ASCENDING" },
+        { "fieldPath": "duolingo.weeklyXp", "order": "DESCENDING" }
+      ]
     }
   ],
   "fieldOverrides": []

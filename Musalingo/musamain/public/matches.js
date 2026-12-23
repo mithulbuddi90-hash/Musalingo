@@ -14,10 +14,93 @@
 
 /* ============ FIREBASE (dynamic, resilient) ============ */
 let FB = null;
-try {
-    FB = await import('./firebase.js');
-} catch (err) {
-    console.error('[matches] firebase.js failed to load; friend games unavailable:', err);
+let FIREBASE_READY = false;
+let firebaseInitPromise = null;
+let AUTH_READY = Promise.resolve(null);
+let createFriendChessGame = () => Promise.reject(new Error('Firebase unavailable'));
+let acceptFriendChessGame = () => Promise.reject(new Error('Firebase unavailable'));
+let abortFriendChessGame = () => Promise.resolve();
+let pushChessMove = () => Promise.resolve();
+let finishChessGame = () => Promise.resolve();
+let offerChessDraw = () => Promise.resolve();
+let clearChessDrawOffer = () => Promise.resolve();
+let listenToChessGame = () => () => {};
+let listenToMyChessInvites = () => () => {};
+let loadFriendsProfiles = () => Promise.resolve([]);
+let loadFriendProfile = () => Promise.resolve(null);
+let findOrCreateWaitingMatch = () => Promise.reject(new Error('Firebase unavailable'));
+let listenToMatch = () => () => {};
+let submitMatchMove = () => Promise.reject(new Error('Firebase unavailable'));
+let awardChessMatchReward = () => Promise.resolve({ alreadyRewarded: true, profile: {}, xpEarned: 0 });
+let loadLocalProfile = () => {
+    try {
+        return {
+            uid: localStorage.getItem('MusalingoUid') || '',
+            email: localStorage.getItem('MusalingoUser') || '',
+            name: 'Player',
+            courses: [],
+            inventory: []
+        };
+    } catch {
+        return { uid: '', email: '', name: 'Player', courses: [], inventory: [] };
+    }
+};
+
+async function initializeFirebase(timeoutMs = 8000) {
+    if (FIREBASE_READY) return FB;
+    if (!firebaseInitPromise) {
+        firebaseInitPromise = import('./firebase.js').then((module) => {
+            FB = module;
+            ({
+                createFriendChessGame,
+                acceptFriendChessGame,
+                abortFriendChessGame,
+                pushChessMove,
+                finishChessGame,
+                offerChessDraw,
+                clearChessDrawOffer,
+                listenToChessGame,
+                listenToMyChessInvites,
+                loadFriendsProfiles,
+                loadFriendProfile,
+                findOrCreateWaitingMatch,
+                listenToMatch,
+                submitMatchMove,
+                awardChessMatchReward,
+                loadLocalProfile
+            } = module);
+            FIREBASE_READY = typeof module.createFriendChessGame === 'function';
+            if (module.auth && typeof module.onAuthStateChanged === 'function') {
+                AUTH_READY = new Promise((resolve) => {
+                    const unsubscribe = module.onAuthStateChanged(module.auth, (user) => {
+                        if (typeof unsubscribe === 'function') unsubscribe();
+                        resolve(user);
+                    });
+                });
+                module.onAuthStateChanged(module.auth, (user) => {
+                    if (user?.uid) {
+                        window.__musalingoUid = user.uid;
+                        try { localStorage.setItem('MusalingoUid', user.uid); } catch { }
+                    }
+                });
+            }
+            return module;
+        }).catch((error) => {
+            console.error('[matches] firebase.js failed to load:', error);
+            throw error;
+        });
+    }
+    let timeoutId;
+    try {
+        return await Promise.race([
+            firebaseInitPromise,
+            new Promise((_, reject) => {
+                timeoutId = setTimeout(() => reject(new Error('Firebase is taking too long to load')), timeoutMs);
+            })
+        ]);
+    } finally {
+        clearTimeout(timeoutId);
+    }
 }
 // === CRITICAL FIX: Define openChessCoach immediately so it's never undefined ===
 window.openChessCoach = () => {
@@ -35,40 +118,6 @@ window.openChessCoach = () => {
     if (input) input.focus();
 };
 
-// Destructure with no-op fallbacks so nothing below throws if FB is null
-const {
-    createFriendChessGame = () => Promise.reject(new Error('Firebase unavailable')),
-    acceptFriendChessGame = () => Promise.reject(new Error('Firebase unavailable')),
-    abortFriendChessGame = () => Promise.resolve(),
-    pushChessMove = () => Promise.resolve(),
-    finishChessGame = () => Promise.resolve(),
-    offerChessDraw = () => Promise.resolve(),
-    clearChessDrawOffer = () => Promise.resolve(),
-    listenToChessGame = () => () => { },
-    listenToMyChessInvites = () => () => { },
-    loadFriendsProfiles = () => Promise.resolve([]),
-    loadFriendProfile = () => Promise.resolve(null),
-    findOrCreateWaitingMatch = () => Promise.reject(new Error('Firebase unavailable')),
-    listenToMatch = () => () => { },
-    submitMatchMove = () => Promise.reject(new Error('Firebase unavailable')),
-    awardChessMatchReward = () => Promise.resolve({ alreadyRewarded: true, profile: {}, xpEarned: 0 }),
-    loadLocalProfile = () => {
-        try {
-            return {
-                uid: localStorage.getItem('MusalingoUid') || '',
-                email: localStorage.getItem('MusalingoUser') || '',
-                name: 'Player',
-                courses: [],
-                inventory: []
-            };
-        } catch {
-            return { uid: '', email: '', name: 'Player', courses: [], inventory: [] };
-        }
-    }
-} = FB || {};
-
-const FIREBASE_READY = Boolean(FB && typeof FB.createFriendChessGame === 'function');
-
 /* ============ BRIDGE FOR INLINE HANDLERS ============ */
 const p = loadLocalProfile();
 window.__musalingoUid = p.uid || '';
@@ -76,10 +125,21 @@ window.__musalingoEmail = p.email || '';
 window.__musalingoPlayerName = p.name || 'Player';
 
 window.MF = {
-    createFriendChessGame, acceptFriendChessGame, abortFriendChessGame, pushChessMove,
-    finishChessGame, offerChessDraw, clearChessDrawOffer, listenToChessGame,
-    listenToMyChessInvites, loadFriendsProfiles, loadLocalProfile, loadFriendProfile,
-    findOrCreateWaitingMatch, listenToMatch, submitMatchMove
+    createFriendChessGame: (...args) => createFriendChessGame(...args),
+    acceptFriendChessGame: (...args) => acceptFriendChessGame(...args),
+    abortFriendChessGame: (...args) => abortFriendChessGame(...args),
+    pushChessMove: (...args) => pushChessMove(...args),
+    finishChessGame: (...args) => finishChessGame(...args),
+    offerChessDraw: (...args) => offerChessDraw(...args),
+    clearChessDrawOffer: (...args) => clearChessDrawOffer(...args),
+    listenToChessGame: (...args) => listenToChessGame(...args),
+    listenToMyChessInvites: (...args) => listenToMyChessInvites(...args),
+    loadFriendsProfiles: (...args) => loadFriendsProfiles(...args),
+    loadLocalProfile: (...args) => loadLocalProfile(...args),
+    loadFriendProfile: (...args) => loadFriendProfile(...args),
+    findOrCreateWaitingMatch: (...args) => findOrCreateWaitingMatch(...args),
+    listenToMatch: (...args) => listenToMatch(...args),
+    submitMatchMove: (...args) => submitMatchMove(...args)
 };
 
 // Early stub — real one is attached at the bottom after chessCoach exists.
@@ -1833,11 +1893,14 @@ function joinLiveGame(gameId) {
     const me = window.__musalingoUid;
     if (!me) return;
     if (!FIREBASE_READY) { alert('Friend games are unavailable — could not reach server.'); return; }
-    window.MF.acceptFriendChessGame(gameId, me).then(() => {
+    window.MF.acceptFriendChessGame(gameId, me).then((accepted) => {
         liveGameId = gameId;
+        myLiveColor = accepted?.color === 'white' ? 'w' : 'b';
         lastSeenRemoteMoveCount = 0;
         startLiveGameView();
         subscribeToLiveGame();
+    }).catch((error) => {
+        alert('Could not join friend match: ' + (error.message || error));
     });
 }
 
@@ -1867,25 +1930,57 @@ function subscribeToLiveGame() {
 }
 
 async function startOnlineMatch() {
-    if (!FIREBASE_READY) { alert('Online matches are unavailable — Firebase could not be loaded.'); return; }
-    if (!window.__musalingoUid) { alert('Sign in before starting an online match.'); return; }
-    setStatus('Finding an opponent…', 'thinking');
+    const onlineStatus = document.getElementById('onlineMatchStatus');
+    const showOnlineStatus = (message) => {
+        if (!onlineStatus) return;
+        onlineStatus.textContent = message;
+        onlineStatus.style.display = 'block';
+    };
+    showOnlineStatus('Loading Firebase…');
+    try {
+        await initializeFirebase();
+    } catch (error) {
+        const message = 'Online matches are unavailable: ' + (error.message || error);
+        showOnlineStatus(message);
+        alert(message);
+        return;
+    }
+    if (!FIREBASE_READY) {
+        showOnlineStatus('Online matches are unavailable — Firebase could not be loaded.');
+        return;
+    }
+    showOnlineStatus('Checking sign-in…');
+    const authUser = await Promise.race([
+        AUTH_READY,
+        new Promise((resolve) => setTimeout(() => resolve(null), 5000))
+    ]);
+    const uid = authUser?.uid || FB?.auth?.currentUser?.uid || window.__musalingoUid;
+    if (!uid) {
+        showOnlineStatus('Sign in before starting an online match.');
+        alert('Sign in before starting an online match.');
+        return;
+    }
+    window.__musalingoUid = uid;
+    showOnlineStatus('Finding an opponent…');
     try {
         liveGameId = await window.MF.findOrCreateWaitingMatch();
         if (liveUnsub) liveUnsub();
         liveUnsub = window.MF.listenToMatch(liveGameId, (remote) => {
             if (!remote) return;
-            if (remote.whiteUid === window.__musalingoUid) myLiveColor = 'w';
-            else if (remote.blackUid === window.__musalingoUid) myLiveColor = 'b';
+            if (remote.whiteUid === uid) myLiveColor = 'w';
+            else if (remote.blackUid === uid) myLiveColor = 'b';
             if (remote.status === 'waiting') {
-                setStatus('Waiting for an opponent…', 'thinking');
+                showOnlineStatus('Waiting for an opponent…');
                 return;
             }
+            if (onlineStatus) onlineStatus.style.display = 'none';
             startOnlineGameView();
             applyOnlineMatchState(remote);
         });
     } catch (error) {
-        alert('Could not start an online match: ' + (error.message || error));
+        const message = 'Could not start an online match: ' + (error.message || error);
+        showOnlineStatus(message);
+        alert(message);
     }
 }
 

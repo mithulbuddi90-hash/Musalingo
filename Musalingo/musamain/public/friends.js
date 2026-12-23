@@ -33,8 +33,28 @@ const {
 } = fb;
 
 const profile = loadLocalProfile();
-const myUid = profile.uid || '';
-const isGuest = isGuestMode() || !myUid;
+const authReady = new Promise((resolve) => {
+    if (fb.auth?.currentUser) {
+        resolve(fb.auth.currentUser);
+        return;
+    }
+    if (typeof fb.onAuthStateChanged !== 'function') {
+        resolve(null);
+        return;
+    }
+    let unsubscribe = () => {};
+    unsubscribe = fb.onAuthStateChanged(fb.auth, (user) => {
+        if (typeof unsubscribe === 'function') unsubscribe();
+        resolve(user);
+    });
+});
+const authUser = await authReady;
+const myUid = authUser?.uid || '';
+const isGuest = !myUid || (!authUser && isGuestMode());
+
+if (authUser?.uid && authUser.uid !== profile.uid) {
+    saveLocalProfile({ ...profile, uid: authUser.uid });
+}
 
 /* ---------- DOM ---------- */
 const friendForm = document.getElementById('friendForm');
@@ -207,6 +227,7 @@ friendForm.addEventListener('submit', async (e) => {
             SFX.correct();
             SFX.notification();
             emailInput.value = '';
+            window.MUSALINGO_QUESTS?.bumpDailyProgress('friends', 1);
             renderFriends();
         } else if (res.status === 'already_friends') {
             showMessage('You are already friends.', 'error');
@@ -261,6 +282,7 @@ incomingList.addEventListener('click', async (e) => {
             await acceptFriendRequest(btn.dataset.req, myUid, btn.dataset.uid);
             SFX.correct();
             SFX.notification();
+            window.MUSALINGO_QUESTS?.bumpDailyProgress('friends', 1);
             renderFriends();
         } catch (err) {
             console.error('[friends] acceptFriendRequest:', err);
@@ -307,11 +329,20 @@ if (!isGuest) {
         console.warn('[friends] Initial friendship sync failed:', error));
     unsubIn = listenToIncomingRequests(myUid, renderIncoming);
     unsubOut = listenToOutgoingRequests(myUid, renderOutgoing);
+    let knownFriends = null;
     unsubMe = listenToUserDocument(myUid, (doc) => {
         if (doc) {
             const local = loadLocalProfile();
             const next = { ...local, friends: doc.friends || [] };
             saveLocalProfile(next);
+            const friends = Array.isArray(doc.friends) ? doc.friends : [];
+            if (knownFriends === null) {
+                knownFriends = new Set(friends);
+            } else {
+                const added = friends.filter((uid) => !knownFriends.has(uid)).length;
+                if (added > 0) window.MUSALINGO_QUESTS?.bumpDailyProgress('friends', added);
+                knownFriends = new Set(friends);
+            }
         }
     });
 }

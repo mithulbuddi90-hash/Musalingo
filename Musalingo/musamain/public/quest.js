@@ -9,7 +9,7 @@
     'use strict';
 
     const QUEST_STORAGE_KEY = 'MusalingoProfile';
-    const CHESS_QUEST_SCHEMA_VERSION = 2;
+    const QUEST_SCHEMA_VERSION = 3;
     const DEFAULT_PROGRESS = {
         lessons: 0,
         xp: 0,
@@ -17,7 +17,9 @@
         accuracy: 0,
         streak: 0,
         chessMatches: 0,
-        chessWins: 0
+        chessWins: 0,
+        friends: 0,
+        perfectLessons: 0
     };
 
     function getTodayKey() {
@@ -37,9 +39,9 @@
         return {
             ...DEFAULT_PROGRESS,
             ...progress,
-            ...(profile.dailyQuestSchemaVersion === CHESS_QUEST_SCHEMA_VERSION
+            ...(profile.dailyQuestSchemaVersion === QUEST_SCHEMA_VERSION
                 ? {}
-                : { chessMatches: 0, chessWins: 0 })
+                : { chessMatches: 0, chessWins: 0, friends: 0, perfectLessons: 0 })
         };
     }
 
@@ -49,6 +51,15 @@
             { id: 'lessons-1', icon: '🎯', title: 'Complete 1 lesson', detail: 'Finish one lesson today.', max: 1, type: 'lessons' },
             { id: 'lessons-2', icon: '📚', title: 'Complete 2 lessons', detail: 'Finish two lessons today.', max: 2, type: 'lessons' },
             { id: 'lessons-3', icon: '📖', title: 'Complete 3 lessons', detail: 'Finish three lessons today.', max: 3, type: 'lessons' },
+            { id: 'lessons-10', icon: '📚', title: 'Complete 10 lessons', detail: 'Complete 10 lessons in a learning run.', max: 10, type: 'lessons' },
+            { id: 'lessons-25', icon: '🏅', title: 'Complete 25 lessons', detail: 'Complete 25 lessons together.', max: 25, type: 'lessons' },
+            { id: 'lessons-30', icon: '👑', title: 'Complete 30 lessons', detail: 'Complete 30 lessons together.', max: 30, type: 'lessons' },
+
+            // ---- Perfect lesson quests ----
+            { id: 'perfect-1', icon: '💎', title: 'Perfect 1 lesson', detail: 'Finish a lesson with 100% accuracy.', max: 1, type: 'perfectLessons' },
+            { id: 'perfect-10', icon: '✨', title: 'Perfect 10 lessons', detail: 'Finish 10 lessons with 100% accuracy.', max: 10, type: 'perfectLessons' },
+            { id: 'perfect-25', icon: '🌟', title: 'Perfect 25 lessons', detail: 'Finish 25 lessons with 100% accuracy.', max: 25, type: 'perfectLessons' },
+            { id: 'perfect-30', icon: '🏆', title: 'Perfect 30 lessons', detail: 'Finish 30 lessons with 100% accuracy.', max: 30, type: 'perfectLessons' },
 
             // ---- XP quests ----
             { id: 'xp-20', icon: '⭐', title: 'Earn 20 XP', detail: 'Earn XP from today\'s lessons.', max: 20, type: 'xp' },
@@ -72,7 +83,11 @@
             { id: 'chess-1', icon: '♟️', title: 'Play 1 chess match', detail: 'Play a chess match today.', max: 1, type: 'chessMatches' },
             { id: 'chess-2', icon: '♞', title: 'Play 2 chess matches', detail: 'Play two chess matches today.', max: 2, type: 'chessMatches' },
             { id: 'chess-win-1', icon: '🏆', title: 'Win 1 chess match', detail: 'Beat your opponent in chess today.', max: 1, type: 'chessWins' },
-            { id: 'chess-win-3', icon: '👑', title: 'Win 3 chess matches', detail: 'Win three chess matches today.', max: 3, type: 'chessWins' }
+            { id: 'chess-win-3', icon: '👑', title: 'Win 3 chess matches', detail: 'Win three chess matches today.', max: 3, type: 'chessWins' },
+
+            // ---- Friends quests ----
+            { id: 'friends-1', icon: '🤝', title: 'Add 1 friend', detail: 'Connect with one Musalingo learner today.', max: 1, type: 'friends' },
+            { id: 'friends-3', icon: '👥', title: 'Add 3 friends', detail: 'Grow your Musalingo friend list today.', max: 3, type: 'friends' }
         ];
     }
 
@@ -161,14 +176,16 @@
             if (profile.dailyQuestDate !== today) {
                 profile.dailyQuestDate = today;
                 profile.dailyQuestProgress = { ...DEFAULT_PROGRESS };
-                profile.dailyQuestSchemaVersion = CHESS_QUEST_SCHEMA_VERSION;
-            } else if (profile.dailyQuestSchemaVersion !== CHESS_QUEST_SCHEMA_VERSION) {
+                profile.dailyQuestSchemaVersion = QUEST_SCHEMA_VERSION;
+            } else if (profile.dailyQuestSchemaVersion !== QUEST_SCHEMA_VERSION) {
                 profile.dailyQuestProgress = {
                     ...profile.dailyQuestProgress,
                     chessMatches: 0,
-                    chessWins: 0
+                    chessWins: 0,
+                    friends: 0,
+                    perfectLessons: 0
                 };
-                profile.dailyQuestSchemaVersion = CHESS_QUEST_SCHEMA_VERSION;
+                profile.dailyQuestSchemaVersion = QUEST_SCHEMA_VERSION;
             }
 
             profile.dailyQuestProgress = profile.dailyQuestProgress || {};
