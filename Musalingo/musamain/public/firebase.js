@@ -21,6 +21,7 @@ import {
     signInAnonymously,
     signInWithEmailAndPassword,
     createUserWithEmailAndPassword,
+    sendPasswordResetEmail,
     updateProfile,
     signOut,
     GoogleAuthProvider,
@@ -98,6 +99,7 @@ export {
     signOut,
     signInWithEmailAndPassword,
     createUserWithEmailAndPassword,
+    sendPasswordResetEmail,
     updateProfile
 };
 

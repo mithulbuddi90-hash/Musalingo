@@ -76,6 +76,10 @@ services:
       - key: EMAIL_TO
         sync: false
 
+      # Password reset email
+      - key: EMAILJS_RESET_TEMPLATE_ID
+        sync: false
+
       # Optional fallback email provider for feedback forms
       - key: FORM_EMAILJS_SERVICE_ID
         sync: false

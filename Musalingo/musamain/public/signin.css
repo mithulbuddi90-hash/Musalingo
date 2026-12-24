@@ -217,6 +217,24 @@
             color: var(--pink);
         }
 
+        .forgot-password-btn {
+            justify-self: end;
+            margin-top: -6px;
+            margin-bottom: 2px;
+            padding: 2px 0;
+            background: none;
+            border: none;
+            color: var(--accent);
+            font-family: inherit;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .forgot-password-btn:hover {
+            color: var(--pink);
+        }
+
         .message {
             margin-top: 10px;
             padding: 10px 14px;

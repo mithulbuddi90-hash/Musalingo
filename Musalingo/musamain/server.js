@@ -199,6 +199,7 @@ app.use('/api/generate-questions', rateLimit({ windowMs: 60 * 1000, max: 30, nam
 app.use('/api/send-form', rateLimit({ windowMs: 10 * 60 * 1000, max: 5, name: 'form' }));
 app.use('/api/tts', rateLimit({ windowMs: 60 * 1000, max: 120, name: 'tts' }));
 app.use('/api/welcome', rateLimit({ windowMs: 10 * 60 * 1000, max: 10, name: 'welcome' }));
+app.use('/api/forgot-password', rateLimit({ windowMs: 15 * 60 * 1000, max: 5, name: 'forgot-password' }));
 
 // ============================================================
 //  HEALTH / SELF-PING
@@ -213,6 +214,7 @@ app.get('/api/health', (req, res) => {
         geminiKeys: GEMINI_KEYS.length,
         emailConfigured: Boolean(process.env.EMAIL_USER && process.env.EMAIL_PASS),
         emailjsConfigured: Boolean(process.env.EMAILJS_SERVICE_ID && process.env.EMAILJS_TEMPLATE_ID && process.env.EMAILJS_PUBLIC_KEY && process.env.EMAILJS_PRIVATE_KEY),
+        forgotPasswordConfigured: Boolean(process.env.EMAILJS_RESET_TEMPLATE_ID),
         firebaseConfigured: Boolean(firebaseAdminApp),
         tts: 'enabled',
         timestamp: new Date().toISOString()
@@ -1984,6 +1986,33 @@ app.post('/api/welcome', async (req, res) => {
         console.error('[Welcome] EmailJS failed:', err?.text || err?.message || err);
         return res.status(502).json({ error: 'Failed to send welcome email' });
     }
+});
+
+app.post('/api/forgot-password', async (req, res) => {
+    const email = String(req.body?.email || '').trim().toLowerCase();
+    // Always reply the same way so nobody can learn which emails have accounts
+    const done = () => res.json({ success: true });
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return done();
+
+    const { EMAILJS_SERVICE_ID, EMAILJS_RESET_TEMPLATE_ID, EMAILJS_PUBLIC_KEY, EMAILJS_PRIVATE_KEY } = process.env;
+    if (!firebaseAdminApp || !EMAILJS_SERVICE_ID || !EMAILJS_RESET_TEMPLATE_ID || !EMAILJS_PUBLIC_KEY || !EMAILJS_PRIVATE_KEY) {
+        return res.status(503).json({ error: 'Password reset not configured' });
+    }
+
+    try {
+        const auth = getAuth(firebaseAdminApp);
+        const user = await auth.getUserByEmail(email);
+        const resetLink = await auth.generatePasswordResetLink(email);
+        await emailjs.send(
+            EMAILJS_SERVICE_ID,
+            EMAILJS_RESET_TEMPLATE_ID,
+            { to_name: user.displayName || email.split('@')[0], email, reset_link: resetLink },
+            { publicKey: EMAILJS_PUBLIC_KEY, privateKey: EMAILJS_PRIVATE_KEY }
+        );
+    } catch (err) {
+        if (err.code !== 'auth/user-not-found') console.error('[Reset] Failed:', err?.text || err?.message || err);
+    }
+    return done();
 });
 
 // ============================================================

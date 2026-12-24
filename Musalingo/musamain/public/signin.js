@@ -16,6 +16,7 @@
                 showSetupMessage();
                 document.getElementById('loginForm').addEventListener('submit', event => event.preventDefault());
                 document.querySelector('#loginForm button[type="submit"]').disabled = true;
+                document.getElementById('forgotPasswordBtn').disabled = true;
                 document.getElementById('googleBtn').disabled = true;
                 document.getElementById('guestBtn').addEventListener('click', () => {
                     localStorage.setItem('MusalingoGuest', 'true');

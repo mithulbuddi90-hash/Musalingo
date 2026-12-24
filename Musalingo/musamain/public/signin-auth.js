@@ -6,6 +6,7 @@
             upsertSignedInUserDocument,
             loadLocalProfile,
             signInWithEmailAndPassword,
+            sendPasswordResetEmail,
             signInWithGooglePopup,
             // signInWithMicrosoftPopup,
             createPhoneVerifier,
@@ -16,6 +17,7 @@
         const passwordInput = document.getElementById('password');
         const messageBox = document.getElementById('message');
         const resetBtn = document.getElementById('resetBtn');
+        const forgotPasswordBtn = document.getElementById('forgotPasswordBtn');
         const guestBtn = document.getElementById('guestBtn');
         const googleBtn = document.getElementById('googleBtn');
         // const microsoftBtn = document.getElementById('microsoftBtn');
@@ -82,6 +84,31 @@
             otpForm.classList.add('hidden');
             messageBox.textContent = '';
             messageBox.className = 'message';
+        });
+
+        forgotPasswordBtn.addEventListener('click', async function () {
+            const email = emailInput.value.trim().toLowerCase();
+            if (!email || !email.includes('@')) {
+                showMessage('Enter your email address above, then select Forgot password?.', 'error');
+                emailInput.focus();
+                return;
+            }
+
+            forgotPasswordBtn.disabled = true;
+            try {
+                await sendPasswordResetEmail(auth, email);
+                showMessage('Password reset email sent. Check your inbox and spam folder.', 'success');
+            } catch (error) {
+                if (error?.code === 'auth/user-not-found') {
+                    showMessage('No account found for that email.', 'error');
+                } else if (error?.code === 'auth/invalid-email') {
+                    showMessage('Enter a valid email address.', 'error');
+                } else {
+                    showMessage(error.message || 'Unable to send the password reset email.', 'error');
+                }
+            } finally {
+                forgotPasswordBtn.disabled = false;
+            }
         });
 
         guestBtn.addEventListener('click', function () {
