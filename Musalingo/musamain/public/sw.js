@@ -1,5 +1,5 @@
 ﻿/* ============================================================
-   Musalingo — Service Worker (v60)
+   Musalingo — Service Worker (v75)
    - Caches the app shell for offline use
    - Network-first for HTML (with 5s timeout)
    - Cache-first for static assets
@@ -7,7 +7,7 @@
    - Falls back to /offline.html when a page isn't cached
    ============================================================ */
 
-const CACHE_VERSION = 'musalingo-v72';  // Update this to force a new cache
+const CACHE_VERSION = 'musalingo-v75';  // Update this to force a new cache
 
 const APP_SHELL = [
     '/',
@@ -57,6 +57,7 @@ const APP_SHELL = [
     '/pwa.js',
     '/quest.js',
     '/quest-page.js',
+    '/friends-quest-page.js',
     '/hearts.js',
     '/forms.html',
     '/forms.css',

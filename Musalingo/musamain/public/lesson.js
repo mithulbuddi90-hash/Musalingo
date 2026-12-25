@@ -231,19 +231,20 @@ function loadProfile() {
 }
 function saveProfile(p) { localStorage.setItem('MusalingoProfile', JSON.stringify(p)); }
 
-async function syncProfileToAccount(profile) {
+async function syncProfileToAccount(profile, friendsQuestXp = 0) {
     const isGuest = localStorage.getItem('MusalingoGuest') === 'true';
     const isSignedIn = localStorage.getItem('MusalingoLoggedIn') === 'true';
     if (isGuest || !isSignedIn) return;
 
     try {
-        const { auth, upsertSignedInUserDocument } = await import('./firebase.js');
+        const { auth, upsertSignedInUserDocument, bumpFriendsQuestXp } = await import('./firebase.js');
         if (!auth.currentUser) return;
         await upsertSignedInUserDocument(
             auth.currentUser.uid,
             auth.currentUser.email || auth.currentUser.phoneNumber || `${auth.currentUser.uid}@auth.local`,
             profile
         );
+        await bumpFriendsQuestXp(auth.currentUser.uid, friendsQuestXp);
     } catch (error) {
         console.error('[lesson] Could not sync lesson progress to the account:', error);
     }
@@ -252,6 +253,25 @@ async function syncProfileToAccount(profile) {
 const HEART_CAP = 5;
 const HEART_REFILL_INTERVAL = 30 * 60 * 1000;
 let profile = loadProfile();
+const friendsQuestBoostReady = (async () => {
+    if (localStorage.getItem('MusalingoGuest') === 'true') return;
+    const { auth, onAuthStateChanged, loadUserDocument } = await import('./firebase.js');
+    const user = auth.currentUser || await new Promise((resolve) => {
+        let unsubscribe = () => {};
+        unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+            unsubscribe();
+            resolve(currentUser);
+        });
+    });
+    if (!user) return;
+    const remoteProfile = await loadUserDocument(user.uid);
+    if (!remoteProfile) return;
+    profile.friendsQuestBoostExpiresAt =
+        Number(remoteProfile.friendsQuestBoostExpiresAt) || 0;
+    saveProfile(profile);
+})().catch((error) => {
+    console.warn('[lesson] Could not restore Friends Quest boost:', error);
+});
 
 function updateHeartRefill(now = Date.now()) {
     const prevH = profile.hearts, prevR = profile.heartRefillAt;
@@ -923,6 +943,7 @@ if (!course || !lesson) {
             let activeRecognition = null;
             let matchPairsState = null;
             let isFinished = false;
+            let isFinishing = false;
             let advanceTimer = null;
             let correctStreak = 0;
             let autoAdvanceTimer = null;
@@ -2406,8 +2427,8 @@ if (!course || !lesson) {
                 currentIndex += 1; if (currentIndex < questions.length) renderQuestion();
             });
 
-            finishBtn.addEventListener('click', () => {
-                if (isFinished) return;
+            finishBtn.addEventListener('click', async () => {
+                if (isFinished || isFinishing) return;
                 if (answeredCount() < questions.length) { feedback.textContent = lessonText('finishQuestions'); feedback.style.color = '#b91c1c'; return; }
                 if (!canEnableFinish()) {
                     exitConfirmed = false;
@@ -2418,6 +2439,9 @@ if (!course || !lesson) {
                     feedback.textContent = lessonText('retryQuestions');
                     return;
                 }
+                isFinishing = true;
+                finishBtn.disabled = true;
+                await friendsQuestBoostReady;
                 isFinished = true;
                 window.__musalingoLessonState?.setFinished();
                 const correctAnswers = results.filter(result => result === true).length;
@@ -2443,7 +2467,9 @@ if (!course || !lesson) {
                     course.progress = Math.min(100, Math.round((completedCount / course.lessons.length) * 100));
                 }
 
-                const rewardXp = (isReview || isCombineJump) ? 5 : 20;
+                const questBoostActive = Number(profile.friendsQuestBoostExpiresAt) > Date.now();
+                const baseRewardXp = (isReview || isCombineJump) ? 5 : 20;
+                const rewardXp = questBoostActive ? baseRewardXp * 2 : baseRewardXp;
                 const today = new Date().toISOString().slice(0, 10);
                 const attemptedCount = results.filter((result) => typeof result === 'boolean').length;
                 const accuracy = attemptedCount
@@ -2573,7 +2599,7 @@ if (!course || !lesson) {
                 if (typeof questSystem?.grantDailyRewards === 'function') {
                     try { questSystem.grantDailyRewards(profile); } catch (e) {}
                 }
-                syncProfileToAccount(profile);
+                syncProfileToAccount(profile, totalXp);
                 clearBottomState();
                 if (accuracy >= 70) fireConfetti();
                 playSound('complete');

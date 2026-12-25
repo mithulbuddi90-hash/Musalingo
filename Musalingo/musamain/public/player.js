@@ -12,6 +12,8 @@
             ['matchWrong', '🔴', 'Wrong pair', 'Low thud'],
             ['matchComplete', '🏅', 'Pairs complete', 'Triple chime'],
             ['lessonStart', '🚀', 'Lesson start', 'Warm pickup'],
+            ['lessonStart', '🤝', 'Friend match start', 'Same warm lesson pickup'],
+            ['lessonStart', '🌐', 'Online match start', 'Same warm lesson pickup'],
             ['hint', '💡', 'Hint', 'Guiding chime']
         ],
         rewardSounds: [
@@ -22,7 +24,9 @@
             ['reward', '🎁', 'Reward', 'Opening chime'],
             ['notification', '🔔', 'Notification', 'Double ping'],
             ['gemEarned', '💎', 'Gem earned', 'Sparkly chime'],
-            ['heartRestored', '❤️', 'Heart restored', 'Recovery cue']
+            ['heartRestored', '❤️', 'Heart restored', 'Recovery cue'],
+            ['boostActivated', '⚡', '2× XP boost', 'Bright power-up arpeggio'],
+            ['cashRegister', '🛒', 'Shop purchase', 'Cash-register tones']
         ],
         chessSounds: [
             ['move', '♟️', 'Move', '440 Hz click'],

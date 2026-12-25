@@ -387,7 +387,7 @@
                 renderGrid();
                 renderInventory();
                 showToast(result.message, 'success');
-                playSfx('gemEarned');
+                playSfx('cashRegister');
                 return;
             }
 
@@ -415,7 +415,7 @@
             renderGrid();
             renderInventory();
             showToast(`Purchased ${item.name}!`, 'success');
-            playSfx('correct');
+            playSfx('cashRegister');
         }
 
         /* applyConsumable removed — heart purchases now use Hearts.buy() from hearts.js */

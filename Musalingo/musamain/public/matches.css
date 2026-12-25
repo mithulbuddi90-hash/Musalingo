@@ -260,6 +260,23 @@ main {
     transform: translateY(-3px);
 }
 
+.time-choice {
+    min-height: 76px;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+#opponentChatInput {
+    display: flex;
+    gap: 8px;
+}
+
+#opponentChatText {
+    flex: 1;
+    min-width: 0;
+}
+
 .bot-card::after {
     content: "";
     position: absolute;

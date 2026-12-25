@@ -56,6 +56,26 @@
 
             <div class="quest-list" id="questList" aria-live="polite"></div>
 
+            <section class="friends-quest-panel" aria-labelledby="friendsQuestTitle">
+                <div class="friends-quest-heading">
+                    <div>
+                        <span class="quest-eyebrow">Team challenge</span>
+                        <h2 id="friendsQuestTitle">🤝 Friends Quest</h2>
+                        <p>Earn 500 XP together. Each friend can claim 50 gems and a 2× XP boost.</p>
+                    </div>
+                    <span class="friends-quest-badge">5 days</span>
+                </div>
+                <label for="friendsQuestPartner">Choose your quest partner</label>
+                <select id="friendsQuestPartner" disabled>
+                    <option>Loading friends…</option>
+                </select>
+                <div id="friendsQuestContent" aria-live="polite">
+                    <p class="friends-quest-message">Loading your shared quest…</p>
+                </div>
+                <p id="friendsQuestStatus" class="friends-quest-status" role="status" aria-live="polite" hidden></p>
+                <a class="friends-quest-link" href="friends.html">Manage friends</a>
+            </section>
+
             <section class="reward-panel" id="rewardPanel" hidden aria-live="polite">
                 <h2>Today's rewards</h2>
                 <div class="reward-list" id="rewardList"></div>
@@ -72,6 +92,7 @@
     <script src="sounds.js"></script>
     <script src="quest.js"></script>
     <script src="quest-page.js"></script>
+    <script type="module" src="friends-quest-page.js"></script>
     <script src="theme.js"></script>
     <script src="bloat.js"></script>
     <script src="pwa.js" defer></script>

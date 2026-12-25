@@ -31,6 +31,8 @@ let loadFriendProfile = () => Promise.resolve(null);
 let findOrCreateWaitingMatch = () => Promise.reject(new Error('Firebase unavailable'));
 let listenToMatch = () => () => {};
 let submitMatchMove = () => Promise.reject(new Error('Firebase unavailable'));
+let sendFriendChessChat = () => Promise.reject(new Error('Firebase unavailable'));
+let sendMatchChat = () => Promise.reject(new Error('Firebase unavailable'));
 let awardChessMatchReward = () => Promise.resolve({ alreadyRewarded: true, profile: {}, xpEarned: 0 });
 let loadLocalProfile = () => {
     try {
@@ -47,7 +49,13 @@ let loadLocalProfile = () => {
 };
 
 async function initializeFirebase(timeoutMs = 8000) {
-    if (FIREBASE_READY) return FB;
+    if (FIREBASE_READY) {
+        await Promise.race([
+            AUTH_READY,
+            new Promise(resolve => setTimeout(resolve, Math.min(timeoutMs, 3000)))
+        ]);
+        return FB;
+    }
     if (!firebaseInitPromise) {
         firebaseInitPromise = import('./firebase.js').then((module) => {
             FB = module;
@@ -66,6 +74,8 @@ async function initializeFirebase(timeoutMs = 8000) {
                 findOrCreateWaitingMatch,
                 listenToMatch,
                 submitMatchMove,
+                sendFriendChessChat,
+                sendMatchChat,
                 awardChessMatchReward,
                 loadLocalProfile
             } = module);
@@ -92,12 +102,17 @@ async function initializeFirebase(timeoutMs = 8000) {
     }
     let timeoutId;
     try {
-        return await Promise.race([
+        const module = await Promise.race([
             firebaseInitPromise,
             new Promise((_, reject) => {
                 timeoutId = setTimeout(() => reject(new Error('Firebase is taking too long to load')), timeoutMs);
             })
         ]);
+        await Promise.race([
+            AUTH_READY,
+            new Promise(resolve => setTimeout(resolve, Math.min(timeoutMs, 3000)))
+        ]);
+        return module;
     } finally {
         clearTimeout(timeoutId);
     }
@@ -139,7 +154,9 @@ window.MF = {
     loadFriendProfile: (...args) => loadFriendProfile(...args),
     findOrCreateWaitingMatch: (...args) => findOrCreateWaitingMatch(...args),
     listenToMatch: (...args) => listenToMatch(...args),
-    submitMatchMove: (...args) => submitMatchMove(...args)
+    submitMatchMove: (...args) => submitMatchMove(...args),
+    sendFriendChessChat: (...args) => sendFriendChessChat(...args),
+    sendMatchChat: (...args) => sendMatchChat(...args)
 };
 
 // Early stub — real one is attached at the bottom after chessCoach exists.
@@ -343,6 +360,12 @@ let myLiveColor = null;
 let liveUnsub = null;
 let invitesUnsub = null;
 let drawOfferPending = false;
+let matchTimeMinutes = 10;
+let matchTimeIncrement = 0;
+let matchClockInterval = null;
+let matchClockWhiteMs = 10 * 60 * 1000;
+let matchClockBlackMs = 10 * 60 * 1000;
+let pendingFriendTime = { minutes: 10, increment: 0 };
 
 const BOT_CONFIGS = {
     beginner: { name: "Beginner", elo: "~800", depth: 1, randomness: 0.85, useRandom: true, usePST: false, useQuiescence: false, maxTimeMs: 0 },
@@ -870,12 +893,75 @@ function squareFromName(name) {
 
 /* ============ MODE STARTERS ============ */
 function hideAllPlaySubviews() {
-    const ids = ['playMenu', 'botMenu', 'friendMenu', 'gameView'];
+    const ids = ['playMenu', 'onlineTimeMenu', 'friendTimeMenu', 'botMenu', 'friendMenu', 'gameView'];
     ids.forEach(id => {
         const el = document.getElementById(id);
         if (el) el.style.display = 'none';
     });
     document.querySelector('.orb-container')?.classList.add('game-active');
+}
+
+function showOnlineTimeMenu() {
+    hideAllPlaySubviews();
+    const menu = document.getElementById('onlineTimeMenu');
+    if (menu) menu.style.display = 'block';
+}
+
+function showFriendTimeMenu() {
+    hideAllPlaySubviews();
+    const menu = document.getElementById('friendTimeMenu');
+    if (menu) menu.style.display = 'block';
+}
+
+function chooseFriendTime(minutes, increment) {
+    pendingFriendTime = { minutes, increment };
+    showFriendMenu();
+}
+
+function formatMatchClock(milliseconds) {
+    const totalSeconds = Math.max(0, Math.ceil(milliseconds / 1000));
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
+    return `${minutes}:${String(seconds).padStart(2, '0')}`;
+}
+
+function setupMatchClock(minutes, increment = 0) {
+    if (matchClockInterval) clearInterval(matchClockInterval);
+    matchTimeMinutes = minutes;
+    matchTimeIncrement = increment;
+    matchClockWhiteMs = minutes * 60 * 1000;
+    matchClockBlackMs = minutes * 60 * 1000;
+    const top = document.getElementById('clockTopTime');
+    const bottom = document.getElementById('clockBottomTime');
+    const topBar = document.getElementById('clockBarTop');
+    const bottomBar = document.getElementById('clockBarBottom');
+    if (top) top.textContent = formatMatchClock(matchClockWhiteMs);
+    if (bottom) bottom.textContent = formatMatchClock(matchClockBlackMs);
+    if (topBar) topBar.style.display = 'flex';
+    if (bottomBar) bottomBar.style.display = 'flex';
+}
+
+function startMatchClock() {
+    if (matchClockInterval) clearInterval(matchClockInterval);
+    let lastTick = Date.now();
+    matchClockInterval = setInterval(() => {
+        if (gameOver) return;
+        const now = Date.now();
+        const elapsed = now - lastTick;
+        lastTick = now;
+        if (turn === 'w') matchClockWhiteMs = Math.max(0, matchClockWhiteMs - elapsed);
+        else matchClockBlackMs = Math.max(0, matchClockBlackMs - elapsed);
+        updateMatchClockDisplay();
+    }, 250);
+}
+
+function updateMatchClockDisplay() {
+    const topTime = document.getElementById('clockTopTime');
+    const bottomTime = document.getElementById('clockBottomTime');
+    const topColor = flipped ? 'w' : 'b';
+    const bottomColor = flipped ? 'b' : 'w';
+    if (topTime) topTime.textContent = formatMatchClock(topColor === 'w' ? matchClockWhiteMs : matchClockBlackMs);
+    if (bottomTime) bottomTime.textContent = formatMatchClock(bottomColor === 'w' ? matchClockWhiteMs : matchClockBlackMs);
 }
 
 function backToPlayMenu() {
@@ -913,8 +999,40 @@ function setActionButtonsVisibility(mode) {
     if (btnNew) btnNew.style.display = show ? "" : "none";
 }
 
+function configureHumanMatchChat(kind) {
+    const hint = document.getElementById('btnHint');
+    const coachBtn = document.getElementById('openCoachBtn');
+    const chatInput = document.getElementById('opponentChatInput');
+    const title = document.getElementById('gamePanelTitle');
+    if (hint) hint.style.display = 'none';
+    if (coachBtn) coachBtn.style.display = 'none';
+    if (chatInput) chatInput.style.display = 'flex';
+    if (title) title.textContent = 'Opponent chat';
+}
+
+function configureBotMatchPanel() {
+    const hint = document.getElementById('btnHint');
+    const coachBtn = document.getElementById('openCoachBtn');
+    const chatInput = document.getElementById('opponentChatInput');
+    const title = document.getElementById('gamePanelTitle');
+    if (hint) hint.style.display = '';
+    if (coachBtn) coachBtn.style.display = '';
+    if (chatInput) chatInput.style.display = 'none';
+    if (title) title.textContent = '♟️ Game log';
+}
+
+function renderOpponentChat(messages = []) {
+    const chat = document.getElementById('chat');
+    if (!chat) return;
+    chat.innerHTML = messages.map(message => {
+        const mine = message.uid === (window.__musalingoUid || '');
+        return `<div class="msg ${mine ? 'user' : 'ai'}">${escapeHtml(message.name || 'Opponent')}: ${escapeHtml(message.text || '')}</div>`;
+    }).join('');
+}
+
 function startBotGame(botKey) {
     hideAllPlaySubviews();
+    configureBotMatchPanel();
     setActionButtonsVisibility("local");
     aiCoachMode = false;
     clearCoachHighlights();
@@ -948,6 +1066,7 @@ function startBotGame(botKey) {
 
 function start1v1() {
     hideAllPlaySubviews();
+    configureBotMatchPanel();
     setActionButtonsVisibility("local");
     aiCoachMode = false;
     clearCoachHighlights();
@@ -971,6 +1090,7 @@ function start1v1() {
 
 function startAICoachGame() {
     hideAllPlaySubviews();
+    configureBotMatchPanel();
     setActionButtonsVisibility("local");
     initAIEngineTables();
     aiCoachMode = true;
@@ -1094,6 +1214,15 @@ function clickSquare(r, c) {
 
 function afterMove() {
     if (gameOver) return;
+
+    if (gameMode === 'friend' || gameMode === 'online') {
+        const movedColor = turn === 'w' ? 'b' : 'w';
+        if (matchTimeIncrement > 0) {
+            if (movedColor === 'w') matchClockWhiteMs += matchTimeIncrement * 1000;
+            else matchClockBlackMs += matchTimeIncrement * 1000;
+        }
+        updateMatchClockDisplay();
+    }
 
     if (lastMove) {
         const lastEntry = gameMoves[gameMoves.length - 1];
@@ -1746,7 +1875,7 @@ function parseFen(fen) {
     };
 }
 
-function showFriendMenu() {
+async function showFriendMenu() {
     hideAllPlaySubviews();
     document.querySelector('.orb-container')?.classList.remove('game-active');
     const friendMenu = document.getElementById("friendMenu");
@@ -1768,9 +1897,28 @@ function showFriendMenu() {
     }
 
     if (!FIREBASE_READY) {
+        try {
+            await initializeFirebase();
+        } catch (error) {
+            console.warn('[matches] friend Firebase initialization failed:', error);
+        }
+    }
+
+    if (!FIREBASE_READY) {
         friendList.innerHTML = `<div class="play-mode-card disabled" style="grid-column: 1 / -1;">
-            <div class="play-mode-title">Friend system unavailable</div>
-            <div class="play-mode-desc">Could not connect to the server. Check your connection and reload the page.</div>
+            <div class="play-mode-title">Friend system could not initialize</div>
+            <div class="play-mode-desc">Firebase did not load. Reload the page and check your connection.</div>
+            <button class="back-btn" type="button" onclick="location.reload()">Reload</button>
+        </div>`;
+        return;
+    }
+
+    if (!FB?.auth?.currentUser) {
+        friendList.innerHTML = `<div class="play-mode-card disabled" style="grid-column: 1 / -1;">
+            <div class="play-mode-icon">🔒</div>
+            <div class="play-mode-title">Sign in required</div>
+            <div class="play-mode-desc">Your Firebase session is not active. Sign in again to play with friends.</div>
+            <a class="back-btn" href="signin.html" style="margin-top:12px;display:inline-block;">Sign in</a>
         </div>`;
         return;
     }
@@ -1877,7 +2025,9 @@ async function inviteFriendToChess(friendUid) {
             friendEmail: friend.email || '',
             friendName: friend.name || '',
             myColor: 'white',
-            fen: START_FEN
+            fen: START_FEN,
+            timeMinutes: pendingFriendTime.minutes,
+            timeIncrement: pendingFriendTime.increment
         });
         liveGameId = gameId;
         myLiveColor = 'w';
@@ -1906,6 +2056,8 @@ function joinLiveGame(gameId) {
 
 function startLiveGameView() {
     hideAllPlaySubviews();
+    configureHumanMatchChat('friend');
+    window.SFX?.lessonStart?.();
     gameMode = 'friend';
     playerColor = myLiveColor === 'w' ? 'w' : 'b';
     flipped = myLiveColor === 'b';
@@ -1917,6 +2069,8 @@ function startLiveGameView() {
     document.getElementById("btnUndo").style.display = 'none';
     document.getElementById("btnNew").style.display = 'none';
     newGame();
+    setupMatchClock(pendingFriendTime.minutes, pendingFriendTime.increment);
+    startMatchClock();
     for (let i = 0; i < 10; i++) setTimeout(fitBoards, i * 100);
 }
 
@@ -1925,11 +2079,17 @@ function subscribeToLiveGame() {
     if (liveUnsub) liveUnsub();
     liveUnsub = window.MF.listenToChessGame(liveGameId, (remote) => {
         if (!remote) return;
+        if (Number(remote.timeMinutes)) {
+            pendingFriendTime = { minutes: Number(remote.timeMinutes), increment: Number(remote.timeIncrement) || 0 };
+            setupMatchClock(pendingFriendTime.minutes, pendingFriendTime.increment);
+        }
+        renderOpponentChat(Array.isArray(remote.chat) ? remote.chat : []);
         applyRemoteGameState(remote);
     });
 }
 
-async function startOnlineMatch() {
+async function startOnlineMatch(minutes = 10, increment = 0) {
+    setupMatchClock(minutes, increment);
     const onlineStatus = document.getElementById('onlineMatchStatus');
     const showOnlineStatus = (message) => {
         if (!onlineStatus) return;
@@ -1963,7 +2123,7 @@ async function startOnlineMatch() {
     window.__musalingoUid = uid;
     showOnlineStatus('Finding an opponent…');
     try {
-        liveGameId = await window.MF.findOrCreateWaitingMatch();
+        liveGameId = await window.MF.findOrCreateWaitingMatch(matchTimeMinutes, matchTimeIncrement);
         if (liveUnsub) liveUnsub();
         liveUnsub = window.MF.listenToMatch(liveGameId, (remote) => {
             if (!remote) return;
@@ -1974,6 +2134,7 @@ async function startOnlineMatch() {
                 return;
             }
             if (onlineStatus) onlineStatus.style.display = 'none';
+            renderOpponentChat(Array.isArray(remote.chat) ? remote.chat : []);
             startOnlineGameView();
             applyOnlineMatchState(remote);
         });
@@ -1987,6 +2148,8 @@ async function startOnlineMatch() {
 function startOnlineGameView() {
     if (document.getElementById('gameView').style.display === 'flex' && gameMode === 'online') return;
     hideAllPlaySubviews();
+    configureHumanMatchChat('online');
+    window.SFX?.lessonStart?.();
     gameMode = 'online';
     playerColor = myLiveColor || 'w';
     flipped = playerColor === 'b';
@@ -1998,6 +2161,8 @@ function startOnlineGameView() {
     document.getElementById("btnUndo").style.display = 'none';
     document.getElementById("btnNew").style.display = 'none';
     newGame();
+    setupMatchClock(matchTimeMinutes, matchTimeIncrement);
+    startMatchClock();
     for (let i = 0; i < 10; i++) setTimeout(fitBoards, i * 100);
 }
 
@@ -2159,6 +2324,19 @@ document.addEventListener('DOMContentLoaded', () => {
     positionHistory = [positionKey(boardState, turn, castlingRights, enPassant)];
     const orbWrap = document.getElementById('coachOrbWrap');
     if (orbWrap) orbWrap.hidden = false;
+    const chatText = document.getElementById('opponentChatText');
+    const chatSend = document.getElementById('opponentChatSend');
+    const sendOpponentChat = () => {
+        if (!chatText || !chatText.value.trim()) return;
+        const text = chatText.value;
+        chatText.value = '';
+        if (gameMode === 'friend') window.MF.sendFriendChessChat(liveGameId, text).catch(err => console.warn('[matches] friend chat failed:', err));
+        if (gameMode === 'online') window.MF.sendMatchChat(liveGameId, text).catch(err => console.warn('[matches] online chat failed:', err));
+    };
+    chatSend?.addEventListener('click', sendOpponentChat);
+    chatText?.addEventListener('keydown', event => {
+        if (event.key === 'Enter') sendOpponentChat();
+    });
     renderBoard();
     setTimeout(() => window.fitBoards?.(), 300);
     setTimeout(() => window.fitBoards?.(), 800);
@@ -2258,6 +2436,9 @@ window.openChessCoach = () => chessCoach.open({ listen: false });
 window.start1v1 = start1v1;
 window.startOnlineMatch = startOnlineMatch;
 window.showBotMenu = showBotMenu;
+window.showOnlineTimeMenu = showOnlineTimeMenu;
+window.showFriendTimeMenu = showFriendTimeMenu;
+window.chooseFriendTime = chooseFriendTime;
 window.startAICoachGame = startAICoachGame;
 window.showFriendMenu = showFriendMenu;
 window.startBotGame = startBotGame;

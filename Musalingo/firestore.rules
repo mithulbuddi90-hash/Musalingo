@@ -36,10 +36,97 @@ service cloud.firestore {
                         || resource.data.toUid == request.auth.uid);
     }
 
+    match /friendsQuests/{questId} {
+      allow read: if isSignedIn()
+                  && (!exists(/databases/$(database)/documents/friendsQuests/$(questId))
+                      || request.auth.uid in resource.data.participants);
+      allow create: if isSignedIn()
+                    && request.auth.uid in request.resource.data.participants
+                    && request.resource.data.participants.size() == 2
+                    && request.resource.data.participants[0] != request.resource.data.participants[1]
+                    && request.resource.data.goalXp >= 100
+                    && request.resource.data.goalXp <= 10000
+                    && request.resource.data.status == "active"
+                    && request.resource.data.completed == false
+                    && request.resource.data.progress.keys().size() == 2
+                    && request.resource.data.progress.keys()
+                        .hasOnly(request.resource.data.participants)
+                    && request.resource.data.progress[request.resource.data.participants[0]] == 0
+                    && request.resource.data.progress[request.resource.data.participants[1]] == 0
+                    && request.resource.data.claimed.size() == 0
+                    && request.resource.data.startedAtMs > 0
+                    && request.resource.data.endsAtMs
+                        == request.resource.data.startedAtMs + 432000000;
+      allow update: if isSignedIn()
+                    && request.auth.uid in resource.data.participants
+                    && request.resource.data.participants == resource.data.participants
+                    && (
+                      (
+                        request.resource.data.diff(resource.data).affectedKeys()
+                            .hasOnly(["progress", "completed", "updatedAt"])
+                        && request.resource.data.goalXp == resource.data.goalXp
+                        && request.resource.data.startedAtMs == resource.data.startedAtMs
+                        && request.resource.data.endsAtMs == resource.data.endsAtMs
+                        && request.resource.data.status == resource.data.status
+                        && request.time.toMillis() <= resource.data.endsAtMs
+                        && request.resource.data.progress.diff(resource.data.progress)
+                            .affectedKeys().hasOnly([request.auth.uid])
+                        && request.resource.data.progress[request.auth.uid]
+                            > resource.data.progress[request.auth.uid]
+                        && request.resource.data.progress[request.auth.uid]
+                            <= resource.data.progress[request.auth.uid] + 45
+                        && request.resource.data.claimed == resource.data.claimed
+                        && request.resource.data.completed
+                            == (
+                              request.resource.data.progress[resource.data.participants[0]]
+                              + request.resource.data.progress[resource.data.participants[1]]
+                              >= resource.data.goalXp
+                            )
+                      )
+                      || (
+                        request.resource.data.diff(resource.data).affectedKeys()
+                            .hasOnly(["claimed", "updatedAt"])
+                        && request.resource.data.goalXp == resource.data.goalXp
+                        && request.resource.data.startedAtMs == resource.data.startedAtMs
+                        && request.resource.data.endsAtMs == resource.data.endsAtMs
+                        && request.resource.data.status == resource.data.status
+                        && request.resource.data.progress == resource.data.progress
+                        && request.resource.data.completed == resource.data.completed
+                        && request.resource.data.claimed.diff(resource.data.claimed)
+                            .affectedKeys().hasOnly([request.auth.uid])
+                        && request.resource.data.claimed[request.auth.uid] == true
+                        && resource.data.claimed[request.auth.uid] != true
+                        && resource.data.completed == true
+                      )
+                      || (
+                        request.resource.data.diff(resource.data).affectedKeys()
+                            .hasOnly([
+                              "goalXp", "progress", "claimed", "status", "completed",
+                              "startedAtMs", "endsAtMs", "createdAt", "updatedAt"
+                            ])
+                        && request.time.toMillis() > resource.data.endsAtMs
+                        && request.resource.data.progress[resource.data.participants[0]] == 0
+                        && request.resource.data.progress[resource.data.participants[1]] == 0
+                        && request.resource.data.claimed.size() == 0
+                        && request.resource.data.goalXp >= 100
+                        && request.resource.data.goalXp <= 10000
+                        && request.resource.data.status == "active"
+                        && request.resource.data.completed == false
+                        && request.resource.data.startedAtMs > resource.data.endsAtMs
+                        && request.resource.data.startedAtMs <= request.time.toMillis()
+                        && request.time.toMillis() - request.resource.data.startedAtMs <= 60000
+                        && request.resource.data.endsAtMs
+                            == request.resource.data.startedAtMs + 432000000
+                      )
+                    );
+      allow delete: if false;
+    }
+
     match /chessGames/{gameId} {
       allow read: if isSignedIn()
                   && (resource.data.white.uid == request.auth.uid
-                      || resource.data.black.uid == request.auth.uid);
+                      || resource.data.black.uid == request.auth.uid
+                      || resource.data.invitedFriendUid == request.auth.uid);
       allow create: if isSignedIn()
                     && request.resource.data.inviterUid == request.auth.uid
                     && (request.resource.data.white.uid == request.auth.uid
@@ -57,12 +144,21 @@ service cloud.firestore {
       allow create: if isSignedIn()
                     && (request.resource.data.whiteUid == request.auth.uid
                         || request.resource.data.blackUid == request.auth.uid);
-      allow update: if isSignedIn()
-                    && ((resource.data.whiteUid == request.auth.uid
+      allow update: if isSignedIn() && (
+                    // A participant may update an active match.
+                    (resource.data.status != "waiting"
+                     && (resource.data.whiteUid == request.auth.uid
+                         || resource.data.blackUid == request.auth.uid))
+                    // The only player allowed to join a waiting match is
+                    // assigned as black; the creator and immutable fields stay unchanged.
+                    || (resource.data.status == "waiting"
+                        && resource.data.blackUid == null
+                        && request.resource.data.status == "active"
+                        && request.resource.data.blackUid == request.auth.uid)
+                    // An existing participant may keep a match active.
+                    || (resource.data.whiteUid == request.auth.uid
                         || resource.data.blackUid == request.auth.uid)
-                        || (resource.data.status == "waiting"
-                            && resource.data.blackUid == null
-                            && request.resource.data.blackUid == request.auth.uid))
+                    )
                     && request.resource.data.whiteUid == resource.data.whiteUid
                     && (resource.data.blackUid == null
                         ? request.resource.data.blackUid == request.auth.uid

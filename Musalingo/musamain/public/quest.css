@@ -335,6 +335,145 @@ body.dark-mode .quest-page {
     color: #fff;
 }
 
+/* ===== FRIENDS QUEST ===== */
+.friends-quest-panel {
+    margin-top: 24px;
+    padding: 20px;
+    border: 2px solid color-mix(in srgb, var(--green) 48%, var(--border));
+    border-radius: 20px;
+    background: color-mix(in srgb, var(--green) 5%, var(--panel));
+}
+
+.friends-quest-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 16px;
+}
+
+.friends-quest-heading .quest-eyebrow {
+    margin-bottom: 4px;
+}
+
+.friends-quest-heading h2 {
+    margin: 0;
+    font-size: 1.15rem;
+}
+
+.friends-quest-heading p {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+
+.friends-quest-badge {
+    flex: 0 0 auto;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--green) 14%, var(--panel));
+    color: var(--green-dark);
+    font-size: 0.78rem;
+    font-weight: 900;
+}
+
+.friends-quest-panel > label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 0.84rem;
+    font-weight: 800;
+}
+
+#friendsQuestPartner {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 44px;
+    padding: 9px 12px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    background: var(--panel);
+    color: var(--text);
+    font: inherit;
+}
+
+#friendsQuestPartner:disabled {
+    opacity: 0.7;
+}
+
+.friends-quest-message {
+    margin: 14px 0 0;
+    color: var(--muted);
+    font-weight: 700;
+}
+
+.friends-quest-progress-copy {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 14px;
+    font-size: 0.86rem;
+    font-weight: 800;
+}
+
+.friends-quest-progress-copy span:last-child {
+    color: var(--muted);
+    text-align: right;
+}
+
+.friends-quest-progress-bar {
+    height: 12px;
+    margin-top: 8px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--border);
+}
+
+.friends-quest-progress-bar > div {
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--green), var(--green-dark));
+    transition: width 0.4s ease;
+}
+
+#claimFriendsQuest {
+    width: 100%;
+    min-height: 44px;
+    margin-top: 14px;
+    padding: 10px 14px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--green);
+    color: #fff;
+    font: inherit;
+    font-weight: 900;
+    cursor: pointer;
+}
+
+#claimFriendsQuest:disabled {
+    opacity: 0.65;
+    cursor: default;
+}
+
+.friends-quest-status {
+    margin: 12px 0 0;
+    color: var(--muted);
+    font-size: 0.86rem;
+    font-weight: 700;
+}
+
+.friends-quest-status.error {
+    color: var(--red, #c62828);
+}
+
+.friends-quest-link {
+    display: inline-block;
+    margin-top: 14px;
+    color: var(--accent-dark);
+    font-size: 0.86rem;
+    font-weight: 800;
+}
+
 /* ===== REWARDS ===== */
 .reward-panel {
     margin-top: 22px;

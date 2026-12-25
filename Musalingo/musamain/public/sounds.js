@@ -14,7 +14,8 @@
         'isRemoteTtsAvailable', 'enableRemoteTts',
         'matchCorrect', 'matchWrong', 'matchComplete',
         'lessonStart', 'hint', 'xpEarned', 'streak', 'levelUp',
-        'achievement', 'reward', 'notification', 'heartRestored'
+        'achievement', 'reward', 'notification', 'heartRestored', 'cashRegister',
+        'boostActivated'
     ];
     const makeFallback = () => {
         const fb = {};
@@ -225,6 +226,13 @@
             note(392.00, 0.12, 'sine', 0.16, 0);
             note(523.25, 0.16, 'sine', 0.18, 0.10);
         };
+        SFX.cashRegister = function () {
+            if (!isEnabled()) return;
+            unlock().then(() => {
+                note(1200, 0.06, 'square', 0.18, 0);
+                note(1600, 0.10, 'square', 0.16, 0.05);
+            });
+        };
         SFX.hint = function () {
             if (!isEnabled()) return;
             note(440.00, 0.10, 'sine', 0.12, 0);
@@ -235,6 +243,16 @@
             note(659.25, 0.10, 'sine', 0.16, 0);
             note(783.99, 0.12, 'sine', 0.18, 0.08);
             note(1046.50, 0.18, 'sine', 0.18, 0.16);
+        };
+        SFX.boostActivated = function () {
+            if (!isEnabled()) return;
+            sequence([
+                { freq: 523.25, dur: 0.10, vol: 0.16 },
+                { freq: 659.25, dur: 0.10, vol: 0.17 },
+                { freq: 783.99, dur: 0.12, vol: 0.19 },
+                { freq: 1046.50, dur: 0.16, vol: 0.20 },
+                { freq: 1318.51, dur: 0.24, vol: 0.18 }
+            ], 0.07);
         };
         SFX.streak = function () {
             if (!isEnabled()) return;

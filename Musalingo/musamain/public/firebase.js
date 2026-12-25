@@ -773,6 +773,107 @@ export async function removeFriend(myUid, friendUid) {
     invalidateFriendsCache(friendUid);
 }
 
+function friendsQuestId(a, b) {
+    return [String(a || ''), String(b || '')].sort().join('_');
+}
+
+export async function ensureFriendsQuest(myUid, friendUid, goalXp = 500) {
+    const user = auth.currentUser;
+    if (!user || user.uid !== myUid) throw new Error('[firebase] Sign in to start a Friends Quest.');
+    if (!friendUid || friendUid === myUid) throw new Error('[firebase] Choose a different friend.');
+
+    const questId = friendsQuestId(myUid, friendUid);
+    const questRef = doc(db, 'friendsQuests', questId);
+    const snap = await getDoc(questRef);
+    const now = Date.now();
+    const existing = snap.exists() ? snap.data() : null;
+
+    if (existing && existing.status === 'active' && Number(existing.endsAtMs) > now) {
+        return { id: questId, ...existing };
+    }
+
+    const quest = {
+        participants: [myUid, friendUid].sort(),
+        goalXp: Math.max(100, Math.floor(Number(goalXp) || 500)),
+        progress: { [myUid]: 0, [friendUid]: 0 },
+        claimed: {},
+        status: 'active',
+        completed: false,
+        startedAtMs: now,
+        endsAtMs: now + (5 * 24 * 60 * 60 * 1000),
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+    };
+    await setDoc(questRef, quest);
+    return { id: questId, ...quest };
+}
+
+export function listenToFriendsQuest(myUid, friendUid, callback) {
+    if (!myUid || !friendUid || typeof callback !== 'function') return () => {};
+    return onSnapshot(doc(db, 'friendsQuests', friendsQuestId(myUid, friendUid)), (snap) => {
+        callback(snap.exists() ? { id: snap.id, ...snap.data() } : null);
+    }, (error) => console.warn('[firebase] friends quest listener error:', error));
+}
+
+export async function bumpFriendsQuestXp(uid, amount = 0) {
+    const user = auth.currentUser;
+    if (!user || user.uid !== uid) return;
+    const xp = Math.max(0, Math.floor(Number(amount) || 0));
+    if (!xp) return;
+
+    const quests = await getDocs(query(collection(db, 'friendsQuests'), where('participants', 'array-contains', uid)));
+    await Promise.all(quests.docs.map((questDoc) => runTransaction(db, async (transaction) => {
+        const snap = await transaction.get(questDoc.ref);
+        if (!snap.exists()) return;
+        const quest = snap.data();
+        if (quest.status !== 'active' || quest.completed || Number(quest.endsAtMs) <= Date.now()) return;
+        const progress = quest.progress && typeof quest.progress === 'object' ? { ...quest.progress } : {};
+        progress[uid] = Math.max(0, Number(progress[uid]) || 0) + xp;
+        const total = Object.values(progress).reduce((sum, value) => sum + (Number(value) || 0), 0);
+        transaction.update(questDoc.ref, {
+            progress,
+            completed: total >= (Number(quest.goalXp) || 500),
+            updatedAt: serverTimestamp()
+        });
+    })));
+}
+
+export async function claimFriendsQuestReward(myUid, friendUid) {
+    const user = auth.currentUser;
+    if (!user || user.uid !== myUid) throw new Error('[firebase] Sign in to claim the quest reward.');
+
+    const questId = friendsQuestId(myUid, friendUid);
+    const questRef = doc(db, 'friendsQuests', questId);
+    const userRef = doc(db, 'users', myUid);
+
+    return runTransaction(db, async (transaction) => {
+        const questSnap = await transaction.get(questRef);
+        const userSnap = await transaction.get(userRef);
+        if (!questSnap.exists()) throw new Error('[firebase] Friends Quest not found.');
+        const quest = questSnap.data();
+        if (!quest.completed) throw new Error('[firebase] Friends Quest is not complete.');
+        if (!Array.isArray(quest.participants) || !quest.participants.includes(myUid)) {
+            throw new Error('[firebase] You are not a participant.');
+        }
+        if (quest.claimed?.[myUid]) {
+            return { alreadyClaimed: true };
+        }
+
+        const claimed = { ...(quest.claimed || {}), [myUid]: true };
+        const userData = userSnap.exists() ? userSnap.data() : {};
+        const diamonds = Math.max(0, Math.floor(Number(userData.diamonds) || 0)) + 50;
+        const boostExpiresAt = Date.now() + (24 * 60 * 60 * 1000);
+
+        transaction.update(questRef, { claimed, updatedAt: serverTimestamp() });
+        transaction.set(userRef, {
+            diamonds,
+            friendsQuestBoostExpiresAt: boostExpiresAt,
+            updatedAt: serverTimestamp()
+        }, { merge: true });
+        return { diamonds, boostExpiresAt };
+    });
+}
+
 export function listenToIncomingRequests(myUid, callback) {
     if (!myUid) return () => { };
     const q = query(
@@ -913,7 +1014,9 @@ export async function createFriendChessGame({
     myUid, myEmail, myName,
     friendUid, friendEmail, friendName,
     myColor = 'white',
-    fen = START_FEN
+    fen = START_FEN,
+    timeMinutes = 10,
+    timeIncrement = 0
 }) {
     const user = auth.currentUser;
     if (!user) throw new Error('[firebase] Sign in to create a chess game.');
@@ -942,6 +1045,8 @@ export async function createFriendChessGame({
         black,
         inviterUid: myUid,
         invitedFriendUid: friendUid,
+        timeMinutes,
+        timeIncrement,
         fen,
         turn: 'w',
         moves: [],
@@ -999,6 +1104,7 @@ export async function pushChessMove(gameId, { from, to, promo, san, fen, turn, b
     if (game.white?.uid !== user.uid && game.black?.uid !== user.uid) {
         throw new Error('[firebase] You are not a participant in this game.');
     }
+
     const expectedUid = game.turn === 'w' ? game.white?.uid : game.black?.uid;
     if (expectedUid !== user.uid) throw new Error('[firebase] It is not your turn.');
     if (turn !== (game.turn === 'w' ? 'b' : 'w')) throw new Error('[firebase] Invalid next turn.');
@@ -1015,6 +1121,22 @@ export async function pushChessMove(gameId, { from, to, promo, san, fen, turn, b
             san: san || '',
             by: user.uid,
             at: Date.now()
+        }),
+        updatedAt: serverTimestamp()
+    });
+}
+
+export async function sendFriendChessChat(gameId, text) {
+    const user = auth.currentUser;
+    if (!user) throw new Error('[firebase] Sign in to chat.');
+    const message = String(text || '').trim().slice(0, 240);
+    if (!message) return;
+    await updateDoc(doc(db, CHESS_GAMES, gameId), {
+        chat: arrayUnion({
+            uid: user.uid,
+            name: user.displayName || 'Player',
+            text: message,
+            sentAt: Date.now()
         }),
         updatedAt: serverTimestamp()
     });
@@ -1262,12 +1384,17 @@ export function listenToLeaderboard({ field = 'duolingo.weeklyXp', leagueTier = 
         err => console.warn('[firebase] leaderboard listener error:', err));
 }
 
-export async function findOrCreateWaitingMatch() {
+export async function findOrCreateWaitingMatch(timeMinutes = 10, timeIncrement = 0) {
     const user = auth.currentUser;
     if (!user) throw new Error('[firebase] A signed-in user is required');
     const matches = collection(db, 'matches');
     const snap = await getDocs(query(matches, where('status', '==', 'waiting'), limit(20)));
-    const candidates = snap.docs.filter(d => d.data().whiteUid !== user.uid && d.data().blackUid == null);
+    const candidates = snap.docs.filter(d =>
+        d.data().whiteUid !== user.uid &&
+        d.data().blackUid == null &&
+        (d.data().timeMinutes ?? 10) === timeMinutes &&
+        (d.data().timeIncrement ?? 0) === timeIncrement
+    );
     for (const candidate of candidates) {
         try {
             await runTransaction(db, async transaction => {
@@ -1294,6 +1421,8 @@ export async function findOrCreateWaitingMatch() {
         blackUid: null,
         status: 'waiting',
         fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
+        timeMinutes,
+        timeIncrement,
         turn: 'w',
         moves: [],
         winnerUid: null,
@@ -1333,6 +1462,22 @@ export async function submitMatchMove(matchId, move = {}) {
             winnerUid: finished ? (move.winnerUid || null) : null,
             updatedAt: serverTimestamp()
         });
+    });
+}
+
+export async function sendMatchChat(matchId, text) {
+    const user = auth.currentUser;
+    if (!user) throw new Error('[firebase] Sign in to chat.');
+    const message = String(text || '').trim().slice(0, 240);
+    if (!message) return;
+    await updateDoc(doc(db, 'matches', matchId), {
+        chat: arrayUnion({
+            uid: user.uid,
+            name: user.displayName || 'Player',
+            text: message,
+            sentAt: Date.now()
+        }),
+        updatedAt: serverTimestamp()
     });
 }
 

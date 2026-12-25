@@ -29,7 +29,10 @@ const {
     listenToOutgoingRequests,
     listenToUserDocument,
     syncAcceptedFriendRequests,
-    syncFriendshipState
+    syncFriendshipState,
+    ensureFriendsQuest,
+    listenToFriendsQuest,
+    claimFriendsQuestReward
 } = fb;
 
 const profile = loadLocalProfile();
@@ -70,6 +73,81 @@ const incomingCount = document.getElementById('incomingCount');
 const friendsList = document.getElementById('friendsList');
 const friendsCount = document.getElementById('friendsCount');
 const refreshBtn = document.getElementById('refreshFriends');
+const friendsQuestContent = document.getElementById('friendsQuestContent');
+const friendsQuestPartnerLabel = document.getElementById('friendsQuestPartnerLabel');
+const friendsQuestPartner = document.getElementById('friendsQuestPartner');
+
+let friendsQuestFriendUid = '';
+let friendsQuestUnsub = null;
+let friendsQuestFriends = [];
+const friendsQuestPreferenceKey = `MusalingoFriendsQuestPartner_${myUid}`;
+
+function formatQuestTime(endsAtMs) {
+    const remaining = Math.max(0, Number(endsAtMs) - Date.now());
+    const days = Math.floor(remaining / 86400000);
+    const hours = Math.floor((remaining % 86400000) / 3600000);
+    return `${days}d ${hours}h left`;
+}
+
+async function setupFriendsQuest(friend) {
+    if (!friend?.uid) return;
+    friendsQuestFriendUid = friend.uid;
+    if (friendsQuestUnsub) friendsQuestUnsub();
+    friendsQuestUnsub = null;
+    try {
+        await ensureFriendsQuest(myUid, friend.uid, 500);
+        if (friendsQuestFriendUid !== friend.uid) return;
+        friendsQuestUnsub = listenToFriendsQuest(myUid, friend.uid, renderFriendsQuest);
+    } catch (error) {
+        console.warn('[friends] Friends Quest setup failed:', error);
+        if (friendsQuestContent) {
+            friendsQuestContent.innerHTML = '<div class="empty-state">Friends Quest could not be loaded.</div>';
+        }
+    }
+}
+
+function renderFriendsQuest(quest) {
+    if (!friendsQuestContent) return;
+    if (!quest) {
+        friendsQuestContent.innerHTML = '<div class="empty-state">Start a shared quest with a friend.</div>';
+        return;
+    }
+    const progress = quest.progress && typeof quest.progress === 'object' ? quest.progress : {};
+    const total = Object.values(progress).reduce((sum, value) => sum + (Number(value) || 0), 0);
+    const goal = Number(quest.goalXp) || 500;
+    const pct = Math.min(100, Math.round((total / goal) * 100));
+    const claimed = Boolean(quest.claimed?.[myUid]);
+    friendsQuestContent.innerHTML = `
+        <div class="friends-quest-copy">
+            <strong>Earn 500 XP together</strong>
+            <p>${Math.min(total, goal)} / ${goal} XP · ${formatQuestTime(quest.endsAtMs)}</p>
+        </div>
+        <div class="friends-quest-bar"><div style="width:${pct}%"></div></div>
+        ${quest.completed
+            ? `<button type="button" id="claimFriendsQuest" ${claimed ? 'disabled' : ''}>${claimed ? 'Reward claimed' : 'Claim 50 gems + 2× XP boost'}</button>`
+            : '<p class="friends-quest-note">Both players contribute XP during the 5-day quest.</p>'}
+    `;
+    document.getElementById('claimFriendsQuest')?.addEventListener('click', async (event) => {
+        event.currentTarget.disabled = true;
+        try {
+            const reward = await claimFriendsQuestReward(myUid, friendsQuestFriendUid);
+            if (!reward?.alreadyClaimed) {
+                const local = loadLocalProfile();
+                saveLocalProfile({
+                    ...local,
+                    diamonds: (Number(local.diamonds) || 0) + 50,
+                    friendsQuestBoostExpiresAt: reward.boostExpiresAt
+                });
+            }
+            SFX.boostActivated();
+            showMessage('Friends Quest reward claimed: 50 gems + 24-hour 2× XP boost.', 'success');
+        } catch (error) {
+            console.warn('[friends] claim Friends Quest failed:', error);
+            showMessage(error.message || 'Could not claim reward.', 'error');
+            event.currentTarget.disabled = false;
+        }
+    });
+}
 
 /* ---------- helpers ---------- */
 function showMessage(text, type = '') {
@@ -128,12 +206,35 @@ async function renderFriends() {
     friendsList.innerHTML = '<div class="empty-state">Loading…</div>';
     try {
         const friends = await loadFriendsProfiles(myUid);
+        friendsQuestFriends = friends;
         setFriendsBadge(friends.length);
         if (!friends.length) {
             friendsList.innerHTML =
                 '<div class="empty-state">No friends yet. Send a request above!</div>';
+            if (friendsQuestUnsub) friendsQuestUnsub();
+            friendsQuestUnsub = null;
+            friendsQuestFriendUid = '';
+            if (friendsQuestPartner) {
+                friendsQuestPartner.innerHTML = '';
+                friendsQuestPartner.hidden = true;
+            }
+            if (friendsQuestPartnerLabel) friendsQuestPartnerLabel.hidden = true;
+            if (friendsQuestContent) friendsQuestContent.innerHTML =
+                '<div class="empty-state">Add a friend to start your first shared quest.</div>';
             return;
         }
+        if (friendsQuestPartner) {
+            friendsQuestPartner.innerHTML = friends.map(friend =>
+                `<option value="${escapeHtml(friend.uid)}">${escapeHtml(friend.name || friend.email || 'Friend')}</option>`
+            ).join('');
+            friendsQuestPartner.hidden = friends.length < 2;
+        }
+        if (friendsQuestPartnerLabel) friendsQuestPartnerLabel.hidden = friends.length < 2;
+        const preferredUid = localStorage.getItem(friendsQuestPreferenceKey);
+        const selectedFriend = friends.find(friend => friend.uid === preferredUid) || friends[0];
+        if (friendsQuestPartner) friendsQuestPartner.value = selectedFriend.uid;
+        localStorage.setItem(friendsQuestPreferenceKey, selectedFriend.uid);
+        setupFriendsQuest(selectedFriend);
         friendsList.innerHTML = friends.map(f => `
             <div class="friend-row" data-uid="${escapeHtml(f.uid)}">
                 <div class="friend-meta">
@@ -154,6 +255,13 @@ async function renderFriends() {
         friendsList.innerHTML = '<div class="empty-state">Could not load friends.</div>';
     }
 }
+
+friendsQuestPartner?.addEventListener('change', () => {
+    const friend = friendsQuestFriends.find(item => item.uid === friendsQuestPartner.value);
+    if (!friend) return;
+    localStorage.setItem(friendsQuestPreferenceKey, friend.uid);
+    setupFriendsQuest(friend);
+});
 
 /* ---------- INCOMING / OUTGOING ---------- */
 function renderIncoming(items) {

@@ -47,7 +47,7 @@
                         <div class="play-mode-title">Play 1 vs 1</div>
                         <div class="play-mode-desc">Same device.</div>
                     </div>
-                    <div class="play-mode-card" onclick="startOnlineMatch()">
+                    <div class="play-mode-card" onclick="showOnlineTimeMenu()">
                         <div class="play-mode-icon">🌐</div>
                         <div class="play-mode-title">Play Online</div>
                         <div class="play-mode-desc">Find a live Musalingo opponent.</div>
@@ -62,7 +62,7 @@
                         <div class="play-mode-title">Play with AI Coach</div>
                         <div class="play-mode-desc">Master-level engine + interactive board coach.</div>
                     </div>
-                    <div class="play-mode-card friend" onclick="showFriendMenu()">
+                    <div class="play-mode-card friend" onclick="showFriendTimeMenu()">
                         <div class="play-mode-icon">👫</div>
                         <div class="play-mode-title">Play with a Friend</div>
                         <div class="play-mode-desc">Live chess with a Musalingo friend.</div>
@@ -73,6 +73,44 @@
                         <div class="play-mode-title">Play Tournament</div>
                         <div class="play-mode-desc">Live tournaments on Astra.</div>
                     </a>
+                </div>
+            </div>
+
+            <div id="onlineTimeMenu" style="display:none" class="scroll-view">
+                <div class="bot-header">
+                    <div>
+                        <h1 class="bot-header-title">Choose Time Control</h1>
+                        <p class="muted" style="margin-top:4px">Select a clock before matchmaking.</p>
+                    </div>
+                    <button class="back-btn" onclick="backToPlayMenu()">← Back</button>
+                </div>
+                <h3 style="margin:12px 0 8px">⚡ Blitz</h3>
+                <div class="bot-menu">
+                    <button class="bot-card time-choice" onclick="startOnlineMatch(1,0)"><span class="bot-title">1 minute</span></button>
+                    <button class="bot-card time-choice" onclick="startOnlineMatch(3,0)"><span class="bot-title">3 minutes</span></button>
+                    <button class="bot-card time-choice" onclick="startOnlineMatch(5,0)"><span class="bot-title">5 minutes</span></button>
+                </div>
+                <h3 style="margin:16px 0 8px">⏱️ Rapid</h3>
+                <div class="bot-menu">
+                    <button class="bot-card time-choice" onclick="startOnlineMatch(10,0)"><span class="bot-title">10 minutes</span></button>
+                    <button class="bot-card time-choice" onclick="startOnlineMatch(15,0)"><span class="bot-title">15 minutes</span></button>
+                    <button class="bot-card time-choice" onclick="startOnlineMatch(15,10)"><span class="bot-title">15+10</span></button>
+                </div>
+            </div>
+
+            <div id="friendTimeMenu" style="display:none" class="scroll-view">
+                <div class="bot-header">
+                    <div>
+                        <h1 class="bot-header-title">Choose Friend Match Time</h1>
+                        <p class="muted" style="margin-top:4px">Select a clock before choosing a friend.</p>
+                    </div>
+                    <button class="back-btn" onclick="backToPlayMenu()">← Back</button>
+                </div>
+                <div class="bot-menu">
+                    <button class="bot-card time-choice" onclick="chooseFriendTime(3,0)"><span class="bot-title">3 minutes</span></button>
+                    <button class="bot-card time-choice" onclick="chooseFriendTime(5,0)"><span class="bot-title">5 minutes</span></button>
+                    <button class="bot-card time-choice" onclick="chooseFriendTime(10,0)"><span class="bot-title">10 minutes</span></button>
+                    <button class="bot-card time-choice" onclick="chooseFriendTime(15,10)"><span class="bot-title">15+10</span></button>
                 </div>
             </div>
 
@@ -186,7 +224,7 @@
                         <div class="actions">
                             <button class="action" id="btnUndo" onclick="undoMove()">↶ Undo</button>
                             <button class="action" id="btnNew" onclick="newGame()">↻ New</button>
-                            <button class="action" onclick="hintMove()">💡 Hint</button>
+                            <button class="action" id="btnHint" onclick="hintMove()">💡 Hint</button>
                             <button class="action" onclick="offerDraw()">½ Draw</button>
                             <button class="action resign" onclick="resignGame()">🏳️ Resign</button>
                         </div>
@@ -207,12 +245,17 @@
                         </div>
                         <div class="teacher">
                             <div class="teacher-head">
-                                <strong>♟️ Game log</strong>
-                                <button class="btn-ask" style="width:auto;margin:0;padding:6px 12px;font-size:11px"
+                                <strong id="gamePanelTitle">♟️ Game log</strong>
+                                <button id="openCoachBtn" class="btn-ask" style="width:auto;margin:0;padding:6px 12px;font-size:11px"
                                     onclick="openChessCoach()">🤖 Open Coach</button>
                             </div>
                             <div class="chat" id="chat">
                                 <div class="msg ai">Hi! Ask me anything about chess!</div>
+                            </div>
+                            <div id="opponentChatInput" style="display:none;margin-top:8px">
+                                <input id="opponentChatText" type="text" maxlength="240"
+                                    placeholder="Message opponent…" aria-label="Message opponent">
+                                <button id="opponentChatSend" type="button">Send</button>
                             </div>
                         </div>
                     </div>
@@ -296,7 +339,7 @@
         <script src="quest.js"></script>
     <script src="chessboard.js"></script>
     <script src="coach.js"></script>
-    <script type="module" src="matches.js"></script>
+    <script type="module" src="matches.js?v=5"></script>
     <script src="theme.js"></script>
     <script src="bloat.js"></script>
     <script src="pwa.js" defer></script>
