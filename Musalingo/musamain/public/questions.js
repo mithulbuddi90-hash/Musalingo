@@ -1210,7 +1210,7 @@
         const numberOfQuestions = Math.max(0, Math.floor(Number(count)) || 0);
 
         if (options.lessonKind === 'sounds' || options.lessonKind === 'letters') {
-            return generateLanguageSkillQuestions(normalizedLanguage, options.lessonKind, numberOfQuestions);
+            return generateLanguageSkillQuestions(normalizedLanguage, options.lessonKind, numberOfQuestions, audienceLanguage);
         }
 
         // ── Chess ────────────────────────────────────────────────────
@@ -1350,11 +1350,13 @@
         });
     }
 
-    function generateLanguageSkillQuestions(language, skillKind, count) {
+    function generateLanguageSkillQuestions(language, skillKind, count, audienceLanguage = 'English') {
         const courseId = String(language || 'English').trim().toLowerCase();
         const data = globalThis.MusalingoLanguagePracticeData?.get(courseId)
             || { letters: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''), phrases: ['hello', 'thank you', 'please', 'how are you?', 'goodbye'] };
         const items = skillKind === 'letters' ? data.letters : data.phrases;
+        const localizedHints = audienceData.hints[audienceLanguage] || {};
+        const hintFor = (type, fallback) => localizedHints[type] || localizedHints.default || fallback;
         const types = skillKind === 'letters'
             ? ['multiple-choice', 'listen', 'spell', 'match-pairs']
             : ['listen', 'spell', 'speak', 'match-pairs', 'multiple-choice'];
@@ -1369,11 +1371,11 @@
             if (type === 'multiple-choice') {
                 return {
                     type,
-                    question: skillKind === 'letters' ? 'Which letter is shown?' : 'Which phrase is shown?',
+                    question: skillKind === 'letters' ? 'What letter do you hear?' : 'What do you hear?',
                     phrase: item,
                     answer: item,
                     distractors,
-                    hint: skillKind === 'letters' ? 'Listen for the letter and choose it.' : 'Listen for the phrase and choose it.'
+                    hint: hintFor('multiple-choice', skillKind === 'letters' ? 'Listen for the letter and choose it.' : 'Listen for the phrase and choose it.')
                 };
             }
             if (type === 'listen') {
@@ -1383,7 +1385,7 @@
                     answer: item,
                     distractors,
                     pronunciationMap: Object.fromEntries([item, ...distractors].map(value => [value, value])),
-                    hint: skillKind === 'letters' ? 'Listen for the letter.' : 'Listen for the phrase.'
+                    hint: hintFor('listen', skillKind === 'letters' ? 'Listen for the letter.' : 'Listen for the phrase.')
                 };
             }
             if (type === 'spell') {
@@ -1391,7 +1393,7 @@
                     type,
                     phrase: item,
                     answer: item,
-                    hint: skillKind === 'letters' ? 'Listen and type the letter.' : 'Listen and type the phrase.'
+                    hint: hintFor('spell', skillKind === 'letters' ? 'Listen and type the letter.' : 'Listen and type the phrase.')
                 };
             }
             if (type === 'speak') {
@@ -1400,7 +1402,7 @@
                     phrase: item,
                     answer: item,
                     english: item,
-                    hint: 'Say the phrase aloud.'
+                    hint: hintFor('speak', 'Say the phrase aloud.')
                 };
             }
 
@@ -1414,7 +1416,7 @@
             return {
                 type: 'match-pairs',
                 pairs,
-                hint: skillKind === 'letters' ? 'Match each letter with its position.' : 'Match each phrase with its position.'
+                hint: hintFor('match-pairs', skillKind === 'letters' ? 'Match each letter with its position.' : 'Match each phrase with its position.')
             };
         });
     }

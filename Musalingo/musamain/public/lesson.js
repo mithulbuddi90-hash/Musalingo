@@ -309,6 +309,7 @@ const checkBtn = document.getElementById('checkBtn');
 const nextBtn = document.getElementById('nextBtn');
 const finishBtn = document.getElementById('finishBtn');
 const hintBtn = document.getElementById('hintBtn');
+const hintMessage = document.getElementById('hintMessage');
 const completionPanel = document.getElementById('completionPanel');
 const completionAccuracy = document.getElementById('completionAccuracy');
 const completionXp = document.getElementById('completionXp');
@@ -373,12 +374,14 @@ const LESSON_COPY = {
     English: {
         practicePrompt: 'Practice prompt', loadingLesson: 'Loading lesson…', generatingQuestions: 'Generating lesson questions…',
         askingAI: 'Asking the AI for fresh questions…', lessonNotFound: 'Lesson not found', missingLesson: 'This lesson is missing.',
-        noLesson: 'No lesson available.', exit: 'Exit', hint: 'Hint', check: 'Check', next: 'Next', finish: 'Finish lesson',
+        noLesson: 'No lesson available.', exit: 'Exit', hint: 'Hint', hideHint: 'Hide hint', check: 'Check', next: 'Next', finish: 'Finish lesson',
         outOfHearts: 'Out of hearts', needHeart: 'You need at least one heart to start a lesson.',
         buyOrWait: 'Buy a heart with diamonds or wait 30 minutes for one to refill.',
         translateTarget: 'Translate into {language}:', translateAudience: 'Translate into {language}:',
         arrange: 'Arrange:', listen: 'What did you hear?', say: 'Say:', spell: 'Listen and spell:',
         typeWhatHeard: 'Type what you hear…',
+        showMeaning: 'Tap the question to reveal its meaning', hideMeaning: 'Tap the question again to hide the meaning',
+        noMeaning: 'No extra meaning is available for this question.',
         matchPairs: 'Match the pairs', startSpeaking: '🎤 Start speaking', cantSpeak: "I can't speak",
         cantListen: "I can't listen",
         listening: 'Listening…', chooseAnswer: 'Choose an answer first.', answerFirst: 'Answer first.',
@@ -404,12 +407,14 @@ const LESSON_COPY = {
     Spanish: {
         practicePrompt: 'Instrucciones', loadingLesson: 'Cargando lección…', generatingQuestions: 'Generando preguntas…',
         askingAI: 'Preparando preguntas para tu lección…', lessonNotFound: 'Lección no encontrada', missingLesson: 'No se encontró esta lección.',
-        noLesson: 'No hay ninguna lección disponible.', exit: 'Salir', hint: 'Pista', check: 'Comprobar', next: 'Siguiente', finish: 'Terminar lección',
+        noLesson: 'No hay ninguna lección disponible.', exit: 'Salir', hint: 'Pista', hideHint: 'Ocultar pista', check: 'Comprobar', next: 'Siguiente', finish: 'Terminar lección',
         outOfHearts: 'Te has quedado sin corazones', needHeart: 'Necesitas al menos un corazón para empezar una lección.',
         buyOrWait: 'Compra un corazón con diamantes o espera 30 minutos para que se recargue.',
         translateTarget: 'Traduce al {language}:', translateAudience: 'Traduce al {language}:',
         arrange: 'Ordena:', listen: '¿Qué has oído?', say: 'Di:', spell: 'Escucha y escribe:',
         typeWhatHeard: 'Escribe lo que oyes…',
+        showMeaning: 'Toca la pregunta para ver su significado', hideMeaning: 'Toca de nuevo para ocultar el significado',
+        noMeaning: 'No hay más significado disponible para esta pregunta.',
         matchPairs: 'Une las parejas', startSpeaking: '🎤 Empezar a hablar', cantSpeak: 'No puedo hablar',
         cantListen: 'No puedo escuchar',
         listening: 'Escuchando…', chooseAnswer: 'Elige una respuesta primero.', answerFirst: 'Responde primero.',
@@ -435,12 +440,14 @@ const LESSON_COPY = {
     French: {
         practicePrompt: 'Consigne', loadingLesson: 'Chargement de la leçon…', generatingQuestions: 'Génération des questions…',
         askingAI: 'Préparation des questions…', lessonNotFound: 'Leçon introuvable', missingLesson: 'Cette leçon est introuvable.',
-        noLesson: 'Aucune leçon disponible.', exit: 'Quitter', hint: 'Indice', check: 'Vérifier', next: 'Suivant', finish: 'Terminer la leçon',
+        noLesson: 'Aucune leçon disponible.', exit: 'Quitter', hint: 'Indice', hideHint: 'Masquer l’indice', check: 'Vérifier', next: 'Suivant', finish: 'Terminer la leçon',
         outOfHearts: 'Plus de cœurs', needHeart: 'Il vous faut au moins un cœur pour commencer une leçon.',
         buyOrWait: 'Achetez un cœur avec des diamants ou attendez 30 minutes qu’il se recharge.',
         translateTarget: 'Traduisez en {language} :', translateAudience: 'Traduisez en {language} :',
         arrange: 'Remettez dans l’ordre :', listen: 'Qu’avez-vous entendu ?', say: 'Dites :', spell: 'Écoutez et écrivez :',
         typeWhatHeard: 'Saisissez ce que vous entendez…',
+        showMeaning: 'Touchez la question pour en voir le sens', hideMeaning: 'Touchez à nouveau pour masquer le sens',
+        noMeaning: 'Aucun sens supplémentaire n’est disponible pour cette question.',
         matchPairs: 'Associez les éléments', startSpeaking: '🎤 Commencer à parler', cantSpeak: 'Je ne peux pas parler',
         cantListen: 'Je ne peux pas écouter',
         listening: 'Écoute en cours…', chooseAnswer: 'Choisissez d’abord une réponse.', answerFirst: 'Répondez d’abord.',
@@ -466,12 +473,14 @@ const LESSON_COPY = {
     Japanese: {
         practicePrompt: '練習の指示', loadingLesson: 'レッスンを読み込み中…', generatingQuestions: '問題を作成中…',
         askingAI: 'レッスンの問題を準備しています…', lessonNotFound: 'レッスンが見つかりません', missingLesson: 'このレッスンは見つかりません。',
-        noLesson: '利用できるレッスンはありません。', exit: '終了', hint: 'ヒント', check: '答え合わせ', next: '次へ', finish: 'レッスンを終了',
+        noLesson: '利用できるレッスンはありません。', exit: '終了', hint: 'ヒント', hideHint: 'ヒントを隠す', check: '答え合わせ', next: '次へ', finish: 'レッスンを終了',
         outOfHearts: 'ハートがありません', needHeart: 'レッスンを始めるにはハートが1つ以上必要です。',
         buyOrWait: 'ダイヤでハートを購入するか、30分待つと回復します。',
         translateTarget: '{language}に翻訳してください：', translateAudience: '{language}に翻訳してください：',
         arrange: '正しい順に並べてください：', listen: '何と聞こえましたか？', say: '声に出してください：', spell: '聞いて書いてください：',
         typeWhatHeard: '聞こえた内容を入力…',
+        showMeaning: '質問をタップして意味を表示', hideMeaning: 'もう一度タップして意味を隠す',
+        noMeaning: 'この質問に追加の意味はありません。',
         matchPairs: '組み合わせてください', startSpeaking: '🎤 話し始める', cantSpeak: '話せません',
         cantListen: '聞き取れません',
         listening: '聞き取り中…', chooseAnswer: '先に答えを選んでください。', answerFirst: '先に答えてください。',
@@ -497,12 +506,14 @@ const LESSON_COPY = {
     Hindi: {
         practicePrompt: 'अभ्यास निर्देश', loadingLesson: 'पाठ लोड हो रहा है…', generatingQuestions: 'प्रश्न तैयार हो रहे हैं…',
         askingAI: 'पाठ के प्रश्न तैयार किए जा रहे हैं…', lessonNotFound: 'पाठ नहीं मिला', missingLesson: 'यह पाठ उपलब्ध नहीं है।',
-        noLesson: 'कोई पाठ उपलब्ध नहीं है।', exit: 'बाहर जाएँ', hint: 'संकेत', check: 'जाँचें', next: 'अगला', finish: 'पाठ समाप्त करें',
+        noLesson: 'कोई पाठ उपलब्ध नहीं है।', exit: 'बाहर जाएँ', hint: 'संकेत', hideHint: 'संकेत छिपाएँ', check: 'जाँचें', next: 'अगला', finish: 'पाठ समाप्त करें',
         outOfHearts: 'दिल खत्म हो गए', needHeart: 'पाठ शुरू करने के लिए कम से कम एक दिल चाहिए।',
         buyOrWait: 'हीरे से दिल खरीदें या उसके वापस आने के लिए 30 मिनट प्रतीक्षा करें।',
         translateTarget: '{language} में अनुवाद करें:', translateAudience: '{language} में अनुवाद करें:',
         arrange: 'सही क्रम में लगाएँ:', listen: 'आपने क्या सुना?', say: 'बोलें:', spell: 'सुनें और लिखें:',
         typeWhatHeard: 'जो सुनाई दे उसे लिखें…',
+        showMeaning: 'अर्थ देखने के लिए प्रश्न टैप करें', hideMeaning: 'अर्थ छिपाने के लिए फिर टैप करें',
+        noMeaning: 'इस प्रश्न के लिए कोई अतिरिक्त अर्थ उपलब्ध नहीं है।',
         matchPairs: 'जोड़े मिलाएँ', startSpeaking: '🎤 बोलना शुरू करें', cantSpeak: 'मैं बोल नहीं सकता/सकती',
         cantListen: 'मैं सुन नहीं सकता/सकती',
         listening: 'सुना जा रहा है…', chooseAnswer: 'पहले एक उत्तर चुनें।', answerFirst: 'पहले उत्तर दें।',
@@ -544,6 +555,8 @@ lessonSubtitleText.textContent = lessonText('loadingLesson');
 statusText.textContent = lessonText('completeToEarn');
 exitBtn.textContent = lessonText('exit');
 hintBtn.textContent = lessonText('hint');
+hintBtn.setAttribute('aria-expanded', 'false');
+meaningHint.textContent = lessonText('showMeaning');
 checkBtn.textContent = lessonText('check');
 nextBtn.textContent = lessonText('next');
 finishBtn.textContent = lessonText('finish');
@@ -726,6 +739,7 @@ function renderHeartGate() {
     nextBtn.style.display = 'none';
     finishBtn.style.display = 'none';
     hintBtn.style.display = 'none';
+    hintMessage.hidden = true;
     exitBtn.textContent = lessonText('backDashboard');
     statusText.textContent = `${profile.hearts}/${HEART_CAP} • ${profile.diamonds} 💎`;
     options.innerHTML = `
@@ -828,19 +842,25 @@ if (!course || !lesson) {
                     };
                 } else if (isReview && ['words', 'listening', 'speaking', 'sounds', 'letters', 'speed', 'mixed'].includes(practiceMode)) {
                     const bank = window.MusalingoQuestions;
-                    if (!bank?.generateFallbackQuestions) throw new Error('Practice question bank did not load.');
                     const skillKind = practiceMode === 'sounds' || practiceMode === 'letters'
                         ? practiceMode
                         : undefined;
+                    if (skillKind && !bank?.generateLanguageSkillQuestions) {
+                        throw new Error('Language practice question bank did not load.');
+                    }
+                    if (!skillKind && !bank?.generateFallbackQuestions) {
+                        throw new Error('Practice question bank did not load.');
+                    }
                     practice = {
                         language: selectedLanguage,
                         title: lesson.title,
-                        questions: bank.generateFallbackQuestions(selectedLanguage, lesson.title || course.name, questionCount, audienceLanguage, {
-                            unitIndex: lesson.unitIndex ?? null,
-                            practiceMode,
-                            lessonKind: skillKind,
-                            localizeMeaning: localizeEnglishMeaning
-                        }),
+                        questions: skillKind
+                            ? bank.generateLanguageSkillQuestions(selectedLanguage, skillKind, questionCount, audienceLanguage)
+                            : bank.generateFallbackQuestions(selectedLanguage, lesson.title || course.name, questionCount, audienceLanguage, {
+                                unitIndex: lesson.unitIndex ?? null,
+                                practiceMode,
+                                localizeMeaning: localizeEnglishMeaning
+                            }),
                         source: 'built-in',
                         error: null
                     };
@@ -850,7 +870,7 @@ if (!course || !lesson) {
                     practice = {
                         language: selectedLanguage,
                         title: lesson.title,
-                        questions: bank.generateLanguageSkillQuestions(selectedLanguage, lesson.kind, questionCount),
+                        questions: bank.generateLanguageSkillQuestions(selectedLanguage, lesson.kind, questionCount, audienceLanguage),
                         source: 'built-in',
                         error: null
                     };
@@ -1037,6 +1057,7 @@ if (!course || !lesson) {
                 checkBtn.style.display = 'none';
                 nextBtn.style.display = 'none';
                 hintBtn.style.display = 'none';
+                hintMessage.hidden = true;
                 finishBtn.style.display = 'none';
 
                 completionPanel.hidden = false;
@@ -1195,15 +1216,28 @@ if (!course || !lesson) {
 
             function normalizeAnswerText(v) { return String(v ?? '').normalize('NFKC').trim().toLocaleLowerCase().replace(/\s+/g, ' '); }
 
+            function normalizeTransliteration(v) {
+                return String(v ?? '').normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase()
+                    .replace(/[^a-z0-9]+/g, ' ').trim().replace(/\s+/g, ' ');
+            }
+
             function matchesQuestionAnswer(q, value) {
                 const actual = normalizeAnswerText(value);
-                const native = q.type === 'spell' ? q.phrase : q.type === 'listen' ? (q.answer || q.phrase) : q.answer;
-                const accepts = hasNonLatinText(native);
+                const native = q.type === 'spell'
+                    ? (q.phrase || q.sentence || q.answer)
+                    : q.type === 'listen' ? (q.answer || q.phrase) : q.answer;
+                const accepts = hasNonLatinText(native)
+                    || (q.type === 'spell' && hasNonLatinText(q.answer));
                 const candidates = [native];
-                if (accepts || q.type === 'translate-type' || q.type === 'translate') candidates.push(q.pronunciation);
-                // Also accept any items in q.acceptedAnswers
+                if (q.type === 'spell') candidates.push(q.answer);
+                if (accepts || q.type === 'translate-type' || q.type === 'translate') {
+                    candidates.push(q.pronunciation);
+                }
+                if (q.type === 'spell' && accepts) {
+                    candidates.push(q.romanization, q.transliteration, q.english);
+                }
                 if (Array.isArray(q.acceptedAnswers)) candidates.push(...q.acceptedAnswers);
-                return candidates.some((candidate) => {
+                if (candidates.some((candidate) => {
                     if (!candidate) return false;
                     const expected = normalizeAnswerText(candidate);
                     return expected === actual
@@ -1211,6 +1245,28 @@ if (!course || !lesson) {
                             && actual.length <= 200
                             && expected.length <= 200
                             && similarity(actual, expected) >= 0.7);
+                })) return true;
+
+                if (q.type !== 'spell' || !accepts || hasNonLatinText(value) || !/[a-z]/i.test(String(value ?? ''))) {
+                    return false;
+                }
+
+                const actualRomanized = normalizeTransliteration(value);
+                if (!actualRomanized) return false;
+                const romanizedCandidates = [
+                    q.pronunciation, q.romanization, q.transliteration, q.english, q.answer,
+                    ...(Array.isArray(q.acceptedAnswers) ? q.acceptedAnswers : [])
+                ].filter(candidate => candidate && !hasNonLatinText(candidate) && /[a-z]/i.test(String(candidate)));
+
+                return romanizedCandidates.some(candidate => {
+                    const expected = normalizeTransliteration(candidate);
+                    if (expected === actualRomanized) return true;
+                    const shorterLength = Math.min(actualRomanized.length, expected.length);
+                    const longerLength = Math.max(actualRomanized.length, expected.length);
+                    return shorterLength >= 5
+                        && longerLength <= 160
+                        && shorterLength / longerLength >= 0.75
+                        && similarity(actualRomanized, expected) >= 0.8;
                 });
             }
 
@@ -1444,10 +1500,14 @@ if (!course || !lesson) {
             }
 
             function renderSpell(q) {
+                const targetLanguage = normalizeLanguageName(practice.language || course.name || 'English');
+                const textToHear = q.sentence || q.phrase || q.answer || q.pronunciation;
+                questionPhrase = textToHear || '';
+                questionSpeechLanguage = targetLanguage;
                 promptText.textContent = lessonText('spell');
                 options.innerHTML = `<input id="spellInput" class="spell-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${escapeHtml(lessonText('typeWhatHeard'))}" />`;
                 const input = document.getElementById('spellInput');
-                window.setTimeout(() => pronounceText(q.phrase, 0.7), 300);
+                window.setTimeout(() => pronounceText(textToHear, 0.7, targetLanguage), 300);
                 input.addEventListener('input', () => {
                     selectedAnswer = input.value.trim();
                     checkBtn.style.display = selectedAnswer ? 'inline-block' : 'none';
@@ -2309,14 +2369,18 @@ if (!course || !lesson) {
                 feedback.style.color = 'var(--accent-dark)';
                 if (meaningReveal) meaningReveal.hidden = true;
                 if (promptText) promptText.setAttribute('aria-expanded', 'false');
-                if (meaningHint) meaningHint.textContent = 'Tap the question to reveal its meaning';
+                if (meaningHint) meaningHint.textContent = lessonText('showMeaning');
+                hintMessage.textContent = '';
+                hintMessage.hidden = true;
+                hintBtn.textContent = lessonText('hint');
+                hintBtn.setAttribute('aria-expanded', 'false');
                 statusText.textContent = lessonText('questionNumber', { current: currentIndex + 1, total: questions.length });
                 selectedAnswer = null;
                 audioControls.style.display = '';
                 checkBtn.style.display = 'none';
                 nextBtn.style.display = 'none';
                 refreshFinishState();
-                hintBtn.style.display = (isChess || isMath || q.type === 'fill-blank') ? 'inline-block' : 'none';
+                hintBtn.style.display = getQuestionHint(q) ? 'inline-block' : 'none';
 
                 if (isChess) return renderChessQuestion(q);
 
@@ -2348,7 +2412,22 @@ if (!course || !lesson) {
                     question.explanation
                 ];
                 const meaning = candidates.find(value => typeof value === 'string' && value.trim());
-                return meaning ? meaning.trim() : '';
+                if (meaning) return meaning.trim();
+
+                const translationMap = question.translationMap;
+                if (!translationMap || typeof translationMap !== 'object' || Array.isArray(translationMap)) return '';
+                const sourceTerms = [question.phrase, question.answer].filter(value => typeof value === 'string' && value.trim());
+                for (const sourceTerm of sourceTerms) {
+                    const translation = translationMap[sourceTerm]
+                        || Object.entries(translationMap).find(([key]) => key.toLocaleLowerCase() === sourceTerm.toLocaleLowerCase())?.[1];
+                    if (typeof translation === 'string' && translation.trim()) return translation.trim();
+                }
+                return '';
+            }
+
+            function getQuestionHint(question) {
+                if (typeof question?.hint === 'string' && question.hint.trim()) return question.hint.trim();
+                return (isChess || isMath || question?.type === 'fill-blank') ? lessonText('takeYourTime') : '';
             }
 
             function toggleQuestionMeaning() {
@@ -2357,14 +2436,14 @@ if (!course || !lesson) {
                 const isOpening = meaningReveal.hidden;
                 if (isOpening) {
                     const meaning = getTapRevealMeaning(question);
-                    meaningReveal.textContent = meaning || 'No extra meaning is available for this question.';
+                    meaningReveal.textContent = meaning || lessonText('noMeaning');
                     meaningReveal.hidden = false;
                     promptText.setAttribute('aria-expanded', 'true');
-                    if (meaningHint) meaningHint.textContent = 'Tap the question again to hide the meaning';
+                    if (meaningHint) meaningHint.textContent = lessonText('hideMeaning');
                 } else {
                     meaningReveal.hidden = true;
                     promptText.setAttribute('aria-expanded', 'false');
-                    if (meaningHint) meaningHint.textContent = 'Tap the question to reveal its meaning';
+                    if (meaningHint) meaningHint.textContent = lessonText('showMeaning');
                 }
             }
 
@@ -2391,10 +2470,14 @@ if (!course || !lesson) {
 
             hintBtn.addEventListener('click', () => {
                 const q = questions[currentIndex];
-                if (!q) return;
-                feedback.textContent = '💡 ' + (q.hint || lessonText('takeYourTime'));
-                feedback.style.color = 'var(--blue)';
-                playSound('hint');
+                const hint = getQuestionHint(q);
+                if (!hint) return;
+                const isOpening = hintMessage.hidden;
+                hintMessage.textContent = isOpening ? `💡 ${hint}` : '';
+                hintMessage.hidden = !isOpening;
+                hintBtn.setAttribute('aria-expanded', String(isOpening));
+                hintBtn.textContent = lessonText(isOpening ? 'hideHint' : 'hint');
+                if (isOpening) playSound('hint');
             });
 
             checkBtn.addEventListener('click', () => {
@@ -2625,6 +2708,7 @@ if (!course || !lesson) {
                 audioControls.style.display = 'none';
                 exitBtn.style.display = 'none';
                 hintBtn.style.display = 'none';
+                hintMessage.hidden = true;
                 options.innerHTML = '';
                 chessActivity.hidden = true;
                 promptText.textContent = lessonText('finishAll');

@@ -71,6 +71,8 @@ header {
     width: 34px;
     height: 34px;
     border-radius: 10px;
+    display: block;
+    object-fit: cover;
     background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 70%, black));
     color: white;
     display: grid;

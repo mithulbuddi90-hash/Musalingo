@@ -133,6 +133,7 @@
             display: grid;
             place-items: center;
             border-radius: 12px;
+            object-fit: cover;
             background: linear-gradient(135deg, var(--accent), #8b5cf6);
             color: #fff;
             font-size: 1.2rem;

@@ -57,7 +57,7 @@
             </div>
 
             <div class="tap-hint" id="meaningHint">Tap the question to reveal its meaning</div>
-            <div class="meaning-reveal" id="meaningReveal" hidden></div>
+            <div class="meaning-reveal" id="meaningReveal" role="status" aria-live="polite" hidden></div>
 
             <div class="chess-activity" id="chessActivity" hidden></div>
         </div>
@@ -65,6 +65,7 @@
         <div class="options-area">
             <div class="answer-grid" id="options"></div>
             <div id="feedback" class="message" role="status" aria-live="polite"></div>
+            <div id="hintMessage" class="lesson-hint" role="status" aria-live="polite" hidden></div>
         </div>
 
         <div class="completion-panel" id="completionPanel" hidden>
@@ -90,7 +91,7 @@
         <div class="bottom-bar" id="bottomBar">
             <div class="status-text" id="statusText">Complete the lesson to earn rewards.</div>
             <div class="action-buttons" style="display:flex; gap:8px; flex-wrap:wrap;">
-                <button class="btn secondary" id="hintBtn" style="display:none;">Hint</button>
+                <button class="btn secondary" id="hintBtn" type="button" aria-controls="hintMessage" aria-expanded="false" style="display:none;">Hint</button>
                 <button class="btn" id="checkBtn" style="display:none;">Check</button>
                 <button class="btn" id="nextBtn" style="display:none;">Next</button>
                 <button class="btn" id="finishBtn" disabled>Finish</button>
@@ -111,10 +112,10 @@
     <script src="chessboard.js"></script>
     <script src="audience.js"></script>
     <script src="language-practice-data.js?v=1"></script>
-    <script src="questions.js?v=3"></script>
+    <script src="questions.js?v=5"></script>
     <script src="hearts.js"></script>
     <script src="quest.js"></script>
-    <script type="module" src="lesson.js?v=2"></script>
+    <script type="module" src="lesson.js?v=5"></script>
     <script src="theme.js"></script>
     <script src="bloat.js"></script>
     <script src="pwa.js" defer></script>

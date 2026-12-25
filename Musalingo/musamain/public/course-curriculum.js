@@ -568,23 +568,9 @@ window.MUSALINGO_CURRICULUM = (() => {
         ])
     );
 
-    const languageUnitsWithSkills = Object.fromEntries(
-        Object.entries({ ...languageUnits, ...additionalIndianLanguageUnits }).map(([courseId, sections]) => [
-            courseId,
-            sections.map((section, sectionIndex) =>
-                sectionIndex === 0
-                    ? [
-                        { topic: 'Sounds', kind: 'sounds' },
-                        { topic: 'Letters', kind: 'letters' },
-                        ...section
-                    ]
-                    : section
-            )
-        ])
-    );
-
     const unitData = {
-        ...languageUnitsWithSkills,
+        ...languageUnits,
+        ...additionalIndianLanguageUnits,
         chess: chessUnits,
         math: mathUnits,
         music: musicUnits

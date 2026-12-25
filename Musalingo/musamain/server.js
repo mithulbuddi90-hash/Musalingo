@@ -1061,7 +1061,7 @@ function generateMusicQuestions(count, level = 1) {
 // ============================================================
 //  AI PROMPTS
 // ============================================================
-function languagePrompt(language, topic, count, noNonsense = false, reason = 'curiosity', goal = 'confidence') {
+function languagePrompt(language, topic, count, noNonsense = false, reason = 'curiosity', goal = 'confidence', audienceLanguage = 'English') {
     const rawLanguage = String(language || '');
     const isNativeScript = /[\u0400-\u04FF\u0590-\u05FF\u0600-\u06FF\u0700-\u074F\u0780-\u07BF\u0900-\u097F\u0980-\u09FF\u0A00-\u0A7F\u0A80-\u0AFF\u0B00-\u0B7F\u0B80-\u0BFF\u0C00-\u0C7F\u0C80-\u0CFF\u0D00-\u0D7F\u0D80-\u0DFF\u0E00-\u0E7F\u0F00-\u0FFF\u1C50-\u1C7F\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uABC0-\uABFF\uAC00-\uD7AF\u1100-\u11FF\u1E00-\u1EFF\u2C00-\u2C5F]/.test(rawLanguage)
         || /japanese|nihongo|日本語|hindi|हिंदी|हिन्दी|arabic|العربية|korean|한국어|chinese|中文|thai|ไทย|russian|русский|hebrew|עברית|persian|فارسی|urdu|اردو|tamil|தமிழ்|telugu|తెలుగు|malayalam|മലയാളം|kannada|ಕನ್ನಡ|bengali|বাংলা|gujarati|ગુજરાતી|punjabi|ਪੰਜਾਬੀ|marathi|मराठी|greek|ελληνικά|vietnamese|tiếng việt|lao|ລາວ|myanmar|မြန်မာ|javanese|bali|burmese|amharic|አማርኛ|tigrinya|ትግርኛ|swahili|kiswahili|nepali|नेपाली|assamese|অসমীয়া|bodo|dogri|kashmiri|konkani|maithili|manipuri|odia|oriya|sanskrit|santali|sindhi|ଓଡ଼ିଆ|sinhala|සිංහල|pashto|پښتو|سنڌی/i.test(rawLanguage);
@@ -1083,30 +1083,34 @@ function languagePrompt(language, topic, count, noNonsense = false, reason = 'cu
     const isJapanese = /japanese|nihongo|日本語/i.test(rawLanguage);
 
     const translateSchema = isJapanese
-        ? `9. {"type":"translate","direction":"jp_to_en","prompt":"<Japanese sentence, 3-8 words>","answer":"<correct English translation>","acceptedAnswers":["<answer>","<common variant 1>","<common variant 2>"],"wordBank":["<English word>","<English word>","<English word>","<distractor word>","<distractor word>"],"hint":null,"difficulty":1}
-10. {"type":"translate","direction":"en_to_jp","prompt":"<English sentence, 3-8 words>","answer":"<correct Japanese sentence>","acceptedAnswers":["<answer>","<kana-only variant>","<without-trailing-punctuation variant>"],"wordBank":["<Japanese word>","<Japanese word>","<Japanese word>","<distractor>","<distractor>"],"hint":null,"difficulty":1}`
-        : `9. {"type":"translate","direction":"en_to_target","prompt":"<English sentence, 3-8 words>","answer":"<correct ${language} translation>","acceptedAnswers":["<answer>","<variant 1>"],"wordBank":["<${language} word>","<${language} word>","<${language} word>","<distractor>","<distractor>"],"hint":null,"difficulty":1}`;
+        ? `9. {"type":"translate","direction":"jp_to_en","prompt":"<Japanese sentence, 3-8 words>","answer":"<correct English translation>","acceptedAnswers":["<answer>","<common variant 1>","<common variant 2>"],"wordBank":["<English word>","<English word>","<English word>","<distractor word>","<distractor word>"],"hint":"<short useful clue in ${audienceLanguage}>","difficulty":1}
+10. {"type":"translate","direction":"en_to_jp","prompt":"<English sentence, 3-8 words>","answer":"<correct Japanese sentence>","acceptedAnswers":["<answer>","<kana-only variant>","<without-trailing-punctuation variant>"],"wordBank":["<Japanese word>","<Japanese word>","<Japanese word>","<distractor>","<distractor>"],"hint":"<short useful clue in ${audienceLanguage}>","difficulty":1}`
+        : `9. {"type":"translate","direction":"en_to_target","prompt":"<English sentence, 3-8 words>","answer":"<correct ${language} translation>","acceptedAnswers":["<answer>","<variant 1>"],"wordBank":["<${language} word>","<${language} word>","<${language} word>","<distractor>","<distractor>"],"hint":"<short useful clue in ${audienceLanguage}>","difficulty":1}`;
 
     const translateRule = isJapanese
         ? `- For translate questions: produce BOTH directions (jp_to_en and en_to_jp) in roughly equal numbers. wordBank must contain every word needed to build answer PLUS 1-2 distractors. For en_to_jp, wordBank is MANDATORY (learners cannot type kanji). For jp_to_en, wordBank is required for sentences ≤ 8 words. acceptedAnswers must include punctuation and contraction variants.`
         : `- For translate questions: wordBank must contain every word needed to build answer PLUS 1-2 distractors. acceptedAnswers must include punctuation and accent variants.`;
 
-    return `Generate exactly ${count} beginner ${language} exercises about "${topicFocus}".
+    return `Generate exactly ${count} beginner ${language} exercises about "${topicFocus}" for a learner whose interface language is ${audienceLanguage}.
+Build a friendly, well-paced lesson: start with accessible items, then gradually add a little challenge. Keep every question relevant to "${topicFocus}", use natural everyday examples, and avoid repeating the same answer or prompt.
 Return ONLY a JSON array, no markdown. MIX these types (roughly 2 each):
 
-1. {"type":"multiple-choice","phrase":"<word in ${language}>","pronunciation":"<English pronunciation>","answer":"<${language} word>","distractors":["<${language} word>","<${language} word>","<${language} word>"],"translationMap":{"<answer>":"<English meaning>","<distractor 1>":"<English meaning>","<distractor 2>":"<English meaning>","<distractor 3>":"<English meaning>"},"hint":"<short hint in ${language}>"}
-2. {"type":"arrange","sentence":"<${language} sentence>","pronunciation":"<English pronunciation>","answer":"<correct ${language} sentence>","words":["<w1>","<w2>","<w3>"],"hint":"<short hint in ${language}>"}
-3. {"type":"listen","phrase":"<word in ${language}>","pronunciation":"<English pronunciation>","answer":"<${language} word>","distractors":["<${language} word>","<${language} word>","<${language} word>"],"translationMap":{"<answer>":"<English meaning>","<distractor 1>":"<English meaning>","<distractor 2>":"<English meaning>","<distractor 3>":"<English meaning>"},"hint":"<short hint in ${language}>"}
-4. {"type":"speak","phrase":"<${language} phrase 1-3 words>","pronunciation":"<English pronunciation>","english":"<${language} phrase>","hint":"<short hint in ${language}>"}
-5. {"type":"spell","phrase":"<${language} single word>","pronunciation":"<English pronunciation>","english":"<${language} word>","hint":"<short hint in ${language}>"}
-6. {"type":"match-pairs","pairs":[{"left":"<${language} word>","right":"<${language} word>","pronunciation":"<English pronunciation>"},{"left":"<w>","right":"<w>","pronunciation":"<English pronunciation>"},{"left":"<w>","right":"<w>","pronunciation":"<English pronunciation>"},{"left":"<w>","right":"<w>","pronunciation":"<English pronunciation>"}],"hint":"<short hint in ${language}>"}
-7. {"type":"fill-blank","sentence":"<${language} sentence with exactly one ___ where a word is missing>","answer":"<the missing word>","distractors":["<wrong>","<wrong>","<wrong>"],"translation":"<English translation of the full sentence>","hint":"<short hint in ${language}>"}
-8. {"type":"translate-type","english":"<short English sentence, 3-8 words>","answer":"<correct target-language sentence>","pronunciation":"<English pronunciation of the answer>","hint":"<short hint in target language>"}
+1. {"type":"multiple-choice","phrase":"<word in ${language}>","pronunciation":"<English pronunciation>","answer":"<${language} word>","distractors":["<${language} word>","<${language} word>","<${language} word>"],"translationMap":{"<answer>":"<English meaning>","<distractor 1>":"<English meaning>","<distractor 2>":"<English meaning>","<distractor 3>":"<English meaning>"},"hint":"<short helpful clue in ${audienceLanguage}>"}
+2. {"type":"arrange","sentence":"<${language} sentence>","pronunciation":"<English pronunciation>","answer":"<correct ${language} sentence>","words":["<w1>","<w2>","<w3>"],"hint":"<short helpful clue in ${audienceLanguage}>"}
+3. {"type":"listen","phrase":"<word in ${language}>","pronunciation":"<English pronunciation>","answer":"<${language} word>","distractors":["<${language} word>","<${language} word>","<${language} word>"],"translationMap":{"<answer>":"<English meaning>","<distractor 1>":"<English meaning>","<distractor 2>":"<English meaning>","<distractor 3>":"<English meaning>"},"hint":"<short helpful clue in ${audienceLanguage}>"}
+4. {"type":"speak","phrase":"<${language} phrase 1-3 words>","pronunciation":"<English pronunciation>","english":"<${language} phrase>","hint":"<short helpful clue in ${audienceLanguage}>"}
+5. {"type":"spell","phrase":"<${language} single word>","pronunciation":"<English pronunciation>","english":"<${language} word>","hint":"<short helpful clue in ${audienceLanguage}>"}
+6. {"type":"match-pairs","pairs":[{"left":"<${language} word>","right":"<${language} word>","pronunciation":"<English pronunciation>"},{"left":"<w>","right":"<w>","pronunciation":"<English pronunciation>"},{"left":"<w>","right":"<w>","pronunciation":"<English pronunciation>"},{"left":"<w>","right":"<w>","pronunciation":"<English pronunciation>"}],"hint":"<short helpful clue in ${audienceLanguage}>"}
+7. {"type":"fill-blank","sentence":"<${language} sentence with exactly one ___ where a word is missing>","answer":"<the missing word>","distractors":["<wrong>","<wrong>","<wrong>"],"translation":"<English translation of the full sentence>","hint":"<short helpful clue in ${audienceLanguage}>"}
+8. {"type":"translate-type","english":"<short English sentence, 3-8 words>","answer":"<correct target-language sentence>","pronunciation":"<English pronunciation of the answer>","hint":"<short helpful clue in ${audienceLanguage}>"}
 ${translateSchema}
 
 Rules:
 - ${scriptRule}
 - ${typeFocus}
+- Write every hint in ${audienceLanguage}, not ${language}. Give a useful strategy, grammar clue, or context clue without revealing the answer.
+- Keep hints short, kind, and suitable for a beginner. Every question should have a hint.
+- Keep exercises focused on the requested topic, vary their everyday contexts, and do not repeat questions just to reach the count.
 - ${noNonsense ? 'Use natural, realistic everyday situations and sensible sentences. Avoid absurd or nonsensical examples.' : ''}
 - all options unique
 - For multiple-choice and listen, translationMap must give a natural English meaning for the answer and every distractor. Keep answer and distractors in ${language}; do not put English words in those fields.
@@ -1367,7 +1371,6 @@ function sanitizeQuestionForLanguage(question, language) {
             }
         }
 
-        question.hint = null;
     }
 
     return question;
@@ -1632,6 +1635,8 @@ app.post('/api/generate-questions', async (req, res) => {
     const reason = req.body?.reason || 'curiosity';
     const goal = req.body?.goal || 'confidence';
     const experience = req.body?.experience || 'new';
+    const rawAudienceLanguage = req.body?.audienceLanguage || 'English';
+    const audienceLanguage = normalizeLanguageName(String(rawAudienceLanguage).trim().slice(0, 60) || 'English');
 
     try {
         const normalizedLanguage = normalizeLanguageName(language);
@@ -1692,7 +1697,7 @@ app.post('/api/generate-questions', async (req, res) => {
         let prompt;
         if (normalizedLanguage === 'Math') prompt = mathPrompt(topic, count, experience);
         else if (normalizedLanguage === 'Music') prompt = musicPrompt(topic, count);
-        else prompt = languagePrompt(normalizedLanguage, topic, count, noNonsense, reason, goal);
+        else prompt = languagePrompt(normalizedLanguage, topic, count, noNonsense, reason, goal, audienceLanguage);
 
         const valid = [];
         const seen = new Set();

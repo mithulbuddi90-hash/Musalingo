@@ -50,10 +50,15 @@
     courseNameElement.textContent = courseName;
     document.getElementById('backLink').href = `dashboard.html?courseId=${encodeURIComponent(courseId)}`;
     const lesson = window.MUSALINGO_CURRICULUM?.getCourseLessons(courseId)
-        ?.find(item => item.kind === 'sounds');
+        ?.find(item => !item.isJump && !item.isTest && item.kind !== 'sounds' && item.kind !== 'letters');
     if (lesson) {
-        document.getElementById('practiceLink').href =
-            `lesson.html?courseId=${encodeURIComponent(courseId)}&lessonId=${encodeURIComponent(lesson.id)}&section=1&unit=1`;
+        const params = new URLSearchParams({
+            courseId,
+            lessonId: lesson.id,
+            review: '1',
+            practiceMode: 'sounds'
+        });
+        document.getElementById('practiceLink').href = `lesson.html?${params}`;
     }
 
     function speak(text) {

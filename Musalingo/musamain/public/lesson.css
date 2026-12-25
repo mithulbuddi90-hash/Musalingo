@@ -9,6 +9,21 @@
  *   Part 8  — mode toggle (word bank ↔ keyboard), keyboard input, toast
  */
 
+.lesson-hint {
+    margin-top: 14px;
+    padding: 12px 16px;
+    border: 2px solid var(--blue);
+    border-radius: 14px;
+    background: var(--blue-soft, rgba(28, 176, 246, 0.08));
+    color: var(--text);
+    font-weight: 700;
+    line-height: 1.5;
+}
+
+.lesson-hint[hidden] {
+    display: none;
+}
+
 /* ════════════════════════════════════════════════════════════
    GRID SPAN — translate surfaces fill the full answer-grid row
    ════════════════════════════════════════════════════════════ */

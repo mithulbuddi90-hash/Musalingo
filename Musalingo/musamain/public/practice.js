@@ -412,7 +412,7 @@
         const lessons = Array.isArray(course.lessons) ? course.lessons.filter(l => l && l.id) : [];
         const skillLessonKind = mode === 'sounds' || mode === 'letters' ? mode : null;
         let lesson = skillLessonKind
-            ? lessons.find(l => l.kind === skillLessonKind)
+            ? lessons.find(l => !l.isJump && !l.isTest && l.kind !== 'sounds' && l.kind !== 'letters') || lessons[0]
             : lessons.find(l => !l.completed) || lessons[0];
         if (!lesson) {
             window.location.href = `dashboard.html?courseId=${encodeURIComponent(course.id)}`;
