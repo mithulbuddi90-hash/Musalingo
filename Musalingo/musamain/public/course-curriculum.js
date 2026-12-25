@@ -293,7 +293,7 @@ window.MUSALINGO_CURRICULUM = (() => {
     // ============================================================
     const languageUnits = {
         japanese: [
-            [{ topic: 'Greetings' }, { topic: 'Everyday words' }, { topic: 'Numbers and time' }, { topic: 'Useful questions' }],
+            [{topic: 'Japanese script basics' }, { topic: 'Greetings' }, { topic: 'Everyday words' }, { topic: 'Numbers and time' }, { topic: 'Useful questions' }],
             [{ topic: 'Food and ordering' }, { topic: 'Getting around' }, { topic: 'Shopping' }, { topic: 'Daily routine' }],
             [{ topic: 'Making plans' }, { topic: 'At the hotel' }, { topic: 'Weather and seasons' }, { topic: 'Putting it together' }],
             [{ topic: 'Past events' }, { topic: 'Future plans' }, { topic: 'Emotions' }, { topic: 'Opinions' }],
@@ -302,7 +302,7 @@ window.MUSALINGO_CURRICULUM = (() => {
             [{ topic: 'Debate basics' }, { topic: 'Agree and disagree' }, { topic: 'Problem solving' }, { topic: 'Summarizing' }]
         ],
         spanish: [
-            [{ topic: 'Greetings' }, { topic: 'Daily phrases' }, { topic: 'Numbers and time' }, { topic: 'Travel phrases' }],
+            [{ topic: 'Portuguese basics' }, { topic: 'Greetings' }, { topic: 'Daily phrases' }, { topic: 'Numbers and time' }, { topic: 'Travel phrases' }],
             [{ topic: 'Food and ordering' }, { topic: 'Getting around' }, { topic: 'Shopping' }, { topic: 'Daily routine' }],
             [{ topic: 'Making plans' }, { topic: 'At the hotel' }, { topic: 'Weather and seasons' }, { topic: 'Family and friends' }],
             [{ topic: 'Past events' }, { topic: 'Future plans' }, { topic: 'Emotions' }, { topic: 'Opinions' }],
@@ -311,7 +311,7 @@ window.MUSALINGO_CURRICULUM = (() => {
             [{ topic: 'Debate basics' }, { topic: 'Agree and disagree' }, { topic: 'Problem solving' }, { topic: 'Summarizing' }]
         ],
         french: [
-            [{ topic: 'Basic words' }, { topic: 'Numbers' }, { topic: 'At the café' }, { topic: 'Directions' }],
+            [{ topic: 'French basics' }, { topic: 'Basic words' }, { topic: 'Numbers' }, { topic: 'At the café' }, { topic: 'Directions' }],
             [{ topic: 'Food and ordering' }, { topic: 'Getting around' }, { topic: 'Shopping' }, { topic: 'Daily routine' }],
             [{ topic: 'Making plans' }, { topic: 'At the hotel' }, { topic: 'Weather and seasons' }, { topic: 'Making friends' }],
             [{ topic: 'Past events' }, { topic: 'Future plans' }, { topic: 'Emotions' }, { topic: 'Opinions' }],
@@ -320,7 +320,7 @@ window.MUSALINGO_CURRICULUM = (() => {
             [{ topic: 'Debate basics' }, { topic: 'Agree and disagree' }, { topic: 'Problem solving' }, { topic: 'Summarizing' }]
         ],
         german: [
-            [{ topic: 'Travel basics' }, { topic: 'Introductions' }, { topic: 'Food' }, { topic: 'Directions' }],
+            [{ topic: 'German basics' }, { topic: 'Travel basics' }, { topic: 'Introductions' }, { topic: 'Food' }, { topic: 'Directions' }],
             [{ topic: 'Food and ordering' }, { topic: 'Getting around' }, { topic: 'Shopping' }, { topic: 'Daily routine' }],
             [{ topic: 'Making plans' }, { topic: 'At the hotel' }, { topic: 'Weather and seasons' }, { topic: 'Cases' }],
             [{ topic: 'Past events' }, { topic: 'Future plans' }, { topic: 'Emotions' }, { topic: 'Opinions' }],
@@ -329,7 +329,7 @@ window.MUSALINGO_CURRICULUM = (() => {
             [{ topic: 'Debate basics' }, { topic: 'Agree and disagree' }, { topic: 'Problem solving' }, { topic: 'Summarizing' }]
         ],
         italian: [
-            [{ topic: 'Food and travel' }, { topic: 'Travel basics' }, { topic: 'Numbers' }, { topic: 'Shopping' }],
+            [{ topic: 'Italian basics' }, { topic: 'Food and travel' }, { topic: 'Travel basics' }, { topic: 'Numbers' }, { topic: 'Shopping' }],
             [{ topic: 'Food and ordering' }, { topic: 'Getting around' }, { topic: 'Shopping basics' }, { topic: 'Daily routine' }],
             [{ topic: 'Making plans' }, { topic: 'At the hotel' }, { topic: 'Weather and seasons' }, { topic: 'Making friends' }],
             [{ topic: 'Past events' }, { topic: 'Future plans' }, { topic: 'Emotions' }, { topic: 'Opinions' }],
@@ -347,7 +347,7 @@ window.MUSALINGO_CURRICULUM = (() => {
             [{ topic: 'Debate basics' }, { topic: 'Agree and disagree' }, { topic: 'Problem solving' }, { topic: 'Summarizing' }]
         ],
         arabic: [
-            [{ topic: 'Starter words' }, { topic: 'Helpful phrases' }, { topic: 'Numbers' }, { topic: 'Family' }],
+            [{ topic: 'Arabic script basics' }, { topic: 'Starter words' }, { topic: 'Helpful phrases' }, { topic: 'Numbers' }, { topic: 'Family' }],
             [{ topic: 'Food and ordering' }, { topic: 'Getting around' }, { topic: 'Shopping' }, { topic: 'Daily routine' }],
             [{ topic: 'Making plans' }, { topic: 'At the hotel' }, { topic: 'Weather and seasons' }, { topic: 'Making friends' }],
             [{ topic: 'Past events' }, { topic: 'Future plans' }, { topic: 'Emotions' }, { topic: 'Opinions' }],
