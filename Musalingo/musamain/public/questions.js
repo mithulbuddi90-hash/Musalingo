@@ -1184,6 +1184,17 @@
 
     function resolveFallbackLanguage(language) {
         const raw = String(language || '').trim();
+        if (/tamil|தமிழ்/i.test(raw)) return 'Tamil';
+        if (/kannada|ಕನ್ನಡ/i.test(raw)) return 'Kannada';
+        if (/bengali|বাংলা/i.test(raw)) return 'Bengali';
+        if (/marathi|मराठी/i.test(raw)) return 'Marathi';
+        if (/malayalam|മലയാളം/i.test(raw)) return 'Malayalam';
+        if (/gujarati|ગુજરાતી/i.test(raw)) return 'Gujarati';
+        if (/punjabi|ਪੰਜਾਬੀ/i.test(raw)) return 'Punjabi';
+        if (/odia|oriya|ଓଡ଼ିଆ/i.test(raw)) return 'Odia';
+        if (/assamese|অসমীয়া/i.test(raw)) return 'Assamese';
+        if (/urdu|اردو/i.test(raw)) return 'Urdu';
+        if (/nepali|नेपाली/i.test(raw)) return 'Nepali';
         if (/hindi|हिंदी|हिन्दी/i.test(raw)) return 'Hindi';
         if (/telugu|తెలుగు/i.test(raw)) return 'Telugu';
         if (/korean|한국어/i.test(raw)) return 'Korean';
@@ -1250,11 +1261,24 @@
 
         // ── Language courses ─────────────────────────────────────────
         const vocabLanguage = fallbackLanguage;
-        if (!LANGUAGE_SAMPLES[vocabLanguage]) {
+        const genericLanguageSamples = {
+            Tamil: [['வணக்கம்','வணக்கம்',['நன்றி','நண்பன்','தண்ணீர்'],'vanakkam'],['நன்றி','நன்றி',['வணக்கம்','புத்தகம்','பள்ளி'],'nandri'],['புத்தகம்','புத்தகம்',['தண்ணீர்','வீடு','நண்பன்'],'puththagam']],
+            Kannada: [['ನಮಸ್ಕಾರ','ನಮಸ್ಕಾರ',['ಧನ್ಯವಾದ','ಸ್ನೇಹಿತ','ನೀರು'],'namaskara'],['ಧನ್ಯವಾದ','ಧನ್ಯವಾದ',['ನಮಸ್ಕಾರ','ಪುಸ್ತಕ','ಶಾಲೆ'],'dhanyavadha'],['ಪುಸ್ತಕ','ಪುಸ್ತಕ',['ನೀರು','ಮನೆ','ಸ್ನೇಹಿತ'],'pustaka']],
+            Bengali: [['নমস্কার','নমস্কার',['ধন্যবাদ','বন্ধু','জল'],'namaskar'],['ধন্যবাদ','ধন্যবাদ',['নমস্কার','বই','বিদ্যালয়'],'dhonyobad'],['বই','বই',['জল','বাড়ি','বন্ধু'],'boi']],
+            Marathi: [['नमस्कार','नमस्कार',['धन्यवाद','मित्र','पाणी'],'namaskar'],['धन्यवाद','धन्यवाद',['नमस्कार','पुस्तक','शाळा'],'dhanyavad'],['पुस्तक','पुस्तक',['पाणी','घर','मित्र'],'pustak']],
+            Malayalam: [['നമസ്കാരം','നമസ്കാരം',['നന്ദി','സുഹൃത്ത്','വെള്ളം'],'namaskaram'],['നന്ദി','നന്ദി',['നമസ്കാരം','പുസ്തകം','പള്ളി'],'nandi'],['പുസ്തകം','പുസ്തകം',['വെള്ളം','വീട്','സുഹൃത്ത്'],'pustakam']],
+            Gujarati: [['નમસ્તે','નમસ્તે',['આભાર','મિત્ર','પાણી'],'namaste'],['આભાર','આભાર',['નમસ્તે','પુસ્તક','શાળા'],'abhar'],['પુસ્તક','પુસ્તક',['પાણી','ઘર','મિત્ર'],'pustak']],
+            Punjabi: [['ਸਤ ਸ੍ਰੀ ਅਕਾਲ','ਸਤ ਸ੍ਰੀ ਅਕਾਲ',['ਧੰਨਵਾਦ','ਦੋਸਤ','ਪਾਣੀ'],'sat sri akaal'],['ਧੰਨਵਾਦ','ਧੰਨਵਾਦ',['ਸਤ ਸ੍ਰੀ ਅਕਾਲ','ਕਿਤਾਬ','ਸਕੂਲ'],'dhannavaad'],['ਕਿਤਾਬ','ਕਿਤਾਬ',['ਪਾਣੀ','ਘਰ','ਦੋਸਤ'],'kitab']],
+            Odia: [['ନମସ୍କାର','ନମସ୍କାର',['ଧନ୍ୟବାଦ','ବନ୍ଧୁ','ପାଣି'],'namaskar'],['ଧନ୍ୟବାଦ','ଧନ୍ୟବାଦ',['ନମସ୍କାର','ବହି','ବିଦ୍ୟାଳୟ'],'dhanyabad'],['ବହି','ବହି',['ପାଣି','ଘର','ବନ୍ଧୁ'],'bahi']],
+            Assamese: [['নমস্কাৰ','নমস্কাৰ',['ধন্যবাদ','বন্ধু','পানী'],'nomoskar'],['ধন্যবাদ','ধন্যবাদ',['নমস্কাৰ','কিতাপ','বিদ্যালয়'],'dhonyobad'],['কিতাপ','কিতাপ',['পানী','ঘৰ','বন্ধু'],'kitap']],
+            Urdu: [['السلام علیکم','السلام علیکم',['شکریہ','دوست','پانی'],'assalam-o-alaikum'],['شکریہ','شکریہ',['السلام علیکم','کتاب','اسکول'],'shukriya'],['کتاب','کتاب',['پانی','گھر','دوست'],'kitab']],
+            Nepali: [['नमस्ते','नमस्ते',['धन्यवाद','मित्र','पानी'],'namaste'],['धन्यवाद','धन्यवाद',['नमस्ते','किताब','विद्यालय'],'dhanyabad'],['किताब','किताब',['पानी','घर','मित्र'],'kitab']]
+        };
+        const selectedSet = LANGUAGE_SAMPLES[vocabLanguage] || genericLanguageSamples[vocabLanguage];
+        if (!selectedSet) {
             throw new Error(`Offline practice vocabulary is not available for ${fallbackLanguage}. Connect to the internet to generate this lesson.`);
         }
-        const selectedSet = LANGUAGE_SAMPLES[vocabLanguage];
-        const translations = ENGLISH_TRANSLATIONS[vocabLanguage];
+        const translations = ENGLISH_TRANSLATIONS[vocabLanguage] || {};
 
         // Determine question type rotation based on practice mode
         const practiceQuestionTypes = {

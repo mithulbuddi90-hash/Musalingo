@@ -1061,19 +1061,15 @@ function generateMusicQuestions(count, level = 1) {
 // ============================================================
 //  AI PROMPTS
 // ============================================================
-function languagePrompt(language, topic, count, noNonsense = false, reason = 'curiosity', goal = 'confidence', audienceLanguage = 'English') {
+function languagePrompt(language, topic, count, noNonsense = false, goal = 'confidence', audienceLanguage = 'English') {
     const rawLanguage = String(language || '');
+    const lessonTopic = String(topic || 'everyday words').trim().replace(/\s+(?:test|\d+)$/i, '') || 'everyday words';
     const isNativeScript = /[\u0400-\u04FF\u0590-\u05FF\u0600-\u06FF\u0700-\u074F\u0780-\u07BF\u0900-\u097F\u0980-\u09FF\u0A00-\u0A7F\u0A80-\u0AFF\u0B00-\u0B7F\u0B80-\u0BFF\u0C00-\u0C7F\u0C80-\u0CFF\u0D00-\u0D7F\u0D80-\u0DFF\u0E00-\u0E7F\u0F00-\u0FFF\u1C50-\u1C7F\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uABC0-\uABFF\uAC00-\uD7AF\u1100-\u11FF\u1E00-\u1EFF\u2C00-\u2C5F]/.test(rawLanguage)
         || /japanese|nihongo|日本語|hindi|हिंदी|हिन्दी|arabic|العربية|korean|한국어|chinese|中文|thai|ไทย|russian|русский|hebrew|עברית|persian|فارسی|urdu|اردو|tamil|தமிழ்|telugu|తెలుగు|malayalam|മലയാളം|kannada|ಕನ್ನಡ|bengali|বাংলা|gujarati|ગુજરાતી|punjabi|ਪੰਜਾਬੀ|marathi|मराठी|greek|ελληνικά|vietnamese|tiếng việt|lao|ລາວ|myanmar|မြန်မာ|javanese|bali|burmese|amharic|አማርኛ|tigrinya|ትግርኛ|swahili|kiswahili|nepali|नेपाली|assamese|অসমীয়া|bodo|dogri|kashmiri|konkani|maithili|manipuri|odia|oriya|sanskrit|santali|sindhi|ଓଡ଼ିଆ|sinhala|සිංහල|pashto|پښتو|سنڌی/i.test(rawLanguage);
 
     const scriptRule = isNativeScript
         ? 'Use native script for the main word/phrase, answer, and distractors. Only use English values in the pronunciation field, never as the main answer choice.'
         : 'Use the target language for the main word/phrase and keep English pronunciation separate.';
-
-    let topicFocus = topic;
-    if (reason === 'travel') topicFocus = `travel, ordering food, directions, hotels, and ${topic}`;
-    else if (reason === 'work') topicFocus = `business, emails, meetings, office small talk, and ${topic}`;
-    else if (reason === 'school') topicFocus = `classroom, studying, exams, and ${topic}`;
 
     let typeFocus = '';
     if (goal === 'speed') typeFocus = 'Favor "listen" and "arrange" questions to build speed and recall.';
@@ -1091,17 +1087,19 @@ function languagePrompt(language, topic, count, noNonsense = false, reason = 'cu
         ? `- For translate questions: produce BOTH directions (jp_to_en and en_to_jp) in roughly equal numbers. wordBank must contain every word needed to build answer PLUS 1-2 distractors. For en_to_jp, wordBank is MANDATORY (learners cannot type kanji). For jp_to_en, wordBank is required for sentences ≤ 8 words. acceptedAnswers must include punctuation and contraction variants.`
         : `- For translate questions: wordBank must contain every word needed to build answer PLUS 1-2 distractors. acceptedAnswers must include punctuation and accent variants.`;
 
-    return `Generate exactly ${count} beginner ${language} exercises about "${topicFocus}" for a learner whose interface language is ${audienceLanguage}.
-Build a friendly, well-paced lesson: start with accessible items, then gradually add a little challenge. Keep every question relevant to "${topicFocus}", use natural everyday examples, and avoid repeating the same answer or prompt.
+    return `Generate exactly ${count} beginner ${language} exercises for the lesson topic "${lessonTopic}" for a learner whose interface language is ${audienceLanguage}.
+The lesson topic is the curriculum scope. Keep every question focused on "${lessonTopic}" and do not broaden it based on the learner's general goals or interests. Treat a trailing lesson number or "Test" as lesson metadata, not as part of the topic.
+Build a friendly, well-paced lesson: start with accessible items, then gradually add a little challenge. Use natural examples that directly teach the lesson topic, and avoid repeating the same answer or prompt.
+For a Basics lesson, focus on foundational vocabulary, sounds or script, and simple patterns. Do not turn it into a greetings, travel, food, or other topic lesson unless that topic is explicitly named.
 Return ONLY a JSON array, no markdown. MIX these types (roughly 2 each):
 
-1. {"type":"multiple-choice","phrase":"<word in ${language}>","pronunciation":"<English pronunciation>","answer":"<${language} word>","distractors":["<${language} word>","<${language} word>","<${language} word>"],"translationMap":{"<answer>":"<English meaning>","<distractor 1>":"<English meaning>","<distractor 2>":"<English meaning>","<distractor 3>":"<English meaning>"},"hint":"<short helpful clue in ${audienceLanguage}>"}
+1. {"type":"multiple-choice","phrase":"<word in ${language}>","pronunciation":"<English pronunciation>","answer":"<${language} word>","distractors":["<${language} word>","<${language} word>","<${language} word>"],"translationMap":{"<answer>":"<meaning in ${audienceLanguage}>","<distractor 1>":"<meaning in ${audienceLanguage}>","<distractor 2>":"<meaning in ${audienceLanguage}>","<distractor 3>":"<meaning in ${audienceLanguage}>"},"hint":"<short helpful clue in ${audienceLanguage}>"}
 2. {"type":"arrange","sentence":"<${language} sentence>","pronunciation":"<English pronunciation>","answer":"<correct ${language} sentence>","words":["<w1>","<w2>","<w3>"],"hint":"<short helpful clue in ${audienceLanguage}>"}
-3. {"type":"listen","phrase":"<word in ${language}>","pronunciation":"<English pronunciation>","answer":"<${language} word>","distractors":["<${language} word>","<${language} word>","<${language} word>"],"translationMap":{"<answer>":"<English meaning>","<distractor 1>":"<English meaning>","<distractor 2>":"<English meaning>","<distractor 3>":"<English meaning>"},"hint":"<short helpful clue in ${audienceLanguage}>"}
+3. {"type":"listen","phrase":"<word in ${language}>","pronunciation":"<English pronunciation>","answer":"<${language} word>","distractors":["<${language} word>","<${language} word>","<${language} word>"],"translationMap":{"<answer>":"<meaning in ${audienceLanguage}>","<distractor 1>":"<meaning in ${audienceLanguage}>","<distractor 2>":"<meaning in ${audienceLanguage}>","<distractor 3>":"<meaning in ${audienceLanguage}>"},"hint":"<short helpful clue in ${audienceLanguage}>"}
 4. {"type":"speak","phrase":"<${language} phrase 1-3 words>","pronunciation":"<English pronunciation>","english":"<${language} phrase>","hint":"<short helpful clue in ${audienceLanguage}>"}
 5. {"type":"spell","phrase":"<${language} single word>","pronunciation":"<English pronunciation>","english":"<${language} word>","hint":"<short helpful clue in ${audienceLanguage}>"}
 6. {"type":"match-pairs","pairs":[{"left":"<${language} word>","right":"<${language} word>","pronunciation":"<English pronunciation>"},{"left":"<w>","right":"<w>","pronunciation":"<English pronunciation>"},{"left":"<w>","right":"<w>","pronunciation":"<English pronunciation>"},{"left":"<w>","right":"<w>","pronunciation":"<English pronunciation>"}],"hint":"<short helpful clue in ${audienceLanguage}>"}
-7. {"type":"fill-blank","sentence":"<${language} sentence with exactly one ___ where a word is missing>","answer":"<the missing word>","distractors":["<wrong>","<wrong>","<wrong>"],"translation":"<English translation of the full sentence>","hint":"<short helpful clue in ${audienceLanguage}>"}
+7. {"type":"fill-blank","sentence":"<${language} sentence with exactly one ___ where a word is missing>","answer":"<the missing word>","distractors":["<wrong>","<wrong>","<wrong>"],"translation":"<natural translation of the full sentence in ${audienceLanguage}>","hint":"<short helpful clue in ${audienceLanguage}>"}
 8. {"type":"translate-type","english":"<short English sentence, 3-8 words>","answer":"<correct target-language sentence>","pronunciation":"<English pronunciation of the answer>","hint":"<short helpful clue in ${audienceLanguage}>"}
 ${translateSchema}
 
@@ -1110,10 +1108,10 @@ Rules:
 - ${typeFocus}
 - Write every hint in ${audienceLanguage}, not ${language}. Give a useful strategy, grammar clue, or context clue without revealing the answer.
 - Keep hints short, kind, and suitable for a beginner. Every question should have a hint.
-- Keep exercises focused on the requested topic, vary their everyday contexts, and do not repeat questions just to reach the count.
+- Every exercise must teach or practice the requested lesson topic; vary examples within that topic, and do not repeat questions just to reach the count.
 - ${noNonsense ? 'Use natural, realistic everyday situations and sensible sentences. Avoid absurd or nonsensical examples.' : ''}
 - all options unique
-- For multiple-choice and listen, translationMap must give a natural English meaning for the answer and every distractor. Keep answer and distractors in ${language}; do not put English words in those fields.
+- For multiple-choice and listen, translationMap must give a natural meaning in ${audienceLanguage} for the answer and every distractor. Keep answer and distractors in ${language}; do not put English words in those fields unless ${audienceLanguage} is English.
 - For fill-blank: distractors must be grammatically incorrect in the sentence context — wrong person, tense, or conjugation — not synonyms.
 - For translate-type: the English sentence must be natural and simple. The answer must be the correct, complete target-language translation. Pronunciation is the English phonetic reading of the answer.
 ${translateRule}
@@ -1199,7 +1197,46 @@ const englishTranslations = {
     English: { 'Hello': 'hello', 'Goodbye': 'goodbye', 'Book': 'book', 'Happy': 'happy', 'Thank you': 'thank you', 'Friend': 'friend', 'Water': 'water', 'House': 'house', 'Please': 'please', 'School': 'school' }
 };
 
-function generateFallbackQuestions(language, topic, count) {
+const audienceFallbackHints = {
+    English: 'Practice the word carefully.',
+    Spanish: 'Practica la palabra con atención.',
+    French: 'Pratiquez attentivement le mot.',
+    Japanese: '単語をよく練習しましょう。',
+    Hindi: 'शब्द का ध्यान से अभ्यास करें।',
+    Telugu: 'పదాన్ని జాగ్రత్తగా అభ్యసించండి.',
+    Tamil: 'சொல்லை கவனமாகப் பயிற்சி செய்யுங்கள்.',
+    Kannada: 'ಪದವನ್ನು внимательно अभ्यास ಮಾಡಿ.',
+    Bengali: 'শব্দটি মন দিয়ে অনুশীলন করুন।',
+    Marathi: 'शब्दाचा काळजीपूर्वक सराव करा.',
+    Malayalam: 'വാക്ക് ശ്രദ്ധയോടെ പരിശീലിക്കുക.',
+    Gujarati: 'શબ્દનો ધ્યાનથી અભ્યાસ કરો.',
+    Punjabi: 'ਸ਼ਬਦ ਦੀ ਧਿਆਨ ਨਾਲ ਅਭਿਆਸ ਕਰੋ।',
+    Odia: 'ଶବ୍ଦଟିକୁ ଧ୍ୟାନରେ ଅଭ୍ୟାସ କରନ୍ତୁ।',
+    Assamese: 'শব্দটো মনোযোগে অভ্যাস কৰক।',
+    Urdu: 'لفظ کی توجہ سے مشق کریں۔',
+    Nepali: 'शब्दको ध्यानपूर्वक अभ्यास गर्नुहोस्।'
+};
+
+const audienceFallbackMeanings = {
+    English: {},
+    Spanish: { hello: 'hola', goodbye: 'adiós', friend: 'amigo', water: 'agua', house: 'casa', book: 'libro', school: 'escuela', happy: 'feliz', 'thank you': 'gracias', please: 'por favor', food: 'comida', car: 'coche', music: 'música', morning: 'mañana', night: 'noche', door: 'puerta', table: 'mesa', apple: 'manzana', window: 'ventana', cat: 'gato' },
+    French: { hello: 'bonjour', goodbye: 'au revoir', friend: 'ami', water: 'eau', house: 'maison', book: 'livre', school: 'école', happy: 'heureux', 'thank you': 'merci', please: 's’il vous plaît', food: 'nourriture', car: 'voiture', music: 'musique', morning: 'matin', night: 'nuit', door: 'porte', table: 'table', apple: 'pomme', window: 'fenêtre', cat: 'chat' },
+    Japanese: { hello: 'こんにちは', goodbye: 'さようなら', friend: '友達', water: '水', house: '家', book: '本', school: '学校', happy: 'うれしい', 'thank you': 'ありがとう', please: 'お願いします', food: '食べ物', car: '車', music: '音楽', morning: '朝', night: '夜', door: 'ドア', table: 'テーブル', apple: 'りんご', window: '窓', cat: '猫' },
+    Hindi: { hello: 'नमस्ते', goodbye: 'अलविदा', friend: 'मित्र', water: 'पानी', house: 'घर', book: 'किताब', school: 'विद्यालय', happy: 'खुश', 'thank you': 'धन्यवाद', please: 'कृपया', food: 'खाना', car: 'गाड़ी', music: 'संगीत', morning: 'सुबह', night: 'रात', door: 'दरवाज़ा', table: 'मेज़', apple: 'सेब', window: 'खिड़की', cat: 'बिल्ली' },
+    Telugu: { hello: 'నమస్కారం', goodbye: 'వీడ్కోలు', friend: 'స్నేహితుడు', water: 'నీరు', house: 'ఇల్లు', book: 'పుస్తకం', school: 'పాఠశాల', happy: 'సంతోషంగా', 'thank you': 'ధన్యవాదాలు', please: 'దయచేసి', food: 'ఆహారం', car: 'కార్', music: 'సంగీతం', morning: 'ఉదయం', night: 'రాత్రి', door: 'తలుపు', table: 'టేబుల్', apple: 'ఆపిల్', window: 'కిటికీ', cat: 'పిల్లి' },
+    Tamil: { hello: 'வணக்கம்', goodbye: 'பிரியாவிடை', friend: 'நண்பன்', water: 'தண்ணீர்', house: 'வீடு', book: 'புத்தகம்', school: 'பள்ளி', happy: 'மகிழ்ச்சி', 'thank you': 'நன்றி', please: 'தயவுசெய்து', food: 'உணவு', car: 'கார்', music: 'இசை', morning: 'காலை', night: 'இரவு', door: 'கதவு', table: 'மேசை', apple: 'ஆப்பிள்', window: 'ஜன்னல்', cat: 'பூனை' },
+    Kannada: { hello: 'ನಮಸ್ಕಾರ', goodbye: 'ವಿದಾಯ', friend: 'ಸ್ನೇಹಿತ', water: 'ನೀರು', house: 'ಮನೆ', book: 'ಪುಸ್ತಕ', school: 'ಶಾಲೆ', happy: 'ಸಂತೋಷ', 'thank you': 'ಧನ್ಯವಾದ', please: 'ದಯವಿಟ್ಟು', food: 'ಆಹಾರ', car: 'ಕಾರು', music: 'ಸಂಗೀತ', morning: 'ಬೆಳಗುವ', night: 'ರಾತ್ರಿ', door: 'ಬಾಗಿಲು', table: 'ಮೇಜು', apple: 'ಸೇಬು', window: 'ಕಿಟಕಿ', cat: 'ಬೆಕ್ಕು' },
+    Bengali: { hello: 'নমস্কার', goodbye: 'বিদায়', friend: 'বন্ধু', water: 'জল', house: 'বাড়ি', book: 'বই', school: 'বিদ্যালয়', happy: 'খুশি', 'thank you': 'ধন্যবাদ', please: 'অনুগ্রহ করে', food: 'খাবার', car: 'গাড়ি', music: 'সঙ্গীত', morning: 'সকাল', night: 'রাত', door: 'দরজা', table: 'টেবিল', apple: 'আপেল', window: 'জানালা', cat: 'বিৰুআল' },
+    Marathi: { hello: 'नमस्कार', goodbye: 'निरोप', friend: 'मित्र', water: 'पाणी', house: 'घर', book: 'पुस्तक', school: 'शाळा', happy: 'आनंदी', 'thank you': 'धन्यवाद', please: 'कृपया', food: 'अन्न', car: 'गाडी', music: 'संगीत', morning: 'सकाळ', night: 'रात्र', door: 'दरवाजा', table: 'टेबल', apple: 'सफरचंद', window: 'खिडकी', cat: 'मांजर' },
+    Malayalam: { hello: 'നമസ്കാരം', goodbye: 'വിട', friend: 'സുഹൃത്ത്', water: 'വെള്ളം', house: 'വീട്', book: 'പുസ്തകം', school: 'പള്ളി', happy: 'സന്തോഷം', 'thank you': 'നന്ദി', please: 'ദയവായി', food: 'ഭക്ഷണം', car: 'കാർ', music: 'സംഗീതം', morning: 'രാവിലെ', night: 'രാത്രി', door: 'വാതിൽ', table: 'മേശ', apple: 'ആപ്പിൾ', window: 'ജാലകം', cat: 'പൂച്ച' },
+    Gujarati: { hello: 'નમસ્તે', goodbye: 'આવજો', friend: 'મિત્ર', water: 'પાણી', house: 'ઘર', book: 'પુસ્તક', school: 'શાળા', happy: 'ખુશ', 'thank you': 'આભાર', please: 'કૃપા કરીને', food: 'ખોરાક', car: 'કાર', music: 'સંગીત', morning: 'સવાર', night: 'રાત', door: 'દાર', table: 'ટેબલ', apple: 'સફરજન', window: 'બારી', cat: 'બિલાડી' },
+    Punjabi: { hello: 'ਸਤ ਸ੍ਰੀ ਅਕਾਲ', goodbye: 'ਅਲਵਿਦਾ', friend: 'ਦੋਸਤ', water: 'ਪਾਣੀ', house: 'ਘਰ', book: 'ਕਿਤਾਬ', school: 'ਸਕੂਲ', happy: 'ਖੁਸ਼', 'thank you': 'ਧੰਨਵਾਦ', please: 'ਕਿਰਪਾ ਕਰਕੇ', food: 'ਖਾਣਾ', car: 'ਕਾਰ', music: 'ਸੰਗੀਤ', morning: 'ਸਵੇਰ', night: 'ਰਾਤ', door: 'ਦਰਵਾਜ਼ਾ', table: 'ਮੇਜ਼', apple: 'ਸੇਬ', window: 'ਖਿੜਕੀ', cat: 'ਬਿੱਲੀ' },
+    Odia: { hello: 'ନମସ୍କାର', goodbye: 'ବିଦାୟ', friend: 'ବନ୍ଧୁ', water: 'ପାଣି', house: 'ଘର', book: 'ବହି', school: 'ବିଦ୍ୟାଳୟ', happy: 'ଖୁସି', 'thank you': 'ଧନ୍ୟବାଦ', please: 'ଦୟାକରି', food: 'ଖାଦ୍ୟ', car: 'ଗାଡି', music: 'ସଙ୍ଗୀତ', morning: 'ସକାଳ', night: 'ରାତି', door: 'ଦ୍ୱାର', table: 'ଟେବୁଲ', apple: 'ସେଓ', window: 'ଜାନଳା', cat: 'ବିରାଡି' },
+    Assamese: { hello: 'নমস্কাৰ', goodbye: 'বিদায়', friend: 'বন্ধু', water: 'পানী', house: 'ঘৰ', book: 'কিতাপ', school: 'বিদ্যালয়', happy: 'খুশী', 'thank you': 'ধন্যবাদ', please: 'অনুগ্ৰহ কৰি', food: 'খাদ্য', car: 'গাড়ী', music: 'সংগীত', morning: 'পুৱা', night: 'ৰাতি', door: 'দুৱাৰ', table: 'টেবুল', apple: 'আপেল', window: 'খিৰিকী', cat: 'মেকুৰী' },
+    Urdu: { hello: 'السلام علیکم', goodbye: 'خدا حافظ', friend: 'دوست', water: 'پانی', house: 'گھر', book: 'کتاب', school: 'اسکول', happy: 'خوش', 'thank you': 'شکریہ', please: 'براہ کرم', food: 'کھانا', car: 'گاڑی', music: 'موسیقی', morning: 'صبح', night: 'رات', door: 'دروازہ', table: 'میز', apple: 'سیب', window: 'کھڑکی', cat: 'بلی' }
+};
+
+function generateFallbackQuestions(language, topic, count, audienceLanguage = 'English') {
     if (language === 'Chess') {
         const chessQuestions = generateChessQuestions(count, 1, topic);
         return chessQuestions.length ? chessQuestions : [{
@@ -1256,13 +1293,38 @@ function generateFallbackQuestions(language, topic, count) {
         Hindi: [['नमस्ते', 'नमस्ते', ['धन्यवाद', 'किताब', 'मित्र'], 'namaste'], ['धन्यवाद', 'धन्यवाद', ['पानी', 'विद्यालय', 'घर'], 'dhanyavaad'], ['मित्र', 'मित्र', ['किताब', 'दरवाज़ा', 'सूरज'], 'mitra'], ['विद्यालय', 'विद्यालय', ['सेब', 'दोस्ती', 'आकाश'], 'vidyalaya'], ['किताब', 'किताब', ['दरवाज़ा', 'नमस्ते', 'चाँद'], 'kitab']],
         English: [['Hello', 'Hello', ['Goodbye', 'Book', 'Happy'], 'hello'], ['Thank you', 'Thank you', ['Friend', 'Water', 'House'], 'thank you'], ['Please', 'Please', ['Hello', 'School', 'Book'], 'please'], ['School', 'School', ['Happy', 'Friend', 'Goodbye'], 'school'], ['Book', 'Book', ['Water', 'Please', 'House'], 'book']],
         Korean: [['안녕하세요', '안녕하세요', ['고맙습니다', '책', '친구'], 'annyeonghaseyo'], ['고맙습니다', '고맙습니다', ['물', '학교', '집'], 'gomapseumnida'], ['친구', '친구', ['책', '문', '해'], 'chingu'], ['학교', '학교', ['집', '물', '안녕하세요'], 'hakgyo'], ['책', '책', ['문', '해', '고맙습니다'], 'chaek']],
-        Telugu: [['నమస్కారం', 'నమస్కారం', ['ధన్యవాదాలు', 'పుస్తకం', 'స్నేహితుడు'], 'namaskaram'], ['ధన్యవాదాలు', 'ధన్యవాదాలు', ['నీళ్ళు', 'పాఠశాల', 'ఇల్లు'], 'dhanyavaadaalu'], ['స్నేహితుడు', 'స్నేహితుడు', ['పుస్తకం', 'తలుపు', 'సూర్యుడు'], 'snehitudu'], ['పాఠశాల', 'పాఠశాల', ['ఇల్లు', 'నీళ్ళు', 'నమస్కారం'], 'paathashaala'], ['పుస్తకం', 'పుస్తకం', ['తలుపు', 'సూర్యుడు', 'ధన్యవాదాలు'], 'pustakam']]
+        Telugu: [['నమస్కారం', 'నమస్కారం', ['ధన్యవాదాలు', 'పుస్తకం', 'స్నేహితుడు'], 'namaskaram'], ['ధన్యవాదాలు', 'ధన్యవాదాలు', ['నీళ్ళు', 'పాఠశాల', 'ఇల్లు'], 'dhanyavaadaalu'], ['స్నేహితుడు', 'స్నేహితుడు', ['పుస్తకం', 'తలుపు', 'సూర్యుడు'], 'snehitudu'], ['పాఠశాల', 'పాఠశాల', ['ఇల్లు', 'నీళ్ళు', 'నమస్కారం'], 'paathashaala'], ['పుస్తకం', 'పుస్తకం', ['తలుపు', 'సూర్యుడు', 'ధన్యవాదాలు'], 'pustakam']],
+        Tamil: [['வணக்கம்', 'வணக்கம்', ['நன்றி', 'நண்பன்', 'தண்ணீர்'], 'vanakkam'], ['நன்றி', 'நன்றி', ['வணக்கம்', 'புத்தகம்', 'பள்ளி'], 'nandri'], ['புத்தகம்', 'புத்தகம்', ['தண்ணீர்', 'வீடு', 'நண்பன்'], 'puththagam']],
+        Kannada: [['ನಮಸ್ಕಾರ', 'ನಮಸ್ಕಾರ', ['ಧನ್ಯವಾದ', 'ಸ್ನೇಹಿತ', 'ನೀರು'], 'namaskara'], ['ಧನ್ಯವಾದ', 'ಧನ್ಯವಾದ', ['ನಮಸ್ಕಾರ', 'ಪುಸ್ತಕ', 'ಶಾಲೆ'], 'dhanyavadha'], ['ಪುಸ್ತಕ', 'ಪುಸ್ತಕ', ['ನೀರು', 'ಮನೆ', 'ಸ್ನೇಹಿತ'], 'pustaka']],
+        Bengali: [['নমস্কার', 'নমস্কার', ['ধন্যবাদ', 'বন্ধু', 'জল'], 'namaskar'], ['ধন্যবাদ', 'ধন্যবাদ', ['নমস্কার', 'বই', 'বিদ্যালয়'], 'dhonyobad'], ['বই', 'বই', ['জল', 'বাড়ি', 'বন্ধু'], 'boi']],
+        Marathi: [['नमस्कार', 'नमस्कार', ['धन्यवाद', 'मित्र', 'पाणी'], 'namaskar'], ['धन्यवाद', 'धन्यवाद', ['नमस्कार', 'पुस्तक', 'शाळा'], 'dhanyavad'], ['पुस्तक', 'पुस्तक', ['पाणी', 'घर', 'मित्र'], 'pustak']],
+        Malayalam: [['നമസ്കാരം', 'നമസ്കാരം', ['നന്ദി', 'സുഹൃത്ത്', 'വെള്ളം'], 'namaskaram'], ['നന്ദി', 'നന്ദി', ['നമസ്കാരം', 'പുസ്തകം', 'പള്ളി'], 'nandi'], ['പുസ്തകം', 'പുസ്തകം', ['വെള്ളം', 'വീട്', 'സുഹൃത്ത്'], 'pustakam']],
+        Gujarati: [['નમસ્તે', 'નમસ્તે', ['આભાર', 'મિત્ર', 'પાણી'], 'namaste'], ['આભાર', 'આભાર', ['નમસ્તે', 'પુસ્તક', 'શાળા'], 'abhar'], ['પુસ્તક', 'પુસ્તક', ['પાણી', 'ઘર', 'મિત્ર'], 'pustak']],
+        Punjabi: [['ਸਤ ਸ੍ਰੀ ਅਕਾਲ', 'ਸਤ ਸ੍ਰੀ ਅਕਾਲ', ['ਧੰਨਵਾਦ', 'ਦੋਸਤ', 'ਪਾਣੀ'], 'sat sri akaal'], ['ਧੰਨਵਾਦ', 'ਧੰਨਵਾਦ', ['ਸਤ ਸ੍ਰੀ ਅਕਾਲ', 'ਕਿਤਾਬ', 'ਸਕੂਲ'], 'dhannavaad'], ['ਕਿਤਾਬ', 'ਕਿਤਾਬ', ['ਪਾਣੀ', 'ਘਰ', 'ਦੋਸਤ'], 'kitab']],
+        Odia: [['ନମସ୍କାର', 'ନମସ୍କାର', ['ଧନ୍ୟବାଦ', 'ବନ୍ଧୁ', 'ପାଣି'], 'namaskar'], ['ଧନ୍ୟବାଦ', 'ଧନ୍ୟବାଦ', ['ନମସ୍କାର', 'ବହି', 'ବିଦ୍ୟାଳୟ'], 'dhanyabad'], ['ବହି', 'ବହି', ['ପାଣି', 'ଘର', 'ବନ୍ଧୁ'], 'bahi']],
+        Assamese: [['নমস্কাৰ', 'নমস্কাৰ', ['ধন্যবাদ', 'বন্ধু', 'পানী'], 'nomoskar'], ['ধন্যবাদ', 'ধন্যবাদ', ['নমস্কাৰ', 'কিতাপ', 'বিদ্যালয়'], 'dhonyobad'], ['কিতাপ', 'কিতাপ', ['পানী', 'ঘৰ', 'বন্ধু'], 'kitap']],
+        Urdu: [['السلام علیکم', 'السلام علیکم', ['شکریہ', 'دوست', 'پانی'], 'assalam-o-alaikum'], ['شکریہ', 'شکریہ', ['السلام علیکم', 'کتاب', 'اسکول'], 'shukriya'], ['کتاب', 'کتاب', ['پانی', 'گھر', 'دوست'], 'kitab']],
+        Nepali: [['नमस्ते', 'नमस्ते', ['धन्यवाद', 'मित्र', 'पानी'], 'namaste'], ['धन्यवाद', 'धन्यवाद', ['नमस्ते', 'किताब', 'विद्यालय'], 'dhanyabad'], ['किताब', 'किताब', ['पानी', 'घर', 'मित्र'], 'kitab']]
     };
 
     const vocabLanguage = languageSets[language] ? language : 'Spanish';
     if (vocabLanguage !== language) console.warn(`[fallback] No vocabulary for "${language}"; using Spanish instead.`);
     const selectedSet = languageSets[vocabLanguage];
-    const translationMap = englishTranslations[vocabLanguage];
+    const fallbackMeaningMap = audienceFallbackMeanings[audienceLanguage] || {};
+    const sourceTranslationMap = englishTranslations[vocabLanguage] || Object.fromEntries(
+        selectedSet.flatMap((entry) => [
+            [entry[0], entry[3]],
+            ...entry[2].map((word) => [word, word])
+        ])
+    );
+    const audienceTranslationMap = Object.fromEntries(
+        Object.entries(sourceTranslationMap).map(([word, englishMeaning]) => [
+            word,
+            fallbackMeaningMap[englishMeaning] || englishMeaning
+        ])
+    );
+    const fallbackHint = audienceFallbackHints[audienceLanguage] || audienceFallbackHints.English;
+    const translatedFallbackHint = audienceLanguage === 'English' ? fallbackHint : fallbackHint;
 
     const fallbackTranslates = translateFallbacks[language] || [];
     if (fallbackTranslates.length) {
@@ -1277,13 +1339,13 @@ function generateFallbackQuestions(language, topic, count) {
         const pair = selectedSet[i % selectedSet.length];
         const [phrase, answer, distractors, pronunciation] = pair;
         const type = i % 5;
-        if (type === 0) result.push({ type: 'multiple-choice', phrase, pronunciation, answer, distractors, translationMap, hint: `Practice ${language || 'the language'} words.` });
-        else if (type === 1) result.push({ type: 'listen', phrase, answer, distractors, translationMap, hint: `Listen carefully and choose the ${topic || 'practice'} word.` });
-        else if (type === 2) result.push({ type: 'spell', phrase, english: pronunciation, hint: `Listen and spell a ${topic || 'practice'} word.` });
-        else if (type === 3) result.push({ type: 'speak', phrase, english: pronunciation, hint: `Say the ${topic || 'practice'} word aloud.` });
+        if (type === 0) result.push({ type: 'multiple-choice', phrase, pronunciation, answer, distractors, translationMap: audienceTranslationMap, hint: translatedFallbackHint });
+        else if (type === 1) result.push({ type: 'listen', phrase, answer, distractors, translationMap: audienceTranslationMap, hint: translatedFallbackHint });
+        else if (type === 2) result.push({ type: 'spell', phrase, english: pronunciation, hint: translatedFallbackHint });
+        else if (type === 3) result.push({ type: 'speak', phrase, english: pronunciation, hint: translatedFallbackHint });
         else {
             const pairs = Array.from({ length: 4 }, (_, offset) => { const entry = selectedSet[(i + offset) % selectedSet.length]; return { left: entry[0], right: entry[3] }; });
-            result.push({ type: 'match-pairs', pairs, hint: `Match each ${topic || 'practice'} word to its pronunciation.` });
+            result.push({ type: 'match-pairs', pairs, hint: translatedFallbackHint });
         }
     }
     return result;
@@ -1446,10 +1508,10 @@ async function requestGemini(model, key, payload, timeoutMs = 20000) {
     }
 }
 
-async function callAI(prompt, language, topic, count) {
+async function callAI(prompt, language, topic, count, audienceLanguage = 'English') {
     if (!GEMINI_KEYS.length) {
         console.warn('[gemini] No GEMINI_API_KEY found; using local fallback questions.');
-        return { questions: generateFallbackQuestions(language, topic, count), source: 'fallback' };
+        return { questions: generateFallbackQuestions(language, topic, count, audienceLanguage), source: 'fallback' };
     }
 
     let lastError = 'Unknown';
@@ -1535,7 +1597,7 @@ async function callAI(prompt, language, topic, count) {
     }
 
     console.warn(`[gemini] All attempts failed (last: ${lastError}). Using local fallback.`);
-    return { questions: generateFallbackQuestions(language, topic, count), source: 'fallback' };
+    return { questions: generateFallbackQuestions(language, topic, count, audienceLanguage), source: 'fallback' };
 }
 
 // ============================================================
@@ -1632,7 +1694,6 @@ app.post('/api/generate-questions', async (req, res) => {
     const count = Math.min(20, Math.max(1, Math.floor(Number(req.body?.count)) || 10));
     const level = Math.min(3, Math.max(1, Math.floor(Number(req.body?.level)) || 1));
     const noNonsense = req.body?.noNonsense === true;
-    const reason = req.body?.reason || 'curiosity';
     const goal = req.body?.goal || 'confidence';
     const experience = req.body?.experience || 'new';
     const rawAudienceLanguage = req.body?.audienceLanguage || 'English';
@@ -1697,7 +1758,7 @@ app.post('/api/generate-questions', async (req, res) => {
         let prompt;
         if (normalizedLanguage === 'Math') prompt = mathPrompt(topic, count, experience);
         else if (normalizedLanguage === 'Music') prompt = musicPrompt(topic, count);
-        else prompt = languagePrompt(normalizedLanguage, topic, count, noNonsense, reason, goal, audienceLanguage);
+        else prompt = languagePrompt(normalizedLanguage, topic, count, noNonsense, goal, audienceLanguage);
 
         const valid = [];
         const seen = new Set();
@@ -1723,11 +1784,11 @@ app.post('/api/generate-questions', async (req, res) => {
             }
         };
 
-        appendQuestions(await callAI(prompt, normalizedLanguage, topic, count));
-        if (valid.length < count) appendQuestions(await callAI(prompt, normalizedLanguage, topic, count));
+        appendQuestions(await callAI(prompt, normalizedLanguage, topic, count, audienceLanguage));
+        if (valid.length < count) appendQuestions(await callAI(prompt, normalizedLanguage, topic, count, audienceLanguage));
         if (valid.length < count) {
             appendQuestions({
-                questions: generateFallbackQuestions(normalizedLanguage, topic, count - valid.length),
+                questions: generateFallbackQuestions(normalizedLanguage, topic, count - valid.length, audienceLanguage),
                 source: 'fallback'
             });
         }

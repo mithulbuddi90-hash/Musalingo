@@ -94,7 +94,7 @@ if (activeCourse && !sectionOverride && !urlUnitOverride) {
             const jump = JSON.parse(raw);
             const age = Date.now() - (jump.at || 0);
             const MAX_AGE = 30 * 60 * 1000; // 30 minutes
-            if (jump.courseId === activeCourse.id && age < MAX_AGE) {
+            if (jump.courseId === activeCourse.id && jump.passed === true && age < MAX_AGE) {
                 if (jump.section) sectionOverride = jump.section;
                 if (jump.unit) urlUnitOverride = jump.unit;
                 jumpFromState = true;
@@ -573,7 +573,7 @@ function renderDashboardPath() {
     if (sectionOverride && !urlUnitOverride && !jumpFromState) {
         const overridePos = sections.findIndex(s => s.index === sectionOverride - 1);
         const unlocked = overridePos <= 0 ||
-            sections.slice(0, overridePos).every(s => s.lessons.every(l => l.isJump || l.completed));
+            sections.slice(0, overridePos).every(s => s.lessons.every(l => l.isJump || l.completed || l.skipped));
         if (overridePos >= 0 && !unlocked) sectionOverride = null;
     }
 
@@ -704,6 +704,7 @@ function renderDashboardPath() {
                         `&section=${sectionIndex + 1}` +
                         `&unit=${unitNumber}` +
                         `${isChess ? `&level=${chessLevelOf(prevTest.id)}` : ''}` +
+                        `&jumpScope=unit` +
                         `&combine=1`;
                 } else {
                     lessonHref =
@@ -764,6 +765,7 @@ function renderDashboardPath() {
             `&section=${sectionIndex + 1}` +
             `&unit=${lastUnitIdx + 1}` +
             `${isChess ? `&level=${chessLevelOf(lastUnitTest.id)}` : ''}` +
+            `&jumpScope=section` +
             `&combine=1`
             : '#';
 

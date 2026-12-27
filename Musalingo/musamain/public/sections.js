@@ -109,7 +109,7 @@
     function getSectionStats(sectionIndex) {
         const inSection = courseLessons.filter(l => (l.sectionIndex ?? 0) === sectionIndex);
         const total = inSection.length;
-        const done = inSection.filter(l => l.completed).length;
+        const done = inSection.filter(l => l.completed || l.skipped).length;
         const progress = total > 0 ? Math.round((done / total) * 100) : 0;
         const hasProgress = done > 0;
         const isComplete = total > 0 && done === total;
@@ -169,6 +169,7 @@
             `&section=${prevIdx + 1}` +
             `&unit=${lastUnit + 1}` +
             `${courseId === 'chess' ? `&level=${chessLevelOf(test.id)}` : ''}` +
+            `&jumpScope=section` +
             `&combine=1`;
     }
 

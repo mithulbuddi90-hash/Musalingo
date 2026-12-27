@@ -40,6 +40,7 @@ const level = Number(urlParams.get('level')) || 1;
 const isCombineJump = urlParams.get('combine') === '1';
 const jumpTargetSection = Number(urlParams.get('section')) || 1;
 const jumpTargetUnit = Number(urlParams.get('unit')) || 1;
+const jumpScope = urlParams.get('jumpScope') === 'unit' ? 'unit' : 'section';
 if (isReview) document.body.classList.add('practice-mode');
 
 // ---------- SAFE AUDIO WRAPPER ----------
@@ -538,12 +539,115 @@ const LESSON_COPY = {
     }
 };
 
+const LESSON_COPY_EXTENSIONS = {
+    Telugu: {
+        practicePrompt: 'అభ్యాస సూచన', loadingLesson: 'పాఠం లోడవుతోంది…', generatingQuestions: 'ప్రశ్నలు తయారవుతున్నాయి…',
+        askingAI: 'పాఠ ప్రశ్నలను తయారు చేస్తున్నారు…', exit: 'నిష్క్రమించు', hint: 'సూచన', hideHint: 'సూచన దాచు',
+        check: 'తనిఖీ', next: 'తదుపరి', finish: 'పాఠం పూర్తి', cantListen: 'నేను వినలేను', cantSpeak: 'నేను మాట్లాడలేను',
+        listen: 'ఏం విన్నారు?', spell: 'విని రాయండి:', say: 'చెప్పండి:', matchPairs: 'జతలు చేయండి',
+        correct: 'సరైనది! బాగా చేశారు.', tryAgain: 'మళ్ళీ ప్రయత్నించండి', finishAll: 'మీరు అన్ని ప్రశ్నలు పూర్తిచేశారు.',
+        completeTitle: 'పాఠం పూర్తైంది!', accuracy: 'ఖచ్చితత్వం', xpEarned: 'XP సంపాదించారు',
+        backDashboard: 'డాష్బోర్డ్‌కు తిరిగి', aiPractice: 'AI ద్వారా తయారు చేసిన అభ్యాసం',
+        offlinePractice: 'ఆఫ్‌లైన్ అభ్యాసం', normalVoice: 'సాధారణ', slowVoice: 'నెమ్మదిగా',
+        takeYourTime: 'ఆలస్యం లేకుండా ఆలోచించండి.'
+    },
+    Tamil: {
+        practicePrompt: 'பயிற்சி வழிமுறை', loadingLesson: 'பாடம் ஏற்றப்படுகிறது…', generatingQuestions: 'கேள்விகள் உருவாகின்றன…',
+        askingAI: 'இந்த பாடத்திற்கான கேள்விகள் தயாராகின்றன…',
+        exit: 'வெளியேறு', hint: 'குறிப்பு', hideHint: 'குறிப்பை மறை', check: 'சரி பார்க்க', next: 'அடுத்து', finish: 'பாடத்தை முடி',
+        cantListen: 'நான் கேட்க முடியவில்லை', cantSpeak: 'நான் பேச முடியவில்லை', listen: 'நீங்கள் என்ன கேட்டீர்கள்?', spell: 'கேட்டு எழுதுங்கள்:',
+        matchPairs: 'சேர்க்கைகள்', correct: 'சரி! நல்ல வேலை.', completeTitle: 'பாடம் முடிந்தது!', accuracy: 'துல்லியம்',
+        xpEarned: 'பெற்ற XP', backDashboard: 'முகப்புக்குத் திரும்பு', aiPractice: 'AI உருவாக்கிய பயிற்சி',
+        offlinePractice: 'ஆஃப்லைன் பயிற்சி', normalVoice: 'சாதாரணம்', slowVoice: 'மெதுவாக', takeYourTime: 'கவனமாகச் சிந்தியுங்கள்.',
+        showMeaning: 'பொருளைப் பார்க்க கேள்வியைத் தட்டுங்கள்', hideMeaning: 'பொருளை மறைக்க மீண்டும் தட்டுங்கள்',
+        noMeaning: 'இந்த கேள்விக்கு கூடுதல் பொருள் இல்லை.', questionNumber: 'கேள்வி {current} / {total}',
+        finishAll: 'அனைத்து கேள்விகளையும் முடித்துவிட்டீர்கள்.', chooseAnswer: 'முதலில் ஒரு பதிலைத் தேர்ந்தெடுக்கவும்.',
+        answerFirst: 'முதலில் பதிலளிக்கவும்.', incorrect: 'தவறு — சரியான பதில்: {answer}',
+        questionSkipped: 'கேள்வி தவிர்க்கப்பட்டது.', notMatch: 'பொருந்தவில்லை. மீண்டும் முயற்சி செய்யுங்கள்.',
+        completeSaved: 'பாடம் முடிந்தது. உங்கள் முன்னேற்றம் சேமிக்கப்பட்டது.'
+    },
+    Kannada: {
+        practicePrompt: 'ಅಭ್ಯಾಸ ಸೂಚನೆ', loadingLesson: 'ಪಾಠ ಲೋಡ್ ಆಗುತ್ತಿದೆ…', exit: 'ಹೊರಗೆ', hint: 'ಸುಳಿವು',
+        check: 'ಪರಿಶೀಲಿಸಿ', next: 'ಮುಂದೆ', finish: 'ಪಾಠ ಮುಗಿಸಿ', cantListen: 'ನನಗೆ ಕೇಳಸಿಲ್ಲ', cantSpeak: 'ನನಗೆ ಮಾತನಾಡಲು ಸಾಧ್ಯವಿಲ್ಲ',
+        listen: 'ನೀವು ಏನು ಕೇಳಿದಿರಿ?', spell: 'ಕೇಳಿ ಬರೆಯಿರಿ:', matchPairs: 'ಜೋಡಿಸಿ', correct: 'ಸರಿ! ಅಪ್ಪಟ.',
+        completeTitle: 'ಪಾಠ ಮುಗಿಯಿತು!', accuracy: 'ನಿಖರತೆ', xpEarned: 'XP ಗಳಿಸಲಾಗಿದೆ', backDashboard: 'ಡ್ಯಾಶ್‌ಬೋರ್ಡ್‌ಗೆ ಹಿಂತಿರುಗಿ',
+        aiPractice: 'AI ನಿರ್ಮಿತ ಅಭ್ಯಾಸ', offlinePractice: 'ಆಫ್‌ಲೈನ್ ಅಭ್ಯಾಸ', normalVoice: 'ಸಾಮಾನ್ಯ', slowVoice: 'ನಿಧಾನ', takeYourTime: 'ಆಲೋಚಿಸಿ.'
+    },
+    Bengali: {
+        practicePrompt: 'অনুশীলনের নির্দেশ', loadingLesson: 'পাঠ লোড হচ্ছে…', exit: 'বাহির', hint: 'ইঙ্গিত', hideHint: 'ইঙ্গিত লুকান',
+        check: 'পরীক্ষা করুন', next: 'পরবর্তী', finish: 'পাঠ শেষ করুন', cantListen: 'আমি শুনতে পারি না', cantSpeak: 'আমি বলতে পারি না',
+        listen: 'আপনি কী শুনেছেন?', spell: 'শুনে লিখুন:', matchPairs: 'জোড়া লাগান', correct: 'সঠিক! ভালো হয়েছে।',
+        completeTitle: 'পাঠ সম্পন্ন!', accuracy: 'নির্ভুলতা', xpEarned: 'XP অর্জিত', backDashboard: 'ড্যাশবোর্ডে ফিরুন',
+        aiPractice: 'AI তৈরি অনুশীলন', offlinePractice: 'অফলাইন অনুশীলন', normalVoice: 'সাধারণ', slowVoice: 'ধীরে', takeYourTime: 'সাবধানে চিন্তা করুন।'
+    },
+    Marathi: {
+        practicePrompt: 'सराव सूचना', loadingLesson: 'धडा लोड होत आहे…', exit: 'बाहेर पडा', hint: 'संकेत', hideHint: 'संकेत लपवा',
+        check: 'तपासा', next: 'पुढे', finish: 'धडा पूर्ण करा', cantListen: 'मी ऐकू शकत नाही', cantSpeak: 'मी बोलू शकत नाही',
+        listen: 'तुम्ही काय ऐकले?', spell: 'ऐकून लिहा:', matchPairs: 'जोड्या लावा', correct: 'बरोबर! उत्तम!',
+        completeTitle: 'धडा पूर्ण!', accuracy: 'अचूकता', xpEarned: 'XP मिळाले', backDashboard: 'डॅशबोर्डवर परत',
+        aiPractice: 'AI तयार सराव', offlinePractice: 'ऑफलाइन सराव', normalVoice: 'सामान्य', slowVoice: 'हळू', takeYourTime: 'काळजीपूर्वक विचार करा.'
+    },
+    Malayalam: {
+        practicePrompt: 'പരിശീലന നിർദ്ദേശം', loadingLesson: 'പാഠം ലോഡ് ചെയ്യുന്നു…', exit: 'പുറത്തേക്ക്', hint: 'സൂചന',
+        check: 'പരിശോധിക്കുക', next: 'അടുത്തത്', finish: 'പാഠം പൂർത്തിയാക്കുക', cantListen: 'എനിക്ക് കേൾക്കാൻ കഴിയില്ല',
+        cantSpeak: 'എനിക്ക് സംസാരിക്കാൻ കഴിയില്ല', listen: 'നിങ്ങൾ എന്താണ് കേട്ടത്?', spell: 'കേട്ട വാക്ക് എഴുതുക:',
+        matchPairs: 'ജോടികൾ ചേർക്കുക', correct: 'ശരി! മികച്ചു.', completeTitle: 'പാഠം പൂർത്തിയായി!',
+        accuracy: 'കൃത്യത', xpEarned: 'XP നേടി', backDashboard: 'ഡാഷ്‌ബോർഡിലേക്ക്', aiPractice: 'AI തയ്യാറാക്കിയ പരിശീലനം',
+        offlinePractice: 'ഓഫ്‌ലൈൻ പരിശീലനം', normalVoice: 'സാധാരണ', slowVoice: 'പതുക്കെ', takeYourTime: 'ശാന്തമായി ചിന്തിക്കുക.'
+    },
+    Gujarati: {
+        practicePrompt: 'અભ્યાસ સૂચન', loadingLesson: 'પાઠ લોડ થઈ રહ્યો છે…', exit: 'બહાર', hint: 'સંકેત', check: 'ચકાસો',
+        next: 'આગળ', finish: 'પાઠ પૂર્ણ કરો', cantListen: 'હું સાંભળી શકતો નથી', cantSpeak: 'હું બોલી શકતો નથી',
+        listen: 'તમે શું સાંભળ્યું?', spell: 'સાંભળીને લખો:', matchPairs: 'જોડીઓ બનાવો', correct: 'સાચું! સરસ!',
+        completeTitle: 'પાઠ પૂર્ણ!', accuracy: 'ખરાપણ', xpEarned: 'XP મળ્યા', backDashboard: 'ડેશબોર્ડ પર પાછા',
+        aiPractice: 'AI દ્વારા બનાવેલ અભ્યાસ', offlinePractice: 'ઑફલાઇન અભ્યાસ', normalVoice: 'સામાન્ય', slowVoice: 'ધીમું', takeYourTime: 'ધ્યાનથી વિચારો.'
+    },
+    Punjabi: {
+        practicePrompt: 'ਅਭਿਆਸ ਨਿਰਦੇਸ਼', loadingLesson: 'ਪਾਠ ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ…', exit: 'ਬਾਹਰ', hint: 'ਸੰਕੇਤ', check: 'ਜਾਂਚ',
+        next: 'ਅਗਲਾ', finish: 'ਪਾਠ ਪੂਰਾ ਕਰੋ', cantListen: 'ਮੈਂ ਸੁਣ ਨਹੀਂ ਸਕਦਾ', cantSpeak: 'ਮੈਂ ਬੋਲ ਨਹੀਂ ਸਕਦਾ',
+        listen: 'ਤੁਸੀਂ ਕੀ ਸੁਣਿਆ?', spell: 'ਸੁਣ ਕੇ ਲਿਖੋ:', matchPairs: 'ਜੋੜੇ ਬਣਾਓ', correct: 'ਸਹੀ! ਬਹੁਤ ਵਧੀਆ!',
+        completeTitle: 'ਪਾਠ ਪੂਰਾ!', accuracy: 'ਸਟੀਕਤਾ', xpEarned: 'XP ਮਿਲੇ', backDashboard: 'ਡੈਸ਼ਬੋਰਡ ਵਾਪਸ',
+        aiPractice: 'AI ਬਣਾਇਆ ਅਭਿਆਸ', offlinePractice: 'ਆਫਲਾਈਨ ਅਭਿਆਸ', normalVoice: 'ਸਧਾਰਨ', slowVoice: 'ਹੌਲਾ', takeYourTime: 'ਧਿਆਨ ਨਾਲ ਸੋਚੋ.'
+    },
+    Odia: {
+        practicePrompt: 'ଅଭ୍ୟାସ ନିର୍ଦ୍ଦେଶ', loadingLesson: 'ପାଠ ଲୋଡ୍ ହେଉଛି…', exit: 'ବାହାରକୁ', hint: 'ସୂଚନା', check: 'ଯାଞ୍ଚ',
+        next: 'ପରବର୍ତ୍ତୀ', finish: 'ପାଠ ପୂର୍ଣ୍ଣ', cantListen: 'ମୁଁ ଶୁଣିପାରୁନାହିଁ', cantSpeak: 'ମୁଁ କହିପାରୁନାହିଁ',
+        listen: 'ଆପଣ କଣ ଶୁଣିଲେ?', spell: 'ଶୁଣି ଲେଖନ୍ତୁ:', matchPairs: 'ଯୋଡ଼ା ମିଳାନ୍ତୁ', correct: 'ଠିକ୍! ଭଲ କାମ!',
+        completeTitle: 'ପାଠ ପୂର୍ଣ୍ଣ!', accuracy: 'ସଠିକତା', xpEarned: 'XP ମିଳିଲା', backDashboard: 'ଡ୍ୟାଶବୋର୍ଡକୁ ଫେରନ୍ତୁ',
+        aiPractice: 'AI ତିଆରି ଅଭ୍ୟାସ', offlinePractice: 'ଅଫଲାଇନ୍ ଅଭ୍ୟାସ', normalVoice: 'ସାଧାରଣ', slowVoice: 'ଧୀର', takeYourTime: 'ଧ୍ୟାନରେ ଭାବନ୍ତୁ।'
+    },
+    Assamese: {
+        practicePrompt: 'অভ্যাস নিৰ্দেশ', loadingLesson: 'পাঠ ল’ড হৈ আছে…', exit: 'বাহিৰ', hint: 'সংকেত', check: 'পৰীক্ষা',
+        next: 'পৰৱৰ্তী', finish: 'পাঠ সম্পূৰ্ণ', cantListen: 'মই শুনিব নোৱাৰো', cantSpeak: 'মই কথা ক’ব নোৱাৰো',
+        listen: 'আপুনি কি শুনিলে?', spell: 'শুনি লিখক:', matchPairs: 'যোৰা মিলাওক', correct: 'শুদ্ধ! ভাল হৈছে!',
+        completeTitle: 'পাঠ সম্পূৰ্ণ!', accuracy: 'সঠিকতা', xpEarned: 'XP পোৱা গেল', backDashboard: 'ডেশব’ৰ্ডলৈ উভতি যাওক',
+        aiPractice: 'AI তৈয়াৰ কৰা অভ্যাস', offlinePractice: 'অফলাইন অভ্যাস', normalVoice: 'সাধাৰণ', slowVoice: 'লাহেকৈ', takeYourTime: 'মনোযোগে চিন্তা কৰক।'
+    },
+    Urdu: {
+        practicePrompt: 'مشقی ہدایات', loadingLesson: 'سبق لوڈ ہو رہا ہے…', exit: 'باہر جائیں', hint: 'اشارہ', hideHint: 'اشارہ چھپائیں',
+        check: 'جانچیں', next: 'اگلا', finish: 'سبق مکمل کریں', cantListen: 'میں سن نہیں سکتا', cantSpeak: 'میں بول نہیں سکتا',
+        listen: 'آپ نے کیا سنا؟', spell: 'سن کر لکھیں:', matchPairs: 'جوڑیاں بنائیں', correct: 'درست! بہت خوب!',
+        completeTitle: 'سبق مکمل!', accuracy: 'درستگی', xpEarned: 'XP حاصل', backDashboard: 'ڈیش بورڈ پر واپس',
+        aiPractice: 'AI سے بنائی مشق', offlinePractice: 'آف لائن مشق', normalVoice: 'عام', slowVoice: 'آہستہ', takeYourTime: 'غور سے سوچیں۔'
+    },
+    Nepali: {
+        practicePrompt: 'अभ्यास निर्देशन', loadingLesson: 'पाठ लोड हुँदैछ…', generatingQuestions: 'प्रश्नहरू तयार हुँदैछन्…',
+        askingAI: 'पाठका प्रश्नहरू तयार गरिँदैछन्…', exit: 'बाहिरिनुहोस्', hint: 'सङ्केत', hideHint: 'सङ्केत लुकाउनुहोस्',
+        check: 'जाँच गर्नुहोस्', next: 'अर्को', finish: 'पाठ समाप्त गर्नुहोस्', cantListen: 'म सुन्न सक्दिन', cantSpeak: 'म बोल्न सक्दिन',
+        listen: 'तपाईंले के सुन्नुभयो?', spell: 'सुनेर लेख्नुहोस्:', matchPairs: 'जोडा मिलाउनुहोस्', correct: 'सही! राम्रो काम!',
+        completeTitle: 'पाठ पूरा भयो!', accuracy: 'सटीकता', xpEarned: 'XP प्राप्त', backDashboard: 'ड्यासबोर्डमा फर्कनुहोस्',
+        aiPractice: 'AI द्वारा तयार अभ्यास', offlinePractice: 'अफलाइन अभ्यास', normalVoice: 'सामान्य', slowVoice: 'ढिलो',
+        takeYourTime: 'ध्यानपूर्वक सोच्नुहोस्।', showMeaning: 'अर्थ हेर्न प्रश्नमा ट्याप गर्नुहोस्',
+        hideMeaning: 'अर्थ लुकाउन फेरि ट्याप गर्नुहोस्', noMeaning: 'यो प्रश्नका लागि थप अर्थ उपलब्ध छैन।'
+    }
+};
+
 const audienceLanguage = normalizeLanguageName(course?.speakerLanguage || 'English');
 const lessonCopy = LESSON_COPY[audienceLanguage] || LESSON_COPY.English;
 document.documentElement.lang = audienceData.languageCodes[audienceLanguage] || 'en';
 
 function lessonText(key, values = {}) {
-    let text = lessonCopy[key] || LESSON_COPY.English[key] || key;
+    let text = LESSON_COPY_EXTENSIONS[audienceLanguage]?.[key] || lessonCopy[key] || LESSON_COPY.English[key] || key;
     for (const [name, value] of Object.entries(values)) {
         text = text.replaceAll(`{${name}}`, String(value));
     }
@@ -722,7 +826,7 @@ function getChoiceDisplayLabel(value, question, language) {
     if (question) {
         const translationMap = question.translationMap || {};
         const translation = translationMap[rawValue] || translationMap[rawValue.toLowerCase()];
-        if (translation) return localizeEnglishMeaning(translation);
+        if (translation) return String(translation).trim();
     }
     const known = COMMON_ENGLISH_TRANSLATIONS[normalizedLanguage]?.[rawValue] || COMMON_ENGLISH_TRANSLATIONS[normalizedLanguage]?.[rawValue.toLowerCase()];
     if (known) return localizeEnglishMeaning(known);
@@ -2405,10 +2509,10 @@ if (!course || !lesson) {
             function getTapRevealMeaning(question) {
                 if (!question || typeof question !== 'object') return '';
                 const candidates = [
+                    question.audienceMeaning,
+                    question.meaning,
                     question.translation,
                     question.english,
-                    question.meaning,
-                    question.audienceMeaning,
                     question.explanation
                 ];
                 const meaning = candidates.find(value => typeof value === 'string' && value.trim());
@@ -2606,14 +2710,57 @@ if (!course || !lesson) {
                 saveProfile(profile);
 
                 if (isCombineJump) {
-                    const nextSec = jumpTargetSection + 1;
                     const passed  = canEnableFinish();
-                    try { sessionStorage.setItem('MusalingoJumpState', JSON.stringify({courseId:course.id,section:nextSec,unit:1,passed,at:Date.now()})); } catch(e){}
+                    const targetSection = jumpScope === 'unit' ? jumpTargetSection : jumpTargetSection + 1;
+                    const targetUnit = jumpScope === 'unit' ? jumpTargetUnit : 1;
+                    const targetSectionIndex = targetSection - 1;
+                    const targetUnitIndex = targetUnit - 1;
+
+                    if (passed) {
+                        let skippedCount = 0;
+                        for (const candidate of course.lessons) {
+                            if (candidate.isJump) continue;
+                            const candidateSection = candidate.sectionIndex ?? 0;
+                            const candidateUnit = candidate.displayUnitIndex
+                                ?? candidate.unitIndex
+                                ?? 0;
+                            const isBeforeTarget = candidateSection < targetSectionIndex
+                                || (candidateSection === targetSectionIndex && candidateUnit < targetUnitIndex);
+                            if (isBeforeTarget && !candidate.completed) {
+                                candidate.completed = true;
+                                candidate.skipped = true;
+                                skippedCount++;
+                            }
+                        }
+                        if (skippedCount > 0) {
+                            const completedCount = course.lessons.filter(candidate =>
+                                candidate.completed || candidate.skipped
+                            ).length;
+                            course.progress = course.lessons.length
+                                ? Math.min(100, Math.round((completedCount / course.lessons.length) * 100))
+                                : 0;
+                        }
+                        saveProfile(profile);
+                    }
+
+                    try {
+                        sessionStorage.setItem('MusalingoJumpState', JSON.stringify({
+                            courseId: course.id,
+                            section: targetSection,
+                            unit: targetUnit,
+                            passed,
+                            at: Date.now()
+                        }));
+                    } catch (e) {}
                     if (backDashboardLink) {
                         backDashboardLink.href = passed
-                            ? 'dashboard.html?courseId='+encodeURIComponent(course.id)+'&section='+nextSec+'&unit=1'
+                            ? 'dashboard.html?courseId='+encodeURIComponent(course.id)+'&section='+targetSection+'&unit='+targetUnit
                             : 'dashboard.html?courseId='+encodeURIComponent(course.id)+'&section='+jumpTargetSection;
-                        backDashboardLink.textContent = passed ? 'Start Section '+nextSec+' ->' : 'Back to dashboard';
+                        backDashboardLink.textContent = passed
+                            ? (jumpScope === 'unit'
+                                ? 'Start Unit '+targetUnit+' ->'
+                                : 'Start Section '+targetSection+' ->')
+                            : 'Back to dashboard';
                     }
                 }
 

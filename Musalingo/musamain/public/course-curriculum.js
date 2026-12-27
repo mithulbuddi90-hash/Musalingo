@@ -302,7 +302,7 @@ window.MUSALINGO_CURRICULUM = (() => {
             [{ topic: 'Debate basics' }, { topic: 'Agree and disagree' }, { topic: 'Problem solving' }, { topic: 'Summarizing' }]
         ],
         spanish: [
-            [{ topic: 'Portuguese basics' }, { topic: 'Greetings' }, { topic: 'Daily phrases' }, { topic: 'Numbers and time' }, { topic: 'Travel phrases' }],
+            [{ topic: 'Spanish basics' }, { topic: 'Greetings' }, { topic: 'Daily phrases' }, { topic: 'Numbers and time' }, { topic: 'Travel phrases' }],
             [{ topic: 'Food and ordering' }, { topic: 'Getting around' }, { topic: 'Shopping' }, { topic: 'Daily routine' }],
             [{ topic: 'Making plans' }, { topic: 'At the hotel' }, { topic: 'Weather and seasons' }, { topic: 'Family and friends' }],
             [{ topic: 'Past events' }, { topic: 'Future plans' }, { topic: 'Emotions' }, { topic: 'Opinions' }],
@@ -575,6 +575,19 @@ window.MUSALINGO_CURRICULUM = (() => {
         math: mathUnits,
         music: musicUnits
     };
+
+    const basicsUnitTopics = ['Essential words', 'Numbers and time', 'Useful questions', 'Everyday phrases'];
+    Object.entries(unitData).forEach(([courseId, sections]) => {
+        if (['chess', 'math', 'music'].includes(courseId) || !Array.isArray(sections)) return;
+        const firstTopic = sections[0]?.[0]?.topic || '';
+        if (!/\bbasics\b/i.test(firstTopic)) return;
+
+        sections[0] = sections[0].map((unit, index) => (
+            index === 0
+                ? unit
+                : { ...unit, topic: basicsUnitTopics[(index - 1) % basicsUnitTopics.length] }
+        ));
+    });
 
     // ============================================================
     //  COURSE METADATA
@@ -937,7 +950,9 @@ window.MUSALINGO_CURRICULUM = (() => {
         const lessons = lessonDefinitions.map(lesson => {
             const previous = saved.find(item => item && item.id === lesson.id);
             seen.add(lesson.id);
-            return previous ? { ...lesson, ...previous } : { ...lesson, completed: false };
+            return previous
+                ? { ...lesson, completed: !!previous.completed, skipped: !!previous.skipped }
+                : { ...lesson, completed: false };
         });
 
         // Only carry over saved lessons that match the NEW id format
@@ -1017,8 +1032,8 @@ window.MUSALINGO_CURRICULUM = (() => {
         if (kind === 'sounds') return '🔊';
         if (kind === 'letters') return '🔤';
 
-        if (index === 0) return '✦';
-        return courses[courseId]?.icon || '★';
+        if (courseId === 'music') return courses[courseId]?.icon || '★';
+        return '★';
     }
 
     // ============================================================
