@@ -26,6 +26,126 @@ const catalogGroups = [
         .map(name => ({ audience: `For ${name} speakers`, courseIds: [...INDIAN_LANGUAGE_IDS] }))
 ];
 
+function buildCatalogGroups(courses, rawGroups = catalogGroups) {
+    const known = ids => (Array.isArray(ids) ? ids : []).filter(id => {
+        if (courses[id]) return true;
+        console.warn(`[Musalingo] Catalog lists "${id}" but no course data exists for it; hiding it.`);
+        return false;
+    });
+    if (Array.isArray(rawGroups) && rawGroups.length) {
+        return rawGroups
+            .map(group => ({ ...group, courseIds: known(group.courseIds) }))
+            .filter(group => group.courseIds.length);
+    }
+
+    const skills = ['chess', 'math', 'music'].filter(id => courses[id]);
+    const languages = Object.keys(courses).filter(id => !skills.includes(id) && id !== 'intermediate-english');
+    return [
+        { audience: 'For English speakers', courseIds: languages },
+        { audience: 'Special skill paths', courseIds: skills }
+    ].filter(group => group.courseIds.length);
+}
+
+function buildCourseCatalog(groups, courses) {
+    return (Array.isArray(groups) ? groups : [])
+        .map(group => ({
+            audience: group.audience,
+            speakerLanguage: group.audience.replace(/^For\s+/, '').replace(/\s+speakers?$/i, '').trim(),
+            courses: (Array.isArray(group.courseIds) ? group.courseIds : [])
+                .map(id => courses[id])
+                .filter(Boolean)
+        }))
+        .filter(group => group.courses.length > 0);
+}
+
+function filterCourseCatalogGroups(groups, searchTerm) {
+    const term = String(searchTerm || '').trim().toLocaleLowerCase();
+    return groups
+        .map(group => ({
+            ...group,
+            courses: group.courses.filter(course => {
+                if (!term) return true;
+                return [
+                    course.name,
+                    course.description,
+                    course.id,
+                    group.audience,
+                    group.speakerLanguage
+                ].some(value => String(value || '').toLocaleLowerCase().includes(term));
+            })
+        }))
+        .filter(group => group.courses.length > 0);
+}
+
+function initCatalogPicker(groups, onChange = () => {}) {
+    const filterTabs = document.getElementById('filterTabs');
+    const audienceToggle = document.getElementById('audienceToggle');
+    const activeAudienceLabel = document.getElementById('activeAudienceLabel');
+    const toggleLabel = audienceToggle?.querySelector('.audience-toggle-label');
+    if (!filterTabs || !audienceToggle || !activeAudienceLabel || !toggleLabel) {
+        throw new Error('[audience] Catalog audience picker elements are missing.');
+    }
+
+    let activeFilter = 'all';
+    let audiencePickerOpen = false;
+
+    function render() {
+        const tabs = [
+            { id: 'all', label: 'All audiences' },
+            ...groups.map((group, index) => ({ id: String(index), label: group.audience }))
+        ];
+        activeAudienceLabel.textContent = tabs.find(tab => tab.id === activeFilter)?.label || tabs[0].label;
+        filterTabs.hidden = !audiencePickerOpen;
+        audienceToggle.setAttribute('aria-expanded', String(audiencePickerOpen));
+        toggleLabel.textContent = audiencePickerOpen ? 'Hide audiences' : 'Show audiences';
+        filterTabs.innerHTML = tabs.map(tab => `
+            <button class="filter-tab ${activeFilter === tab.id ? 'active' : ''}"
+                    type="button" data-filter="${tab.id}"
+                    aria-pressed="${activeFilter === tab.id}">
+                ${tab.label}
+            </button>
+        `).join('');
+
+        filterTabs.querySelectorAll('.filter-tab').forEach(button => {
+            button.addEventListener('click', () => {
+                activeFilter = button.dataset.filter;
+                audiencePickerOpen = false;
+                render();
+                onChange();
+                audienceToggle.focus();
+                if (typeof SFX !== 'undefined') SFX.click();
+            });
+        });
+    }
+
+    audienceToggle.addEventListener('click', () => {
+        audiencePickerOpen = !audiencePickerOpen;
+        render();
+        if (typeof SFX !== 'undefined') SFX.click();
+    });
+
+    filterTabs.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && audiencePickerOpen) {
+            audiencePickerOpen = false;
+            render();
+            audienceToggle.focus();
+        }
+    });
+
+    render();
+    return {
+        getActiveGroups() {
+            return activeFilter === 'all' ? groups : [groups[Number(activeFilter)]].filter(Boolean);
+        },
+        showAll() {
+            if (activeFilter === 'all') return false;
+            activeFilter = 'all';
+            render();
+            return true;
+        }
+    };
+}
+
 window.MusalingoAudience = {
     languageCodes: {
         English: 'en',
@@ -98,5 +218,9 @@ window.MusalingoAudience = {
         Urdu: { default: 'غور سے سوچیں۔', 'multiple-choice': 'اس موضوع کے الفاظ کی مشق کریں۔', listen: 'سن کر درست لفظ چُنیں۔', spell: 'سن کر لفظ لکھیں۔', speak: 'جملہ زور سے بولیں۔', 'match-pairs': 'الفاظ کو ان کے معنی سے ملائیں۔' },
         Nepali: { default: 'ध्यानपूर्वक सोच्नुहोस्।', 'multiple-choice': 'यो विषयका शब्दहरूको अभ्यास गर्नुहोस्।', listen: 'सुनेर सही शब्द छान्नुहोस्।', spell: 'सुनेर शब्द लेख्नुहोस्।', speak: 'वाक्य ठूलो आवाजमा भन्नुहोस्।', 'match-pairs': 'शब्दलाई यसको अर्थसँग जोड्नुहोस्।' }
     },
-    catalogGroups
+    catalogGroups,
+    buildCatalogGroups,
+    buildCourseCatalog,
+    filterCourseCatalogGroups,
+    initCatalogPicker
 };

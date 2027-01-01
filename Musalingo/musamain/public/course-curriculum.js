@@ -3,7 +3,49 @@ window.MUSALINGO_CURRICULUM = (() => {
     // English-only fallback instead of crashing every page that needs the curriculum.
     const audience = window.MusalingoAudience || (() => {
         console.error('[Musalingo] audience.js did not load; using the built-in English-only fallback. Check that audience.js is included before course-curriculum.js.');
-        const fallback = { languageCodes: { English: 'en' }, languageNames: {}, translations: {}, hints: {}, catalogGroups: null, isFallback: true };
+        const fallback = {
+            languageCodes: { English: 'en' },
+            languageNames: {},
+            translations: {},
+            hints: {},
+            catalogGroups: null,
+            isFallback: true,
+            buildCatalogGroups(courses) {
+                const skills = ['chess', 'math', 'music'].filter(id => courses[id]);
+                const languages = Object.keys(courses).filter(id => !skills.includes(id) && id !== 'intermediate-english');
+                return [
+                    { audience: 'For English speakers', courseIds: languages },
+                    { audience: 'Special skill paths', courseIds: skills }
+                ].filter(group => group.courseIds.length);
+            },
+            buildCourseCatalog(groups, courses) {
+                return (Array.isArray(groups) ? groups : []).map(group => ({
+                    audience: group.audience,
+                    speakerLanguage: group.audience.replace(/^For\s+/, '').replace(/\s+speakers?$/i, '').trim(),
+                    courses: group.courseIds.map(id => courses[id]).filter(Boolean)
+                })).filter(group => group.courses.length);
+            },
+            filterCourseCatalogGroups(groups, searchTerm) {
+                const term = String(searchTerm || '').trim().toLocaleLowerCase();
+                return groups.map(group => ({
+                    ...group,
+                    courses: group.courses.filter(course => !term || [
+                        course.name,
+                        course.description,
+                        course.id,
+                        group.audience,
+                        group.speakerLanguage
+                    ].some(value => String(value || '').toLocaleLowerCase().includes(term)))
+                })).filter(group => group.courses.length);
+            },
+            initCatalogPicker(groups) {
+                document.querySelector('.audience-picker')?.remove();
+                return {
+                    getActiveGroups: () => groups,
+                    showAll: () => false
+                };
+            }
+        };
         window.MusalingoAudience = fallback;
         return fallback;
     })();
@@ -719,29 +761,7 @@ window.MUSALINGO_CURRICULUM = (() => {
         }).filter(Boolean)
     );
 
-    // ============================================================
-    //  CATALOG GROUPS
-    // ============================================================
-    function buildCatalogGroups(rawGroups) {
-        const known = (ids) => (Array.isArray(ids) ? ids : []).filter(id => {
-            if (courses[id]) return true;
-            console.warn(`[Musalingo] Catalog lists "${id}" but no course data exists for it; hiding it.`);
-            return false;
-        });
-        if (Array.isArray(rawGroups) && rawGroups.length) {
-            return rawGroups
-                .map(group => ({ ...group, courseIds: known(group.courseIds) }))
-                .filter(group => group.courseIds.length);
-        }
-        // No audience data: show every course in a single English-speaker group.
-        const skills = ['chess', 'math', 'music'].filter(id => courses[id]);
-        const languages = Object.keys(courses).filter(id => !skills.includes(id) && id !== 'intermediate-english');
-        return [
-            { audience: 'For English speakers', courseIds: languages },
-            { audience: 'Special skill paths', courseIds: skills }
-        ].filter(group => group.courseIds.length);
-    }
-    const catalogGroups = buildCatalogGroups(audience.catalogGroups);
+    const catalogGroups = audience.buildCatalogGroups(courses, audience.catalogGroups);
     if (audience.isFallback) audience.catalogGroups = catalogGroups;
 
     // ============================================================

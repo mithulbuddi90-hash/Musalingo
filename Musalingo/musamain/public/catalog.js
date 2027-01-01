@@ -36,15 +36,8 @@
             Object.values(curriculum.courses).map(course => [course.id, course.icon || '📘'])
         );
 
-        const courseCatalog = (Array.isArray(curriculum.catalogGroups) ? curriculum.catalogGroups : [])
-            .map(group => ({
-                audience: group.audience,
-                speakerLanguage: group.audience.replace(/^For\s+/, '').replace(/\s+speakers?$/i, '').trim(),
-                courses: (Array.isArray(group.courseIds) ? group.courseIds : [])
-                    .map(id => curriculum.courses[id])
-                    .filter(Boolean)
-            }))
-            .filter(group => group.courses.length > 0);
+        const audience = window.MusalingoAudience;
+        const courseCatalog = audience.buildCourseCatalog(curriculum.catalogGroups, curriculum.courses);
 
         // ---------- PROFILE ----------
         function createDefaultProfile() {
@@ -107,58 +100,7 @@
             return course;
         }
 
-        // ---------- FILTER TABS ----------
-        let activeFilter = 'all';
-        let audiencePickerOpen = false;
-        const filterTabs = document.getElementById('filterTabs');
-        const audienceToggle = document.getElementById('audienceToggle');
-        const activeAudienceLabel = document.getElementById('activeAudienceLabel');
         const courseSearch = document.getElementById('courseSearch');
-
-        function renderFilterTabs() {
-            const tabs = [
-                { id: 'all', label: 'All audiences' },
-                ...courseCatalog.map((g, i) => ({ id: String(i), label: g.audience }))
-            ];
-            activeAudienceLabel.textContent = tabs.find(tab => tab.id === activeFilter)?.label || tabs[0].label;
-            filterTabs.hidden = !audiencePickerOpen;
-            audienceToggle.setAttribute('aria-expanded', String(audiencePickerOpen));
-            audienceToggle.querySelector('.audience-toggle-label').textContent = audiencePickerOpen
-                ? 'Hide audiences'
-                : 'Show audiences';
-            filterTabs.innerHTML = tabs.map(t => `
-                <button class="filter-tab ${activeFilter === t.id ? 'active' : ''}"
-                        type="button" data-filter="${t.id}"
-                        aria-pressed="${activeFilter === t.id}">
-                    ${t.label}
-                </button>
-            `).join('');
-
-            filterTabs.querySelectorAll('.filter-tab').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    activeFilter = btn.dataset.filter;
-                    audiencePickerOpen = false;
-                    renderFilterTabs();
-                    renderCatalog();
-                    audienceToggle.focus();
-                    if (typeof SFX !== 'undefined') SFX.click();
-                });
-            });
-        }
-
-        audienceToggle.addEventListener('click', () => {
-            audiencePickerOpen = !audiencePickerOpen;
-            renderFilterTabs();
-            if (typeof SFX !== 'undefined') SFX.click();
-        });
-
-        filterTabs.addEventListener('keydown', event => {
-            if (event.key === 'Escape' && audiencePickerOpen) {
-                audiencePickerOpen = false;
-                renderFilterTabs();
-                audienceToggle.focus();
-            }
-        });
 
         // ---------- COURSE CARD ----------
         // ── REAL LEARNER COUNT (fetches from Firestore) ──
@@ -224,27 +166,13 @@
 
         // ---------- RENDER CATALOG ----------
         function renderCatalog() {
-            const searchTerm = courseSearch.value.trim().toLocaleLowerCase();
-            const groups = (activeFilter === 'all'
-                ? courseCatalog
-                : [courseCatalog[Number(activeFilter)]].filter(Boolean))
-                .map(group => ({
-                    ...group,
-                    courses: group.courses.filter(course => {
-                        if (!searchTerm) return true;
-                        return [
-                            course.name,
-                            course.description,
-                            course.id,
-                            group.audience,
-                            group.speakerLanguage
-                        ].some(value => String(value || '').toLocaleLowerCase().includes(searchTerm));
-                    })
-                }))
-                .filter(group => group.courses.length > 0);
+            const groups = audience.filterCourseCatalogGroups(
+                audiencePicker.getActiveGroups(),
+                courseSearch.value
+            );
 
             if (!groups.length) {
-                if (searchTerm) {
+                if (courseSearch.value.trim()) {
                     const empty = document.createElement('div');
                     empty.className = 'empty-state';
 
@@ -279,11 +207,10 @@
             });
         }
 
+        const audiencePicker = audience.initCatalogPicker(courseCatalog, renderCatalog);
+
         courseSearch.addEventListener('input', () => {
-            if (courseSearch.value.trim() && activeFilter !== 'all') {
-                activeFilter = 'all';
-                renderFilterTabs();
-            }
+            if (courseSearch.value.trim()) audiencePicker.showAll();
             renderCatalog();
         });
 
@@ -337,7 +264,6 @@
         }
 
         // ---------- BOOT ----------
-        renderFilterTabs();
         renderCatalog(); // Render immediately with "Be the first learner!"
         fetchRealLearnerCounts(); // Fetch real numbers in the background and re-render
 
