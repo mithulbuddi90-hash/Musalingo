@@ -113,6 +113,7 @@
         const filterTabs = document.getElementById('filterTabs');
         const audienceToggle = document.getElementById('audienceToggle');
         const activeAudienceLabel = document.getElementById('activeAudienceLabel');
+        const courseSearch = document.getElementById('courseSearch');
 
         function renderFilterTabs() {
             const tabs = [
@@ -223,11 +224,42 @@
 
         // ---------- RENDER CATALOG ----------
         function renderCatalog() {
-            const groups = activeFilter === 'all'
+            const searchTerm = courseSearch.value.trim().toLocaleLowerCase();
+            const groups = (activeFilter === 'all'
                 ? courseCatalog
-                : [courseCatalog[Number(activeFilter)]].filter(Boolean);
+                : [courseCatalog[Number(activeFilter)]].filter(Boolean))
+                .map(group => ({
+                    ...group,
+                    courses: group.courses.filter(course => {
+                        if (!searchTerm) return true;
+                        return [
+                            course.name,
+                            course.description,
+                            course.id,
+                            group.audience,
+                            group.speakerLanguage
+                        ].some(value => String(value || '').toLocaleLowerCase().includes(searchTerm));
+                    })
+                }))
+                .filter(group => group.courses.length > 0);
 
             if (!groups.length) {
+                if (searchTerm) {
+                    const empty = document.createElement('div');
+                    empty.className = 'empty-state';
+
+                    const message = document.createElement('p');
+                    message.textContent = `No results found for "${courseSearch.value.trim()}".`;
+                    empty.append(message);
+
+                    const requestLink = document.createElement('a');
+                    requestLink.className = 'request-course-btn';
+                    requestLink.href = `forms.html?course=${encodeURIComponent(courseSearch.value.trim())}`;
+                    requestLink.textContent = 'Request this course addition';
+                    empty.append(requestLink);
+                    contentArea.replaceChildren(empty);
+                    return;
+                }
                 contentArea.innerHTML = `<div class="empty-state">No courses available right now.</div>`;
                 return;
             }
@@ -246,6 +278,14 @@
                 });
             });
         }
+
+        courseSearch.addEventListener('input', () => {
+            if (courseSearch.value.trim() && activeFilter !== 'all') {
+                activeFilter = 'all';
+                renderFilterTabs();
+            }
+            renderCatalog();
+        });
 
         // ---------- INTERVIEW ----------
         const interviewBackdrop = document.getElementById('interviewBackdrop');

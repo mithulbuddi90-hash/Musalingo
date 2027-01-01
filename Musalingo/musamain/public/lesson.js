@@ -1,4 +1,9 @@
 import { Chess } from '/vendor/chess/chess.js';
+import {
+    applyChessPuzzleResult,
+    ensureChessRatings,
+    puzzleDifficultyForRating
+} from './chess-rating.js';
 
 const audienceData = window.MusalingoAudience || {
     languageCodes: { English: 'en', Spanish: 'es', French: 'fr', Japanese: 'ja', Hindi: 'hi' },
@@ -28,6 +33,23 @@ const savedTheme = (() => {
         return v && typeof v === 'object' ? v : {};
     } catch { return {}; }
 })();
+const CEFR_LEVELS = {
+    A1: 'Beginner',
+    A2: 'Elementary',
+    B1: 'Intermediate',
+    B2: 'Upper Intermediate',
+    C1: 'Advanced',
+    C2: 'Mastery'
+};
+function getSavedCefrLevel() {
+    try {
+        const saved = localStorage.getItem('MusalingoCEFRLevel');
+        return Object.prototype.hasOwnProperty.call(CEFR_LEVELS, saved) ? saved : 'A1';
+    } catch (error) {
+        console.warn('[lesson] Could not read saved CEFR level; using A1.', error);
+        return 'A1';
+    }
+}
 document.body.classList.toggle('dark-mode', savedTheme.theme === 'dark');
 
 // ---------- URL PARAMS ----------
@@ -146,6 +168,7 @@ async function fetchAIQuestions(topic, language, count = 10, level = 1, learning
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 topic, language, audienceLanguage, count, level, unitIndex,
+                cefrLevel: getSavedCefrLevel(),
                 noNonsense: savedTheme.noNonsense === true,
                 reason: learningProfile?.reason || 'curiosity',
                 goal: learningProfile?.goal || 'confidence',
@@ -292,6 +315,13 @@ function updateHeartRefill(now = Date.now()) {
 
 const course = profile?.courses?.find((c) => c && c.id === courseId);
 const lesson = course?.lessons?.find((l) => l && l.id === lessonId) || course?.lessons?.[0];
+const chessRatings = course?.id === 'chess' ? ensureChessRatings(profile) : null;
+const questionLevel = chessRatings
+    ? puzzleDifficultyForRating(chessRatings.puzzle, level)
+    : level;
+const chessPuzzleAttemptId = globalThis.crypto?.randomUUID?.()
+    || `chess-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+if (chessRatings) saveProfile(profile);
 
 const lessonTitle = document.getElementById('lessonTitle');
 const lessonSubtitle = document.getElementById('lessonSubtitle');
@@ -313,6 +343,8 @@ const hintBtn = document.getElementById('hintBtn');
 const hintMessage = document.getElementById('hintMessage');
 const completionPanel = document.getElementById('completionPanel');
 const completionAccuracy = document.getElementById('completionAccuracy');
+const completionChessRatingStat = document.getElementById('completionChessRatingStat');
+const completionChessRating = document.getElementById('completionChessRating');
 const completionXp = document.getElementById('completionXp');
 const completionHearts = document.getElementById('completionHearts');
 const completionSubtitle = document.getElementById('completionSubtitle');
@@ -983,7 +1015,7 @@ if (!course || !lesson) {
                         lesson.title || course.name,
                         selectedLanguage,
                         questionCount,
-                        level,
+                        questionLevel,
                         course.learningProfile,
                         lesson.unitIndex ?? null,
                         audienceLanguage,
@@ -2662,6 +2694,13 @@ if (!course || !lesson) {
                 const accuracy = attemptedCount
                     ? Math.round((results.filter((result) => result === true).length / attemptedCount) * 100)
                     : 100;
+                const chessPuzzleRatingResult = course?.id === 'chess' && attemptedCount > 0
+                    ? applyChessPuzzleResult(profile, {
+                        attemptId: chessPuzzleAttemptId,
+                        level: questionLevel,
+                        accuracy
+                    })
+                    : null;
 
                 const xpBeforeLesson = Number(profile.xp) || 0;
                 if (!savedTheme.noGamification) profile.xp = xpBeforeLesson + rewardXp;
@@ -2841,6 +2880,10 @@ if (!course || !lesson) {
                 }
 
                 completionAccuracy.textContent = accuracy + '%';
+                if (completionChessRatingStat && completionChessRating && chessPuzzleRatingResult) {
+                    completionChessRatingStat.hidden = false;
+                    completionChessRating.textContent = `${chessPuzzleRatingResult.rating} (${chessPuzzleRatingResult.delta >= 0 ? '+' : ''}${chessPuzzleRatingResult.delta})`;
+                }
                 completionXp.textContent = '+' + totalXp + (accuracy === 100 && !isReview && !isCombineJump ? ' (perfect!)' : '');
                 completionHearts.textContent = `❤️ ${profile.hearts}`;
                 completionSubtitle.textContent = savedTheme.noGamification

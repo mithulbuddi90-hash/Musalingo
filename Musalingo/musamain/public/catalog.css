@@ -141,6 +141,46 @@
             max-width: 640px;
         }
 
+        /* ---------- COURSE SEARCH ---------- */
+        .course-search {
+            display: grid;
+            gap: 8px;
+            max-width: 520px;
+            margin-bottom: 22px;
+        }
+
+        .course-search label {
+            color: var(--text-strong);
+            font-size: 0.9rem;
+            font-weight: 850;
+        }
+
+        .course-search input {
+            width: 100%;
+            min-height: 48px;
+            padding: 11px 14px;
+            border: 2px solid var(--border);
+            border-radius: 14px;
+            background: var(--card);
+            color: var(--text);
+            font: inherit;
+        }
+
+        .course-search input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .request-course-btn {
+            display: inline-block;
+            margin-top: 14px;
+            padding: 11px 18px;
+            border-radius: 999px;
+            background: var(--accent);
+            color: #fff !important;
+            text-decoration: none;
+        }
+
         /* ---------- AUDIENCE FILTER ---------- */
         .audience-picker {
             margin-bottom: 28px;

@@ -118,6 +118,25 @@ body.coach-open .coach-orb-wrap {
     font: 800 0.95rem/1 inherit;
 }
 
+.coach-head .coach-page-link {
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 34px;
+    height: 34px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    color: var(--blue);
+    font-size: 1rem;
+    font-weight: 900;
+    line-height: 1;
+    text-decoration: none;
+}
+
+.coach-head .coach-page-link:hover {
+    border-color: var(--blue);
+}
+
 .coach-head .icon-btn {
     width: 38px;
     padding: 0;

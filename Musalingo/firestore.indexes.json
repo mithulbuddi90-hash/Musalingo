@@ -21,6 +21,15 @@
       "queryScope": "COLLECTION",
       "fields": [
         { "fieldPath": "duolingo.leagueTier", "order": "ASCENDING" },
+        { "fieldPath": "duolingo.cohortId", "order": "ASCENDING" },
+        { "fieldPath": "duolingo.weeklyXp", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "users",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "duolingo.leagueTier", "order": "ASCENDING" },
         { "fieldPath": "duolingo.weeklyXp", "order": "DESCENDING" }
       ]
     }

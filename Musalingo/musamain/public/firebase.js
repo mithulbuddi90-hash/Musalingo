@@ -50,6 +50,11 @@ import {
     arrayRemove,
     writeBatch
 } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js';
+import {
+    getFunctions,
+    httpsCallable
+} from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-functions.js';
+import { applyChessMatchResult } from './chess-rating.js';
 
 /* ============================================================
    FIREBASE CONFIG — fetched from backend at runtime.
@@ -81,6 +86,7 @@ if (!firebaseConfig || !firebaseConfig.apiKey || !firebaseConfig.projectId) {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
+const functions = getFunctions(app, 'us-central1');
 
 export const MUSALINGO_KEYS = {
     guest: 'MusalingoGuest',
@@ -227,13 +233,14 @@ function latestActivityDate(profile) {
         .at(-1) || null;
 }
 
-function createChessRewardUpdate(profile, gameId, xpReward, awardXp, updateStreak, today) {
+function createChessRewardUpdate(profile, gameId, xpReward, awardXp, updateStreak, today, outcome, opponentRating) {
     const rewardedGames = Array.isArray(profile.chessRewardedGameIds)
         ? profile.chessRewardedGameIds.filter((id) => typeof id === 'string')
         : [];
     if (rewardedGames.includes(gameId)) return { alreadyRewarded: true, profile };
 
     const updated = { ...profile };
+    const ratingChange = applyChessMatchResult(updated, { gameId, outcome, opponentRating });
     updated.streakFreezes = Math.min(3, Math.max(0, Math.floor(Number(updated.streakFreezes) || 0)));
     updated.streakFreezeDates = Array.isArray(updated.streakFreezeDates)
         ? updated.streakFreezeDates.filter((date) => typeof date === 'string')
@@ -299,6 +306,8 @@ function createChessRewardUpdate(profile, gameId, xpReward, awardXp, updateStrea
         alreadyRewarded: false,
         profile: updated,
         xpEarned: awardXp ? xpReward : 0,
+        matchRating: ratingChange.rating,
+        matchRatingDelta: ratingChange.delta,
         streakAdvanced,
         streak: Math.max(0, Math.floor(Number(updated.streak) || 0)),
         streakPaused: streakWasPaused,
@@ -306,19 +315,23 @@ function createChessRewardUpdate(profile, gameId, xpReward, awardXp, updateStrea
     };
 }
 
-export async function awardChessMatchReward({ gameId, outcome, awardXp = true, updateStreak = true }) {
+export async function awardChessMatchReward({ gameId, outcome, awardXp = true, updateStreak = true, opponentRating = 1000 }) {
     if (!gameId || !['won', 'drawn', 'lost'].includes(outcome)) {
         throw new Error('A match ID and valid chess result are required to award match rewards.');
+    }
+    if (!Number.isFinite(Number(opponentRating))) {
+        throw new Error('A valid opponent rating is required to update the chess Match rating.');
     }
 
     const rewardId = String(gameId);
     const rewardXp = { won: 50, drawn: 40, lost: 30 }[outcome];
+    const normalizedOpponentRating = Math.max(100, Math.min(4000, Math.round(Number(opponentRating))));
     const today = getLocalDateKey();
     const localProfile = loadLocalProfile();
     const currentUser = auth.currentUser;
 
     if (!currentUser || isGuestMode()) {
-        const result = createChessRewardUpdate(localProfile, rewardId, rewardXp, awardXp, updateStreak, today);
+        const result = createChessRewardUpdate(localProfile, rewardId, rewardXp, awardXp, updateStreak, today, outcome, normalizedOpponentRating);
         if (!result.alreadyRewarded) saveLocalProfile(result.profile);
         return result;
     }
@@ -353,7 +366,7 @@ export async function awardChessMatchReward({ gameId, outcome, awardXp = true, u
             ...(Array.isArray(localProfile.lessonDates) ? localProfile.lessonDates : [])
         ])];
 
-        const update = createChessRewardUpdate(baseProfile, rewardId, rewardXp, awardXp, updateStreak, today);
+        const update = createChessRewardUpdate(baseProfile, rewardId, rewardXp, awardXp, updateStreak, today, outcome, normalizedOpponentRating);
         if (update.alreadyRewarded) return update;
 
         transaction.set(profileRef, {
@@ -368,6 +381,8 @@ export async function awardChessMatchReward({ gameId, outcome, awardXp = true, u
             dailyQuestDate: update.profile.dailyQuestDate || null,
             dailyQuestProgress: update.profile.dailyQuestProgress || null,
             chessRewardedGameIds: update.profile.chessRewardedGameIds,
+            chessRatings: update.profile.chessRatings,
+            chessMatchRatedGameIds: update.profile.chessMatchRatedGameIds,
             updatedAt: serverTimestamp()
         }, { merge: true });
 
@@ -1293,45 +1308,34 @@ export async function loadUserState(uid) {
     };
 }
 
-function dateKeyInUtc(date = new Date()) {
-    return date.toISOString().slice(0, 10);
-}
-
-function previousUtcDateKey(dateKey) {
-    const date = new Date(`${dateKey}T00:00:00Z`);
-    date.setUTCDate(date.getUTCDate() - 1);
-    return date.toISOString().slice(0, 10);
-}
-
 export async function awardLessonXp({ xp = 10, exercise = false } = {}) {
     const user = auth.currentUser;
     if (!user) throw new Error('[firebase] A signed-in user is required');
     const amount = Math.max(0, Math.floor(Number(xp) || 0));
-    const ref = doc(db, 'users', user.uid);
-    return runTransaction(db, async (transaction) => {
-        const snap = await transaction.get(ref);
-        const data = snap.exists() ? snap.data() : {};
-        const duolingo = data.duolingo || {};
-        const today = dateKeyInUtc();
-        const lastActive = typeof duolingo.lastActiveDate === 'string' ? duolingo.lastActiveDate : null;
-        let streak = Math.max(0, Math.floor(Number(duolingo.streakCount) || 0));
-        if (lastActive !== today) {
-            streak = lastActive === previousUtcDateKey(today) ? streak + 1 : 1;
-        }
-        transaction.set(ref, {
-            duolingo: {
-                ...duolingo,
-                totalXp: Math.max(0, Math.floor(Number(duolingo.totalXp) || 0)) + amount,
-                weeklyXp: Math.max(0, Math.floor(Number(duolingo.weeklyXp) || 0)) + amount,
-                streakCount: streak,
-                lastActiveDate: today,
-                hearts: duolingo.hearts ?? 5
-            },
-            xp: Math.max(0, Math.floor(Number(data.xp) || 0)) + amount,
-            updatedAt: serverTimestamp()
-        }, { merge: true });
-        return { xpAwarded: amount, exercise: Boolean(exercise), streakCount: streak };
+    if (amount > 100) throw new RangeError('[firebase] A lesson XP award cannot exceed 100 XP.');
+    const idToken = await user.getIdToken();
+    const response = await fetch('/api/award-lesson-xp', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${idToken}`
+        },
+        body: JSON.stringify({
+            xp: amount,
+            exercise: Boolean(exercise),
+            eventId: crypto.randomUUID()
+        })
     });
+    let result;
+    try {
+        result = await response.json();
+    } catch {
+        throw new Error(`[firebase] XP award failed (HTTP ${response.status}).`);
+    }
+    if (!response.ok) {
+        throw new Error(`[firebase] ${result.error || `XP award failed (HTTP ${response.status})`}`);
+    }
+    return result;
 }
 
 export async function deductHeart() {
@@ -1375,13 +1379,48 @@ export function calculateRegeneratedHearts(duolingo = {}, now = new Date(), inte
 
 export function listenToLeaderboard({ field = 'duolingo.weeklyXp', leagueTier = null, max = 20, callback }) {
     if (typeof callback !== 'function') throw new TypeError('[firebase] callback is required');
-    const safeMax = Math.min(20, Math.max(1, Math.floor(Number(max) || 20)));
-    const constraints = [orderBy(field, 'desc'), limit(safeMax)];
-    if (leagueTier) constraints.unshift(where('duolingo.leagueTier', '==', leagueTier));
-    const q = query(collection(db, 'users'), ...constraints);
-    return onSnapshot(q,
-        snap => callback(snap.docs.map(d => ({ uid: d.id, ...d.data() }))),
-        err => console.warn('[firebase] leaderboard listener error:', err));
+    const user = auth.currentUser;
+    if (!leagueTier) throw new TypeError('[firebase] leagueTier is required.');
+    if (!user) return () => {};
+    const safeMax = Math.min(30, Math.max(1, Math.floor(Number(max) || 30)));
+    let active = true;
+    let unsubscribe = () => {};
+
+    const start = async () => {
+        try {
+            await httpsCallable(functions, 'ensureLeagueMembership')();
+            if (!active || auth.currentUser?.uid !== user.uid) return;
+            const memberSnap = await getDoc(doc(db, 'users', user.uid));
+            const member = memberSnap.exists() ? memberSnap.data() : null;
+            if (!member?.duolingo?.cohortId || member.duolingo.leagueTier !== leagueTier) {
+                throw new Error('[firebase] League membership is unavailable or has changed.');
+            }
+            const q = query(
+                collection(db, 'users'),
+                where('duolingo.leagueTier', '==', leagueTier),
+                where('duolingo.cohortId', '==', member.duolingo.cohortId),
+                orderBy(field, 'desc'),
+                limit(safeMax)
+            );
+            if (!active) return;
+            unsubscribe = onSnapshot(q,
+                snap => callback(snap.docs.map(d => ({ uid: d.id, ...d.data() }))),
+                err => {
+                    console.warn('[firebase] leaderboard listener error:', err);
+                    callback(null, err);
+                });
+        } catch (error) {
+            if (active) {
+                console.warn('[firebase] Could not start leaderboard listener:', error);
+                callback(null, error);
+            }
+        }
+    };
+    void start();
+    return () => {
+        active = false;
+        unsubscribe();
+    };
 }
 
 export async function findOrCreateWaitingMatch(timeMinutes = 10, timeIncrement = 0) {

@@ -7,7 +7,7 @@
    - Falls back to /offline.html when a page isn't cached
    ============================================================ */
 
-const CACHE_VERSION = 'musalingo-v78';  // Update this to force a new cache
+const CACHE_VERSION = 'musalingo-v80';  // Update this to force a new cache
 
 const APP_SHELL = [
     '/',
@@ -29,6 +29,7 @@ const APP_SHELL = [
     '/friends.html',
     '/offline.html',
     '/matches.html',
+    '/coach.html',
     '/leaderboards.html',
     '/matches.css',
     '/coach.css',
@@ -40,6 +41,8 @@ const APP_SHELL = [
     '/lesson.js',              // ← REMOVED ?v=26
     '/lesson.css',
     '/coach.js',
+    '/coach-page.js',
+    '/coach-page.css',
     '/quest.css',
     '/streak.js',
     '/streak.css',
@@ -54,6 +57,7 @@ const APP_SHELL = [
     '/styles.css',
     '/bloat.js',
     '/firebase.js',
+    '/chess-rating.js',
     '/pwa.js',
     '/quest.js',
     '/quest-page.js',

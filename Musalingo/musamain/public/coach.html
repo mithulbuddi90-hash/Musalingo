@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <link rel="icon" type="image/png" href="/icons/logo.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#EC96C7">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Musalingo">
+    <meta name="description" content="Chat with your Musalingo learning coach.">
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="manifest" href="/manifest.json">
+    <title>AI Coach - Musalingo</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="coach.css">
+    <link rel="stylesheet" href="coach-page.css">
+</head>
+
+<body>
+    <header class="coach-page-header">
+        <a class="coach-page-brand" href="dashboard.html">
+            <img src="/icons/logo.png" alt="">
+            <span>Musalingo</span>
+        </a>
+        <nav class="coach-page-nav" aria-label="Page navigation">
+            <a id="coachBackLink" href="practice.html">← Back to practice</a>
+        </nav>
+    </header>
+
+    <main class="coach-page-main">
+        <div class="coach-page-intro">
+            <div class="coach-page-avatar" aria-hidden="true">🤖</div>
+            <div>
+                <p class="eyebrow">Your learning companion</p>
+                <h1 id="coachPageTitle">AI Coach</h1>
+                <p id="coachPageDescription">Ask a question, practice a skill, or get a helpful explanation.</p>
+            </div>
+        </div>
+
+        <section class="coach-page-panel" aria-label="Chat with your coach">
+            <header class="coach-head">
+                <strong id="coachTitle">🤖 Musalingo Coach</strong>
+                <span class="voice-status" id="coachStatus">Ready</span>
+                <button type="button" class="icon-btn" id="coachVoiceToggle" aria-pressed="true"
+                    aria-label="Turn voice replies off">🔊</button>
+                <button type="button" class="wb-chip" id="coachClear" aria-label="Clear chat">🧹</button>
+            </header>
+            <div class="coach-chat" id="coachChat" aria-live="polite"></div>
+            <p class="coach-prompts-label">Try a starter prompt</p>
+            <div class="wb-chips coach-chips" id="coachChips"></div>
+            <div class="coach-input-row">
+                <select id="coachSpeakLang" aria-label="Language you will speak"></select>
+                <input id="coachInput" type="text" placeholder="Type a message…" maxlength="500"
+                    autocomplete="off" aria-label="Message to your coach">
+                <button type="button" class="icon-btn coach-mic" id="coachMic"
+                    aria-label="Speak to your coach">🎙️</button>
+                <button type="button" class="coach-send" id="coachSend">Send</button>
+            </div>
+        </section>
+    </main>
+
+    <script src="telemetry.js"></script>
+    <script src="sounds.js"></script>
+    <script src="coach.js"></script>
+    <script src="coach-page.js"></script>
+    <script src="theme.js"></script>
+    <script src="bloat.js"></script>
+    <script src="pwa.js" defer></script>
+</body>
+
+</html>

@@ -82,6 +82,18 @@
                             <span id="courseChipIcon">📚</span>
                             <span id="courseChipName">Loading course…</span>
                         </div>
+                        <div class="cefr-level-control" id="cefrLevelControl">
+                            <label for="cefrLevelSelect">CEFR level</label>
+                            <select id="cefrLevelSelect" aria-describedby="cefrLevelBadge">
+                                <option value="A1">A1 - Beginner</option>
+                                <option value="A2">A2 - Elementary</option>
+                                <option value="B1">B1 - Intermediate</option>
+                                <option value="B2">B2 - Upper Intermediate</option>
+                                <option value="C1">C1 - Advanced</option>
+                                <option value="C2">C2 - Mastery</option>
+                            </select>
+                            <span class="cefr-level-badge" id="cefrLevelBadge" role="status" aria-live="polite">A1 · Beginner</span>
+                        </div>
                     </div>
                     <div class="goal-card" aria-label="Daily XP goal">
                         <div class="goal-title"><span>Daily XP goal</span><span>🎯</span></div>
@@ -182,6 +194,8 @@
         <header class="coach-head">
             <strong id="coachTitle">🤖 Coach</strong>
             <span class="voice-status" id="coachStatus">Ready</span>
+            <a class="coach-page-link" href="coach.html" aria-label="Open coach in full page"
+                title="Open coach in full page">↗</a>
             <button type="button" class="icon-btn" id="coachVoiceToggle" aria-pressed="true"
                 aria-label="Turn voice replies off">🔊</button>
             <button id="coachClear" type="button" class="wb-chip" aria-label="Clear chat">🧹</button>
@@ -206,7 +220,7 @@
     <script src="audience.js"></script>
     <script src="questions.js?v=4"></script>
     <script src="coach.js"></script>
-    <script src="practice.js?v=3"></script>
+    <script src="practice.js?v=4"></script>
     <script src="theme.js"></script>
     <script src="bloat.js"></script>
     <script src="musalingo-icons.js"></script>

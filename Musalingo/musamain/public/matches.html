@@ -40,6 +40,11 @@
             <div id="playMenu" class="scroll-view">
                 <h1 style="margin-bottom:8px">Play Chess</h1>
                 <p class="muted" style="margin-bottom:14px">Choose game mode</p>
+                <div class="chess-rating-summary" aria-label="Your Musalingo chess ratings">
+                    <div><span>Puzzle Elo</span><strong id="chessPuzzleRating">—</strong></div>
+                    <div><span>Match Elo</span><strong id="chessMatchRating">—</strong></div>
+                    <a href="profile.html">Rating details</a>
+                </div>
                 <div id="onlineMatchStatus" class="status" style="display:none;margin-bottom:14px"></div>
                 <div class="play-menu">
                     <div class="play-mode-card" onclick="start1v1()">
@@ -316,6 +321,8 @@
         <header class="coach-head">
             <strong id="coachTitle">🤖 Chess coach</strong>
             <span class="voice-status" id="coachStatus">Ready</span>
+            <a class="coach-page-link" href="coach.html?type=chess" aria-label="Open chess coach in full page"
+                title="Open coach in full page">↗</a>
             <button type="button" class="icon-btn" id="coachVoiceToggle" aria-pressed="true"
                 aria-label="Turn voice replies off">🔊</button>
             <button id="coachClear" type="button" class="wb-chip" aria-label="Clear chat">🧹</button>
@@ -339,7 +346,7 @@
         <script src="quest.js"></script>
     <script src="chessboard.js"></script>
     <script src="coach.js"></script>
-    <script type="module" src="matches.js?v=5"></script>
+    <script type="module" src="matches.js?v=6"></script>
     <script src="theme.js"></script>
     <script src="bloat.js"></script>
     <script src="pwa.js" defer></script>

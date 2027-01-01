@@ -1,4 +1,6 @@
 
+        import { ensureChessRatings } from './chess-rating.js';
+
         /* ============================================================
            Musalingo — profile page
            ============================================================ */
@@ -188,6 +190,14 @@
         document.getElementById('diamondValue').textContent = Number(profile.diamonds) || 0;
         document.getElementById('xpValue').textContent = Number(profile.xp) || 0;
         document.getElementById('lessonValue').textContent = completedLessons;
+
+        const chessCourse = courses.find(course => course && course.id === 'chess');
+        if (chessCourse) {
+            const ratings = ensureChessRatings(profile);
+            document.getElementById('chessRatingsSection').hidden = false;
+            document.getElementById('profilePuzzleRating').textContent = String(ratings.puzzle);
+            document.getElementById('profileMatchRating').textContent = String(ratings.match);
+        }
 
         // ── COURSES ──
         const courseList = document.getElementById('courseList');

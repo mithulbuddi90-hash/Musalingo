@@ -159,6 +159,44 @@ main {
     font-size: 13px;
 }
 
+.chess-rating-summary {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 0 16px;
+    padding: 11px 14px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--card);
+}
+
+.chess-rating-summary div {
+    display: grid;
+    gap: 2px;
+}
+
+.chess-rating-summary span {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.chess-rating-summary strong {
+    color: var(--text);
+    font-size: 18px;
+    font-variant-numeric: tabular-nums;
+}
+
+.chess-rating-summary a {
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 700;
+}
+
 .play-menu {
     display: grid;
     grid-template-columns: repeat(3, 1fr);

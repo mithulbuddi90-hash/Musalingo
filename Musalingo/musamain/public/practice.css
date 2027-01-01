@@ -320,6 +320,50 @@
             margin-top: 12px;
         }
 
+        .cefr-level-control {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .cefr-level-control[hidden] {
+            display: none;
+        }
+
+        .cefr-level-control label {
+            color: var(--muted);
+            font-size: .85rem;
+            font-weight: 750;
+        }
+
+        .cefr-level-control select {
+            min-height: 38px;
+            padding: 7px 30px 7px 10px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--panel);
+            color: var(--text);
+            font: inherit;
+            font-size: .88rem;
+        }
+
+        .cefr-level-control select:focus-visible {
+            outline: 3px solid var(--blue);
+            outline-offset: 2px;
+        }
+
+        .cefr-level-badge {
+            padding: 6px 10px;
+            border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border));
+            border-radius: 999px;
+            background: color-mix(in srgb, var(--accent) 14%, var(--panel));
+            color: var(--accent-dark);
+            font-size: .82rem;
+            font-weight: 850;
+        }
+
         /* ===== GOAL CARD ===== */
         .goal-card {
             width: 220px;

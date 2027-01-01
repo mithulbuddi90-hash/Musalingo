@@ -10,12 +10,32 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == uid;
     }
 
+    function hasSafeLeagueFieldsOnCreate() {
+      return request.resource.data.get("duolingo", {}).get("leagueTier", "bronze") == "bronze"
+          && request.resource.data.get("duolingo", {}).get("weeklyXp", 0) == 0
+          && request.resource.data.get("duolingo", {}).get("totalXp", 0) == 0
+          && !request.resource.data.get("duolingo", {}).keys().hasAny(["cohortId"]);
+    }
+
+    function leagueFieldsUnchanged() {
+      return request.resource.data.get("duolingo", {}).get("leagueTier", "bronze")
+                  == resource.data.get("duolingo", {}).get("leagueTier", "bronze")
+          && request.resource.data.get("duolingo", {}).get("cohortId", null)
+                  == resource.data.get("duolingo", {}).get("cohortId", null)
+          && request.resource.data.get("duolingo", {}).get("weeklyXp", 0)
+                  == resource.data.get("duolingo", {}).get("weeklyXp", 0)
+          && request.resource.data.get("duolingo", {}).get("totalXp", 0)
+                  == resource.data.get("duolingo", {}).get("totalXp", 0);
+    }
+
     match /users/{uid} {
       allow read: if isSignedIn();
       allow create: if isSelf(uid)
-                    && request.resource.data.uid == uid;
+                    && request.resource.data.uid == uid
+                    && hasSafeLeagueFieldsOnCreate();
       allow update: if isSelf(uid)
-                    && request.resource.data.uid == resource.data.uid;
+                    && request.resource.data.uid == resource.data.uid
+                    && leagueFieldsUnchanged();
       allow delete: if isSelf(uid);
     }
 

@@ -243,6 +243,92 @@ app.get('/api/firebase-config', (req, res) => {
     res.json(cfg);
 });
 
+app.post('/api/award-lesson-xp', rateLimit({ windowMs: 60 * 1000, max: 60, name: 'lesson-xp' }), async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    if (!firebaseAdminApp) return res.status(503).json({ error: 'Firebase Admin is not configured.' });
+
+    const header = String(req.headers.authorization || '');
+    const idToken = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+    if (!idToken) return res.status(401).json({ error: 'Sign in to earn XP.' });
+
+    let decoded;
+    try {
+        decoded = await getAuth(firebaseAdminApp).verifyIdToken(idToken);
+    } catch {
+        return res.status(401).json({ error: 'Invalid or expired sign-in token.' });
+    }
+
+    const xp = req.body?.xp;
+    const eventId = req.body?.eventId;
+    if (!Number.isInteger(xp) || xp < 0 || xp > 100
+        || typeof eventId !== 'string' || !/^[A-Za-z0-9_-]{16,128}$/.test(eventId)) {
+        return res.status(400).json({ error: 'A valid XP amount and unique event ID are required.' });
+    }
+
+    const firestore = getFirestore(firebaseAdminApp);
+    const userRef = firestore.collection('users').doc(decoded.uid);
+    const day = new Date().toISOString().slice(0, 10);
+    const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+    const dayRef = userRef.collection('leagueXpDays').doc(day);
+    const awardRef = userRef.collection('leagueXpAwards').doc(eventId);
+    try {
+        const award = await firestore.runTransaction(async (transaction) => {
+            const [userSnap, daySnap, awardSnap] = await Promise.all([
+                transaction.get(userRef),
+                transaction.get(dayRef),
+                transaction.get(awardRef)
+            ]);
+            if (!userSnap.exists) throw Object.assign(new Error('User profile not found.'), { status: 404 });
+            if (awardSnap.exists) return awardSnap.data();
+
+            const data = userSnap.data();
+            const duolingo = data.duolingo || {};
+            if (xp === 0) {
+                return {
+                    xpAwarded: 0,
+                    exercise: Boolean(req.body.exercise),
+                    streakCount: Math.max(0, Math.floor(Number(duolingo.streakCount) || 0))
+                };
+            }
+
+            const dailyXp = Number(daySnap.get('xp')) || 0;
+            if (dailyXp + xp > 500) {
+                throw Object.assign(new Error('The daily XP award limit has been reached.'), { status: 429 });
+            }
+
+            const today = day;
+            const lastActive = typeof duolingo.lastActiveDate === 'string' ? duolingo.lastActiveDate : null;
+            const streak = Math.max(0, Math.floor(Number(duolingo.streakCount) || 0));
+            const nextStreak = lastActive === today ? streak : lastActive === yesterday
+                ? streak + 1
+                : 1;
+            const result = {
+                xpAwarded: xp,
+                exercise: Boolean(req.body.exercise),
+                streakCount: nextStreak
+            };
+
+            transaction.set(dayRef, { xp: dailyXp + xp, updatedAt: new Date() });
+            transaction.set(awardRef, { ...result, createdAt: new Date() });
+            transaction.update(userRef, {
+                'duolingo.totalXp': Math.max(0, Math.floor(Number(duolingo.totalXp) || 0)) + xp,
+                'duolingo.weeklyXp': Math.max(0, Math.floor(Number(duolingo.weeklyXp) || 0)) + xp,
+                'duolingo.streakCount': nextStreak,
+                'duolingo.lastActiveDate': today,
+                'duolingo.hearts': duolingo.hearts ?? 5,
+                xp: Math.max(0, Math.floor(Number(data.xp) || 0)) + xp,
+                updatedAt: new Date()
+            });
+            return result;
+        });
+        return res.json(award);
+    } catch (error) {
+        const status = Number(error?.status) || 500;
+        if (status === 500) console.error('[lesson-xp] Award failed:', error);
+        return res.status(status).json({ error: status === 500 ? 'Could not award XP.' : error.message });
+    }
+});
+
 app.get('/api/admin/access', async (req, res) => {
     res.set('Cache-Control', 'no-store');
 
@@ -1061,9 +1147,29 @@ function generateMusicQuestions(count, level = 1) {
 // ============================================================
 //  AI PROMPTS
 // ============================================================
-function languagePrompt(language, topic, count, noNonsense = false, goal = 'confidence', audienceLanguage = 'English') {
+const CEFR_PROMPT_GUIDANCE = {
+    A1: `Vocabulary: use very common concrete words for personal details and immediate needs. Grammar: simple present, basic questions, articles, pronouns, and short affirmative/negative clauses. Idioms: avoid idioms and unfamiliar figurative language. Syntax: one short, direct clause at a time.`,
+    A2: `Vocabulary: use common words for familiar routines, shopping, work, and local surroundings. Grammar: add simple past/future forms, comparatives, modal verbs, and basic connectors. Idioms: use only very common fixed expressions when their meaning is clear from context. Syntax: use short sentences and occasional coordination.`,
+    B1: `Vocabulary: use everyday and moderately specific words for familiar topics, opinions, and experiences. Grammar: include common tense contrasts, conditionals, relative clauses, and subordinate clauses. Idioms: include familiar idioms or phrasal verbs sparingly, with context that makes their use natural. Syntax: use connected multi-clause sentences without specialist constructions.`,
+    B2: `Vocabulary: use a broad range of precise words, collocations, and topic-specific expressions. Grammar: test varied tense/aspect, passive voice, conditionals, reported speech, and subordinate clauses. Idioms: use frequent natural idioms and distinguish informal from neutral usage. Syntax: include varied multi-clause sentences and meaningful connectors.`,
+    C1: `Vocabulary: use precise, nuanced, abstract, and topic-specific language, including natural collocations. Grammar: test sophisticated tense/aspect choices, inversion, ellipsis, hedging, and complex subordination. Idioms: use authentic idiomatic expressions and phrasal verbs in context; test subtle differences in register, implication, and tone. Syntax: use complex, varied sentences with embedded clauses, concessions, and nuanced discourse markers. Across the set, make at least half the questions meaningfully test advanced nuance, idiomatic usage, register, or complex syntax. Avoid basic textbook trivia; test why one natural expression fits better than a close alternative.`,
+    C2: `Vocabulary: use highly precise, subtle, and sometimes low-frequency but idiomatic language, including connotation-sensitive collocations. Grammar: test fine distinctions in aspect, modality, emphasis, word order, and discourse structure. Idioms: use culturally and contextually natural idioms, allusions, and figurative expressions; test subtle tone, register, implication, and near-synonym distinctions. Syntax: use fluent, dense, flexible constructions such as nested clauses, inversion, and deliberate ellipsis. Across the set, make at least half the questions meaningfully test near-native nuance, idiomatic usage, subtle tone/register, or complex syntax. Avoid basic textbook trivia; challenge interpretation without relying on obscure facts or unnatural wording.`
+};
+
+const CEFR_SENTENCE_WORD_RANGES = {
+    A1: '3-8',
+    A2: '4-10',
+    B1: '6-14',
+    B2: '8-18',
+    C1: '10-25',
+    C2: '12-30'
+};
+
+function languagePrompt(language, topic, count, noNonsense = false, goal = 'confidence', audienceLanguage = 'English', cefrLevel = 'A1') {
     const rawLanguage = String(language || '');
     const lessonTopic = String(topic || 'everyday words').trim().replace(/\s+(?:test|\d+)$/i, '') || 'everyday words';
+    const cefrGuidance = CEFR_PROMPT_GUIDANCE[cefrLevel];
+    const sentenceWordRange = CEFR_SENTENCE_WORD_RANGES[cefrLevel];
     const isNativeScript = /[\u0400-\u04FF\u0590-\u05FF\u0600-\u06FF\u0700-\u074F\u0780-\u07BF\u0900-\u097F\u0980-\u09FF\u0A00-\u0A7F\u0A80-\u0AFF\u0B00-\u0B7F\u0B80-\u0BFF\u0C00-\u0C7F\u0C80-\u0CFF\u0D00-\u0D7F\u0D80-\u0DFF\u0E00-\u0E7F\u0F00-\u0FFF\u1C50-\u1C7F\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uABC0-\uABFF\uAC00-\uD7AF\u1100-\u11FF\u1E00-\u1EFF\u2C00-\u2C5F]/.test(rawLanguage)
         || /japanese|nihongo|日本語|hindi|हिंदी|हिन्दी|arabic|العربية|korean|한국어|chinese|中文|thai|ไทย|russian|русский|hebrew|עברית|persian|فارسی|urdu|اردو|tamil|தமிழ்|telugu|తెలుగు|malayalam|മലയാളം|kannada|ಕನ್ನಡ|bengali|বাংলা|gujarati|ગુજરાતી|punjabi|ਪੰਜਾਬੀ|marathi|मराठी|greek|ελληνικά|vietnamese|tiếng việt|lao|ລາວ|myanmar|မြန်မာ|javanese|bali|burmese|amharic|አማርኛ|tigrinya|ትግርኛ|swahili|kiswahili|nepali|नेपाली|assamese|অসমীয়া|bodo|dogri|kashmiri|konkani|maithili|manipuri|odia|oriya|sanskrit|santali|sindhi|ଓଡ଼ିଆ|sinhala|සිංහල|pashto|پښتو|سنڌی/i.test(rawLanguage);
 
@@ -1079,43 +1185,43 @@ function languagePrompt(language, topic, count, noNonsense = false, goal = 'conf
     const isJapanese = /japanese|nihongo|日本語/i.test(rawLanguage);
 
     const translateSchema = isJapanese
-        ? `9. {"type":"translate","direction":"jp_to_en","prompt":"<Japanese sentence, 3-8 words>","answer":"<correct English translation>","acceptedAnswers":["<answer>","<common variant 1>","<common variant 2>"],"wordBank":["<English word>","<English word>","<English word>","<distractor word>","<distractor word>"],"hint":"<short useful clue in ${audienceLanguage}>","difficulty":1}
-10. {"type":"translate","direction":"en_to_jp","prompt":"<English sentence, 3-8 words>","answer":"<correct Japanese sentence>","acceptedAnswers":["<answer>","<kana-only variant>","<without-trailing-punctuation variant>"],"wordBank":["<Japanese word>","<Japanese word>","<Japanese word>","<distractor>","<distractor>"],"hint":"<short useful clue in ${audienceLanguage}>","difficulty":1}`
-        : `9. {"type":"translate","direction":"en_to_target","prompt":"<English sentence, 3-8 words>","answer":"<correct ${language} translation>","acceptedAnswers":["<answer>","<variant 1>"],"wordBank":["<${language} word>","<${language} word>","<${language} word>","<distractor>","<distractor>"],"hint":"<short useful clue in ${audienceLanguage}>","difficulty":1}`;
+        ? `9. {"type":"translate","direction":"jp_to_en","prompt":"<Japanese sentence, ${sentenceWordRange} words>","answer":"<correct English translation>","acceptedAnswers":["<answer>","<common variant 1>","<common variant 2>"],"wordBank":["<English word>","<English word>","<English word>","<distractor word>","<distractor word>"],"hint":"<short useful clue in ${audienceLanguage}>","difficulty":1}
+10. {"type":"translate","direction":"en_to_jp","prompt":"<English sentence, ${sentenceWordRange} words>","answer":"<correct Japanese sentence>","acceptedAnswers":["<answer>","<kana-only variant>","<without-trailing-punctuation variant>"],"wordBank":["<Japanese word>","<Japanese word>","<Japanese word>","<distractor>","<distractor>"],"hint":"<short useful clue in ${audienceLanguage}>","difficulty":1}`
+        : `9. {"type":"translate","direction":"en_to_target","prompt":"<English sentence, ${sentenceWordRange} words>","answer":"<correct ${language} translation>","acceptedAnswers":["<answer>","<variant 1>"],"wordBank":["<${language} word>","<${language} word>","<${language} word>","<distractor>","<distractor>"],"hint":"<short useful clue in ${audienceLanguage}>","difficulty":1}`;
 
     const translateRule = isJapanese
         ? `- For translate questions: produce BOTH directions (jp_to_en and en_to_jp) in roughly equal numbers. wordBank must contain every word needed to build answer PLUS 1-2 distractors. For en_to_jp, wordBank is MANDATORY (learners cannot type kanji). For jp_to_en, wordBank is required for sentences ≤ 8 words. acceptedAnswers must include punctuation and contraction variants.`
         : `- For translate questions: wordBank must contain every word needed to build answer PLUS 1-2 distractors. acceptedAnswers must include punctuation and accent variants.`;
 
-    return `Generate exactly ${count} beginner ${language} exercises for the lesson topic "${lessonTopic}" for a learner whose interface language is ${audienceLanguage}.
+    return `Generate exactly ${count} ${cefrLevel} CEFR-level ${language} exercises for the lesson topic "${lessonTopic}" for a learner whose interface language is ${audienceLanguage}.
 The lesson topic is the curriculum scope. Keep every question focused on "${lessonTopic}" and do not broaden it based on the learner's general goals or interests. Treat a trailing lesson number or "Test" as lesson metadata, not as part of the topic.
-Build a friendly, well-paced lesson: start with accessible items, then gradually add a little challenge. Use natural examples that directly teach the lesson topic, and avoid repeating the same answer or prompt.
-For a Basics lesson, focus on foundational vocabulary, sounds or script, and simple patterns. Do not turn it into a greetings, travel, food, or other topic lesson unless that topic is explicitly named.
-Return ONLY a JSON array, no markdown. MIX these types (roughly 2 each):
+${cefrGuidance}
+Keep all items at ${cefrLevel}: for a Basics lesson retain its scope but use linguistic material at the selected level, rather than reverting to beginner trivia. Build a friendly, well-paced lesson that progresses within this level and avoid repeating answers or prompts.
+Return ONLY a strictly valid JSON array with exactly ${count} question objects, no markdown or surrounding prose. Use only the question types and fields shown below so the response matches the frontend question format. MIX these types (roughly 2 each):
 
-1. {"type":"multiple-choice","phrase":"<word in ${language}>","pronunciation":"<English pronunciation>","answer":"<${language} word>","distractors":["<${language} word>","<${language} word>","<${language} word>"],"translationMap":{"<answer>":"<meaning in ${audienceLanguage}>","<distractor 1>":"<meaning in ${audienceLanguage}>","<distractor 2>":"<meaning in ${audienceLanguage}>","<distractor 3>":"<meaning in ${audienceLanguage}>"},"hint":"<short helpful clue in ${audienceLanguage}>"}
-2. {"type":"arrange","sentence":"<${language} sentence>","pronunciation":"<English pronunciation>","answer":"<correct ${language} sentence>","words":["<w1>","<w2>","<w3>"],"hint":"<short helpful clue in ${audienceLanguage}>"}
-3. {"type":"listen","phrase":"<word in ${language}>","pronunciation":"<English pronunciation>","answer":"<${language} word>","distractors":["<${language} word>","<${language} word>","<${language} word>"],"translationMap":{"<answer>":"<meaning in ${audienceLanguage}>","<distractor 1>":"<meaning in ${audienceLanguage}>","<distractor 2>":"<meaning in ${audienceLanguage}>","<distractor 3>":"<meaning in ${audienceLanguage}>"},"hint":"<short helpful clue in ${audienceLanguage}>"}
-4. {"type":"speak","phrase":"<${language} phrase 1-3 words>","pronunciation":"<English pronunciation>","english":"<${language} phrase>","hint":"<short helpful clue in ${audienceLanguage}>"}
-5. {"type":"spell","phrase":"<${language} single word>","pronunciation":"<English pronunciation>","english":"<${language} word>","hint":"<short helpful clue in ${audienceLanguage}>"}
-6. {"type":"match-pairs","pairs":[{"left":"<${language} word>","right":"<${language} word>","pronunciation":"<English pronunciation>"},{"left":"<w>","right":"<w>","pronunciation":"<English pronunciation>"},{"left":"<w>","right":"<w>","pronunciation":"<English pronunciation>"},{"left":"<w>","right":"<w>","pronunciation":"<English pronunciation>"}],"hint":"<short helpful clue in ${audienceLanguage}>"}
-7. {"type":"fill-blank","sentence":"<${language} sentence with exactly one ___ where a word is missing>","answer":"<the missing word>","distractors":["<wrong>","<wrong>","<wrong>"],"translation":"<natural translation of the full sentence in ${audienceLanguage}>","hint":"<short helpful clue in ${audienceLanguage}>"}
-8. {"type":"translate-type","english":"<short English sentence, 3-8 words>","answer":"<correct target-language sentence>","pronunciation":"<English pronunciation of the answer>","hint":"<short helpful clue in ${audienceLanguage}>"}
+1. {"type":"multiple-choice","phrase":"<${language} word or expression appropriate to ${cefrLevel}>","pronunciation":"<English pronunciation>","answer":"<${language} word or expression>","distractors":["<${language} word or expression>","<${language} word or expression>","<${language} word or expression>"],"translationMap":{"<answer>":"<meaning in ${audienceLanguage}>","<distractor 1>":"<meaning in ${audienceLanguage}>","<distractor 2>":"<meaning in ${audienceLanguage}>","<distractor 3>":"<meaning in ${audienceLanguage}>"},"hint":"<short helpful clue in ${audienceLanguage}>"}
+2. {"type":"arrange","sentence":"<${language} sentence, ${sentenceWordRange} words>","pronunciation":"<English pronunciation>","answer":"<correct ${language} sentence>","words":["<w1>","<w2>","<w3>"],"hint":"<short helpful clue in ${audienceLanguage}>"}
+3. {"type":"listen","phrase":"<${language} word or expression appropriate to ${cefrLevel}>","pronunciation":"<English pronunciation>","answer":"<${language} word or expression>","distractors":["<${language} word or expression>","<${language} word or expression>","<${language} word or expression>"],"translationMap":{"<answer>":"<meaning in ${audienceLanguage}>","<distractor 1>":"<meaning in ${audienceLanguage}>","<distractor 2>":"<meaning in ${audienceLanguage}>","<distractor 3>":"<meaning in ${audienceLanguage}>"},"hint":"<short helpful clue in ${audienceLanguage}>"}
+4. {"type":"speak","phrase":"<natural ${language} expression appropriate to ${cefrLevel}>","pronunciation":"<English pronunciation>","english":"<${language} phrase>","hint":"<short helpful clue in ${audienceLanguage}>"}
+5. {"type":"spell","phrase":"<single ${language} word appropriate to ${cefrLevel}>","pronunciation":"<English pronunciation>","english":"<${language} word>","hint":"<short helpful clue in ${audienceLanguage}>"}
+6. {"type":"match-pairs","pairs":[{"left":"<${language} word, phrase, or idiom>","right":"<matching meaning or usage>","pronunciation":"<English pronunciation>"},{"left":"<w>","right":"<w>","pronunciation":"<English pronunciation>"},{"left":"<w>","right":"<w>","pronunciation":"<English pronunciation>"},{"left":"<w>","right":"<w>","pronunciation":"<English pronunciation>"}],"hint":"<short helpful clue in ${audienceLanguage}>"}
+7. {"type":"fill-blank","sentence":"<${language} sentence, ${sentenceWordRange} words, with exactly one ___ where a word is missing>","answer":"<the missing word>","distractors":["<wrong>","<wrong>","<wrong>"],"translation":"<natural translation of the full sentence in ${audienceLanguage}>","hint":"<short helpful clue in ${audienceLanguage}>"}
+8. {"type":"translate-type","english":"<English sentence, ${sentenceWordRange} words>","answer":"<correct target-language sentence>","pronunciation":"<English pronunciation of the answer>","hint":"<short helpful clue in ${audienceLanguage}>"}
 ${translateSchema}
 
 Rules:
 - ${scriptRule}
 - ${typeFocus}
 - Write every hint in ${audienceLanguage}, not ${language}. Give a useful strategy, grammar clue, or context clue without revealing the answer.
-- Keep hints short, kind, and suitable for a beginner. Every question should have a hint.
+- Keep hints short, kind, and suitable for a ${cefrLevel} learner. Every question should have a hint.
 - Every exercise must teach or practice the requested lesson topic; vary examples within that topic, and do not repeat questions just to reach the count.
 - ${noNonsense ? 'Use natural, realistic everyday situations and sensible sentences. Avoid absurd or nonsensical examples.' : ''}
 - all options unique
 - For multiple-choice and listen, translationMap must give a natural meaning in ${audienceLanguage} for the answer and every distractor. Keep answer and distractors in ${language}; do not put English words in those fields unless ${audienceLanguage} is English.
 - For fill-blank: distractors must be grammatically incorrect in the sentence context — wrong person, tense, or conjugation — not synonyms.
-- For translate-type: the English sentence must be natural and simple. The answer must be the correct, complete target-language translation. Pronunciation is the English phonetic reading of the answer.
+- For translate-type: the English sentence must be natural and appropriate to ${cefrLevel}, not artificially simplified. The answer must be the correct, complete target-language translation. Pronunciation is the English phonetic reading of the answer.
 ${translateRule}
-- keep phrases short
+- Keep isolated vocabulary phrases concise; use the sentence lengths specified for this CEFR level.
 - main word/phrase must stay in native script, pronunciation shown in English
 - hint max 15 words, never gives the answer directly`;
 }
@@ -1688,6 +1794,11 @@ function validateQuestion(q, language) {
 //  ROUTE — generate lesson questions
 // ============================================================
 app.post('/api/generate-questions', async (req, res) => {
+    const rawCefrLevel = req.body?.cefrLevel ?? 'A1';
+    const cefrLevel = typeof rawCefrLevel === 'string' ? rawCefrLevel.trim().toUpperCase() : '';
+    if (!Object.prototype.hasOwnProperty.call(CEFR_PROMPT_GUIDANCE, cefrLevel)) {
+        return res.status(400).json({ error: 'cefrLevel must be one of A1, A2, B1, B2, C1, or C2.' });
+    }
     const rawLanguage = req.body?.language || 'Spanish';
     const language = String(rawLanguage).trim().slice(0, 60) || 'Spanish';
     const topic = String(req.body?.topic || 'everyday words').trim().slice(0, 200) || 'everyday words';
@@ -1758,7 +1869,7 @@ app.post('/api/generate-questions', async (req, res) => {
         let prompt;
         if (normalizedLanguage === 'Math') prompt = mathPrompt(topic, count, experience);
         else if (normalizedLanguage === 'Music') prompt = musicPrompt(topic, count);
-        else prompt = languagePrompt(normalizedLanguage, topic, count, noNonsense, goal, audienceLanguage);
+        else prompt = languagePrompt(normalizedLanguage, topic, count, noNonsense, goal, audienceLanguage, cefrLevel);
 
         const valid = [];
         const seen = new Set();

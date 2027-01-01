@@ -302,6 +302,43 @@
             text-decoration: underline;
         }
 
+        .chess-ratings-card[hidden] {
+            display: none;
+        }
+
+        .chess-ratings-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .chess-ratings-grid > div {
+            display: grid;
+            gap: 4px;
+            padding: 16px;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            background: var(--bg);
+        }
+
+        .chess-ratings-grid strong {
+            color: var(--text-strong);
+            font-size: 1.55rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .chess-ratings-grid span,
+        .chess-ratings-card > p {
+            color: var(--muted);
+            font-size: .82rem;
+            font-weight: 700;
+        }
+
+        .chess-ratings-card > p {
+            margin: 12px 0 0;
+            font-weight: 500;
+        }
+
         /* ---------- COURSE ROWS ---------- */
         .course-row {
             display: flex;

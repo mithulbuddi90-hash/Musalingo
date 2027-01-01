@@ -11,47 +11,31 @@
     <meta name="apple-mobile-web-app-title" content="Musalingo">
     <meta name="description" content="Weekly leaderboards on Musalingo.">
     <meta name="robots" content="noindex, nofollow">
-        <link rel="stylesheet" href="leaderboards.css">
+    <link rel="stylesheet" href="leaderboards.css">
 </head>
 
 <body>
     <div class="page">
         <div class="card">
             <div class="topbar">
-                <div>
-                    <h1>🛡️ Leaderboards</h1>
-                    <p class="subtitle">Weekly leagues and rankings</p>
-                </div>
                 <a class="btn" href="dashboard.html">← Back</a>
+                <h1>Leaderboards</h1>
             </div>
-
-            <div class="league-card">
-                <div class="league-icon" id="leagueIcon">🥉</div>
-                <h2 class="league-title" id="leagueTitle">Bronze League</h2>
-                <p class="league-sub" id="leagueStatus">Loading…</p>
-            </div>
-
-            <div class="league-picker" id="leaguePicker" aria-label="Choose league"></div>
-
+            <div class="badges" id="badges" aria-label="Leagues"></div>
+            <h2 class="league-title" id="leagueTitle">Bronze League</h2>
+            <p class="league-sub" id="leagueRule"></p>
+            <p class="timer" id="timer"></p>
+            <p class="banner" id="banner" hidden></p>
             <div class="leader-tabs" role="tablist" aria-label="Leaderboard scope">
-                <button type="button" id="onlineTab" class="leader-tab active" role="tab" aria-selected="true">Online</button>
-                <button type="button" id="friendsTab" class="leader-tab" role="tab" aria-selected="false">Friends</button>
+                <button type="button" id="onlineTab" class="leader-tab" role="tab">League</button>
+                <button type="button" id="friendsTab" class="leader-tab" role="tab">Friends</button>
             </div>
-
-            <div class="leader-list" id="leaderList"></div>
-
-            <div class="you-row">
-                <span class="you-label">You</span>
-                <span class="you-stats" id="youStats">—</span>
-            </div>
-
-            <div class="note">
-                💡 Live rankings from Musalingo accounts. Friend rankings include accounts connected to you.
-            </div>
+            <p class="league-sub" id="leagueStatus" aria-live="polite">Loading…</p>
+            <ol class="leader-list" id="leaderList"></ol>
         </div>
     </div>
 
-        <script src="leaderboards.js"></script>
+    <script src="leaderboards.js"></script>
 
     <script src="theme.js"></script>
     <script src="bloat.js"></script>

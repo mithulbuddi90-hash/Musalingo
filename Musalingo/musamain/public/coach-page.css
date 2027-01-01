@@ -1,0 +1,361 @@
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    margin: 0;
+    background:
+        radial-gradient(ellipse at 12% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 34rem),
+        radial-gradient(ellipse at 100% 36%, color-mix(in srgb, var(--blue) 8%, transparent), transparent 32rem),
+        var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+.coach-page-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px max(20px, calc((100vw - 1080px) / 2));
+    border-bottom: 1px solid var(--border);
+    background: color-mix(in srgb, var(--panel) 88%, transparent);
+    backdrop-filter: blur(14px);
+}
+
+.coach-page-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text);
+    font-size: 1.05rem;
+    font-weight: 900;
+    letter-spacing: -.03em;
+    text-decoration: none;
+}
+
+.coach-page-brand img {
+    width: 38px;
+    height: 38px;
+    border: 2px solid color-mix(in srgb, var(--accent) 35%, var(--panel));
+    border-radius: 12px;
+    object-fit: cover;
+}
+
+.coach-page-nav a {
+    display: inline-flex;
+    min-height: 40px;
+    align-items: center;
+    padding: 0 14px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--panel);
+    color: var(--text);
+    font-size: .82rem;
+    font-weight: 800;
+    text-decoration: none;
+    transition: border-color .15s ease, transform .15s ease;
+}
+
+.coach-page-nav a:hover {
+    transform: translateY(-1px);
+    border-color: var(--blue);
+}
+
+.coach-page-main {
+    width: min(1080px, 100%);
+    margin: 0 auto;
+    padding: 38px 24px 48px;
+}
+
+.coach-page-intro {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin: 0 0 24px;
+}
+
+.coach-page-avatar {
+    display: grid;
+    width: 68px;
+    height: 68px;
+    flex: 0 0 auto;
+    place-items: center;
+    border: 1px solid color-mix(in srgb, var(--accent) 36%, var(--border));
+    border-radius: 22px;
+    background: linear-gradient(145deg,
+        color-mix(in srgb, var(--accent) 24%, var(--panel)),
+        color-mix(in srgb, var(--blue) 13%, var(--panel)));
+    box-shadow: 0 8px 22px var(--shadow);
+    font-size: 2rem;
+}
+
+.coach-page-intro .eyebrow {
+    display: inline-block;
+    margin: 0 0 6px;
+    color: var(--blue);
+    font-size: .72rem;
+    font-weight: 900;
+    letter-spacing: .11em;
+    text-transform: uppercase;
+}
+
+.coach-page-intro h1 {
+    margin: 0;
+    color: var(--text);
+    font-size: clamp(1.8rem, 4vw, 2.5rem);
+    font-weight: 900;
+    letter-spacing: -.045em;
+    line-height: 1.05;
+}
+
+.coach-page-intro > div:last-child > p:last-child {
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: .96rem;
+    line-height: 1.5;
+}
+
+.coach-page-panel {
+    display: flex;
+    min-height: clamp(450px, calc(100vh - 270px), 700px);
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--blue) 12%, var(--border));
+    border-radius: 24px;
+    background: var(--panel);
+    box-shadow: 0 18px 48px var(--shadow);
+}
+
+.coach-page-panel .coach-head {
+    min-height: 64px;
+    padding: 12px 20px;
+    background: color-mix(in srgb, var(--panel-2) 66%, var(--panel));
+}
+
+.coach-page-panel .coach-head strong {
+    font-size: .98rem;
+}
+
+.coach-page-panel .voice-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--panel);
+}
+
+.coach-page-panel .voice-status::before {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+    content: "";
+}
+
+.coach-page-panel .coach-head .icon-btn,
+.coach-page-panel .coach-head .wb-chip {
+    width: 38px;
+    height: 38px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--panel);
+}
+
+.coach-page-panel .coach-chat {
+    flex: 1;
+    min-height: 200px;
+    max-height: none;
+    padding: 28px clamp(18px, 4vw, 40px);
+    background: color-mix(in srgb, var(--panel-2) 42%, var(--panel));
+}
+
+.coach-page-panel .coach-chat:has(.msg:only-child) {
+    justify-content: center;
+}
+
+.coach-page-panel .coach-chat:has(.msg:only-child) .msg.ai {
+    align-self: center;
+}
+
+.coach-page-panel .coach-chat .msg.ai {
+    max-width: min(560px, 88%);
+    padding: 17px 20px;
+    border: 1px solid color-mix(in srgb, var(--blue) 13%, var(--border));
+    border-radius: 8px 22px 22px;
+    background: linear-gradient(135deg,
+        color-mix(in srgb, var(--blue) 9%, var(--panel)),
+        color-mix(in srgb, var(--accent) 8%, var(--panel)));
+    box-shadow: 0 5px 16px var(--shadow);
+    color: var(--text);
+    font-size: .98rem;
+    line-height: 1.55;
+}
+
+.coach-page-panel .coach-chat .msg.user {
+    border-radius: 22px 8px 22px 22px;
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--blue) 20%, transparent);
+}
+
+.coach-prompts-label {
+    margin: 0;
+    padding: 16px 24px 0;
+    color: var(--muted);
+    font-size: .74rem;
+    font-weight: 900;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+.coach-page-panel .coach-chips.wb-chips {
+    gap: 9px;
+    padding: 10px 24px 18px;
+}
+
+.coach-page-panel .coach-chips .wb-chip {
+    min-height: 38px;
+    border-color: var(--border);
+    background: var(--panel);
+    transition: border-color .15s ease, transform .15s ease, box-shadow .15s ease;
+}
+
+.coach-page-panel .coach-chips .wb-chip:hover {
+    transform: translateY(-1px);
+    border-color: var(--blue);
+    box-shadow: 0 4px 12px var(--shadow);
+}
+
+.coach-page-panel .coach-input-row {
+    gap: 10px;
+    margin-top: auto;
+    padding: 16px 20px 20px;
+    border-top: 1px solid var(--border);
+    background: var(--panel);
+}
+
+.coach-page-panel .coach-input-row input {
+    min-height: 48px;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    font: inherit;
+}
+
+.coach-page-panel .coach-input-row input:focus {
+    outline: 3px solid color-mix(in srgb, var(--blue) 18%, transparent);
+    border-color: var(--blue);
+}
+
+.coach-page-panel .coach-input-row select {
+    min-height: 42px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font: inherit;
+}
+
+.coach-page-panel .coach-input-row .icon-btn {
+    width: 46px;
+    height: 46px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+}
+
+.coach-page-panel .coach-send {
+    min-height: 46px;
+    padding: 0 20px;
+    border-radius: 14px;
+    font-size: .88rem;
+    letter-spacing: .02em;
+}
+
+@media (max-width: 600px) {
+    .coach-page-header {
+        padding: 10px 14px;
+    }
+
+    .coach-page-brand {
+        font-size: .95rem;
+    }
+
+    .coach-page-nav a {
+        min-height: 36px;
+        padding: 0 11px;
+        font-size: .75rem;
+    }
+
+    .coach-page-main {
+        padding: 26px 14px 28px;
+    }
+
+    .coach-page-intro {
+        gap: 13px;
+        margin-bottom: 18px;
+    }
+
+    .coach-page-avatar {
+        width: 54px;
+        height: 54px;
+        border-radius: 17px;
+        font-size: 1.65rem;
+    }
+
+    .coach-page-intro > div:last-child > p:last-child {
+        font-size: .86rem;
+    }
+
+    .coach-page-panel {
+        min-height: clamp(390px, calc(100vh - 200px), 700px);
+        border-radius: 19px;
+    }
+
+    .coach-page-panel .coach-head {
+        gap: 7px;
+        padding: 10px 12px;
+    }
+
+    .coach-page-panel .voice-status {
+        padding: 5px 8px;
+        font-size: .68rem;
+    }
+
+    .coach-page-panel .coach-chat {
+        min-height: 160px;
+        padding: 20px 14px;
+    }
+
+    .coach-page-panel .coach-chat .msg.ai {
+        max-width: 96%;
+        padding: 14px 16px;
+    }
+
+    .coach-prompts-label {
+        padding: 13px 16px 0;
+    }
+
+    .coach-page-panel .coach-chips.wb-chips {
+        padding: 9px 16px 13px;
+    }
+
+    .coach-page-panel .coach-input-row {
+        gap: 7px;
+        padding: 12px 12px 14px;
+    }
+
+    .coach-page-panel .coach-input-row .icon-btn {
+        width: 40px;
+        height: 40px;
+    }
+
+    .coach-page-panel .coach-send {
+        min-height: 40px;
+        padding: 0 13px;
+    }
+}

@@ -138,6 +138,31 @@ const p = loadLocalProfile();
 window.__musalingoUid = p.uid || '';
 window.__musalingoEmail = p.email || '';
 window.__musalingoPlayerName = p.name || 'Player';
+let chessRatingHelpers = null;
+
+function renderChessRatingSummary() {
+    if (!chessRatingHelpers) return;
+    const puzzleRating = document.getElementById('chessPuzzleRating');
+    const matchRating = document.getElementById('chessMatchRating');
+    if (!puzzleRating || !matchRating) return;
+    try {
+        const profile = JSON.parse(localStorage.getItem('MusalingoProfile') || '{}');
+        const ratings = chessRatingHelpers.ensureChessRatings(profile);
+        puzzleRating.textContent = String(ratings.puzzle);
+        matchRating.textContent = String(ratings.match);
+    } catch (error) {
+        console.error('[matches] Could not load chess ratings.', error);
+        puzzleRating.textContent = 'Unavailable';
+        matchRating.textContent = 'Unavailable';
+    }
+}
+
+import('./chess-rating.js').then((module) => {
+    chessRatingHelpers = module;
+    renderChessRatingSummary();
+}).catch((error) => {
+    console.error('[matches] Chess ratings could not be loaded.', error);
+});
 
 window.MF = {
     createFriendChessGame: (...args) => createFriendChessGame(...args),
@@ -205,46 +230,75 @@ function recordChessQuestProgress(humanWon = false) {
     if (humanWon) quests.bumpDailyProgress('chessWins');
 }
 
-async function showMatchReward(outcome) {
+async function showMatchReward(outcome, remote = null) {
     const rewardMessage = document.getElementById('resultReward');
     if (!rewardMessage) return;
     rewardMessage.textContent = '';
     rewardMessage.hidden = false;
 
     if (gameMode === '1v1') {
-        rewardMessage.textContent = 'Same-device 1 vs 1 games do not award XP or streaks.';
+        rewardMessage.textContent = 'Same-device 1 vs 1 games are unrated and do not award XP or streaks.';
         return;
     }
 
-    if (!FIREBASE_READY && gameMode === 'friend') {
-        rewardMessage.textContent = 'Rewards unavailable (Firebase offline).';
+    if (gameMode === 'online' && remote?.status !== 'finished') {
+        rewardMessage.textContent = 'Online Match Elo updates after the server confirms a result.';
         return;
     }
 
-    const gameId = gameMode === 'friend' ? liveGameId : currentGameRewardId;
+    if (!FIREBASE_READY && ['friend', 'online'].includes(gameMode)) {
+        rewardMessage.textContent = 'Match rating unavailable (Firebase offline).';
+        return;
+    }
+
+    const gameId = ['friend', 'online'].includes(gameMode) ? liveGameId : currentGameRewardId;
     if (!gameId) {
-        rewardMessage.textContent = 'Match rewards could not be saved because this game has no ID.';
-        console.error('[matches] Missing game ID; cannot award chess match rewards.');
+        rewardMessage.textContent = 'Match rating could not be saved because this game has no ID.';
+        console.error('[matches] Missing game ID; cannot update the chess Match rating.');
         return;
     }
 
     const settings = getGamificationSettings();
     rewardMessage.textContent = 'Saving match rewards…';
     try {
-        const result = await awardChessMatchReward({
-            gameId,
-            outcome,
-            awardXp: settings.noGamification !== true,
-            updateStreak: settings.noStreaks !== true
-        });
-        if (result.alreadyRewarded) {
-            rewardMessage.textContent = 'Rewards for this match were already recorded.';
+        const opponentRating = await getMatchOpponentRating(remote);
+        let result;
+        if (FIREBASE_READY) {
+            result = await awardChessMatchReward({
+                gameId,
+                outcome,
+                opponentRating,
+                awardXp: settings.noGamification !== true,
+                updateStreak: settings.noStreaks !== true
+            });
+        } else {
+            const { applyChessMatchResult } = await import('./chess-rating.js');
+            const localProfile = JSON.parse(localStorage.getItem('MusalingoProfile') || '{}');
+            const ratingResult = applyChessMatchResult(localProfile, { gameId, outcome, opponentRating });
+            if (!ratingResult.alreadyRated) {
+                localStorage.setItem('MusalingoProfile', JSON.stringify(localProfile));
+            }
+            result = {
+                ...ratingResult,
+                profile: localProfile,
+                matchRating: ratingResult.rating,
+                matchRatingDelta: ratingResult.delta,
+                xpEarned: 0,
+                streakEnabled: false
+            };
+        }
+        if (result.alreadyRewarded || result.alreadyRated) {
+            rewardMessage.textContent = 'Rating for this match was already recorded.';
             return;
         }
 
         const xpBeforeMatch = Number(p.xp) || 0;
         Object.assign(p, result.profile || {});
-        const earned = result.xpEarned > 0 ? `+${result.xpEarned} XP` : 'XP disabled';
+        renderChessRatingSummary();
+        const earned = result.xpEarned > 0 ? `+${result.xpEarned} XP` : 'XP unavailable or disabled';
+        const ratingChange = Number.isFinite(result.matchRatingDelta)
+            ? ` · ${result.matchRatingDelta > 0 ? '+' : ''}${result.matchRatingDelta} Match Elo (${result.matchRating})`
+            : '';
         const streak = !result.streakEnabled
             ? 'streaks disabled'
             : result.streakPaused
@@ -252,7 +306,7 @@ async function showMatchReward(outcome) {
                 : result.streakAdvanced
                     ? `${result.streak}-day streak`
                     : `${result.streak}-day streak maintained`;
-        rewardMessage.textContent = `${earned} · ${streak}`;
+        rewardMessage.textContent = `${earned} · ${streak}${ratingChange}`;
         if (result.xpEarned > 0 && window.SFX?.xpEarned) SFX.xpEarned();
         if (result.streakAdvanced && window.SFX?.streak) SFX.streak();
         if (Math.floor((Number(p.xp) || 0) / 100) > Math.floor(xpBeforeMatch / 100)) {
@@ -260,8 +314,31 @@ async function showMatchReward(outcome) {
         }
     } catch (error) {
         console.error('[matches] Could not save chess match rewards.', error);
-        rewardMessage.textContent = 'Could not save match rewards. Check your connection and try again later.';
+        rewardMessage.textContent = 'Could not save the Match rating. Check your connection and try again later.';
     }
+}
+
+async function getMatchOpponentRating(remote = null) {
+    if (gameMode === 'bot') {
+        if (currentBot === 'aiCoach') return 2600;
+        const elo = Number.parseInt(String(BOT_CONFIGS[currentBot]?.elo || '').replace(/[^\d]/g, ''), 10);
+        return Number.isFinite(elo) ? elo : 1200;
+    }
+
+    const ownUid = window.__musalingoUid || p.uid || '';
+    const whiteUid = remote?.white?.uid || remote?.whiteUid || '';
+    const blackUid = remote?.black?.uid || remote?.blackUid || '';
+    const opponentUid = (whiteUid === ownUid ? blackUid : whiteUid) || liveOpponentUid;
+    if (opponentUid) {
+        try {
+            const opponent = await loadFriendProfile(opponentUid);
+            const rating = Number(opponent?.chessRatings?.match);
+            if (Number.isFinite(rating) && rating >= 100) return rating;
+        } catch (error) {
+            console.warn('[matches] Could not load opponent rating; using 1000 provisionally.', error);
+        }
+    }
+    return 1000;
 }
 
 /* ============ STOCKFISH ENGINE (guarded) ============ */
@@ -357,6 +434,7 @@ let currentGameRewardId = '';
 // Friend/live state
 let liveGameId = null;
 let myLiveColor = null;
+let liveOpponentUid = null;
 let liveUnsub = null;
 let invitesUnsub = null;
 let drawOfferPending = false;
@@ -969,6 +1047,7 @@ function backToPlayMenu() {
     if (invitesUnsub) { try { invitesUnsub(); } catch (e) { } invitesUnsub = null; }
     liveGameId = null;
     myLiveColor = null;
+    liveOpponentUid = null;
     gameMode = "bot";
     aiCoachMode = false;
     aiCoachLastMove = null;
@@ -1050,6 +1129,7 @@ function startBotGame(botKey) {
     flipped = false;
     liveGameId = null;
     myLiveColor = null;
+    liveOpponentUid = null;
     document.getElementById("gameView").style.display = "flex";
     document.getElementById("gameModeBadge").style.display = "inline-block";
     document.getElementById("gameModeBadge").textContent = cfg.name;
@@ -1075,6 +1155,7 @@ function start1v1() {
     flipped = false;
     liveGameId = null;
     myLiveColor = null;
+    liveOpponentUid = null;
     document.getElementById("gameView").style.display = "flex";
     document.getElementById("opponentControl").style.display = "none";
     document.getElementById("gameModeBadge").style.display = "inline-block";
@@ -2031,6 +2112,7 @@ async function inviteFriendToChess(friendUid) {
         });
         liveGameId = gameId;
         myLiveColor = 'w';
+        liveOpponentUid = friend.uid;
         lastSeenRemoteMoveCount = 0;
         startLiveGameView();
         subscribeToLiveGame();
@@ -2079,6 +2161,10 @@ function subscribeToLiveGame() {
     if (liveUnsub) liveUnsub();
     liveUnsub = window.MF.listenToChessGame(liveGameId, (remote) => {
         if (!remote) return;
+        const ownUid = window.__musalingoUid || p.uid || '';
+        const whiteUid = remote.white?.uid || '';
+        const blackUid = remote.black?.uid || '';
+        liveOpponentUid = whiteUid === ownUid ? blackUid : blackUid === ownUid ? whiteUid : null;
         if (Number(remote.timeMinutes)) {
             pendingFriendTime = { minutes: Number(remote.timeMinutes), increment: Number(remote.timeIncrement) || 0 };
             setupMatchClock(pendingFriendTime.minutes, pendingFriendTime.increment);
@@ -2129,6 +2215,7 @@ async function startOnlineMatch(minutes = 10, increment = 0) {
             if (!remote) return;
             if (remote.whiteUid === uid) myLiveColor = 'w';
             else if (remote.blackUid === uid) myLiveColor = 'b';
+            liveOpponentUid = remote.whiteUid === uid ? remote.blackUid : remote.whiteUid || null;
             if (remote.status === 'waiting') {
                 showOnlineStatus('Waiting for an opponent…');
                 return;
@@ -2310,7 +2397,7 @@ function showLiveResult(remote) {
     document.getElementById("resultModal").classList.add("active");
     logMatchFinished(isDraw ? 'drawn' : iWon ? 'won' : 'lost');
     recordChessQuestProgress(iWon);
-    showMatchReward(isDraw ? 'drawn' : iWon ? 'won' : 'lost');
+    showMatchReward(isDraw ? 'drawn' : iWon ? 'won' : 'lost', remote);
 
     if (window.SFX) {
         if (isDraw) { /* no sound */ }

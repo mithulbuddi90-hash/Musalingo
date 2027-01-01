@@ -30,6 +30,15 @@
     const DAILY_GOAL = 20;
     const HEART_CAP = 5;
     const PRACTICE_KEY = 'MusalingoPracticeData';
+    const CEFR_STORAGE_KEY = 'MusalingoCEFRLevel';
+    const CEFR_LEVELS = {
+        A1: 'Beginner',
+        A2: 'Elementary',
+        B1: 'Intermediate',
+        B2: 'Upper Intermediate',
+        C1: 'Advanced',
+        C2: 'Mastery'
+    };
     const $ = id => document.getElementById(id);
 
     let profile = readProfile();
@@ -55,6 +64,43 @@
     function finiteInt(value, fallback) {
         const number = Number(value);
         return Number.isFinite(number) ? Math.max(0, Math.floor(number)) : fallback;
+    }
+
+    function readCefrLevel() {
+        try {
+            const saved = localStorage.getItem(CEFR_STORAGE_KEY);
+            return Object.prototype.hasOwnProperty.call(CEFR_LEVELS, saved) ? saved : 'A1';
+        } catch (error) {
+            console.warn('[practice] Could not read saved CEFR level; using A1.', error);
+            return 'A1';
+        }
+    }
+
+    function initCefrSelector() {
+        const control = $('cefrLevelControl');
+        const select = $('cefrLevelSelect');
+        const badge = $('cefrLevelBadge');
+        if (!control || !select || !badge) return;
+        control.hidden = courseType !== 'language';
+
+        const updateLevel = (level) => {
+            select.value = level;
+            badge.textContent = `${level} · ${CEFR_LEVELS[level]}`;
+        };
+        updateLevel(readCefrLevel());
+        select.addEventListener('change', () => {
+            if (!Object.prototype.hasOwnProperty.call(CEFR_LEVELS, select.value)) {
+                updateLevel(readCefrLevel());
+                return;
+            }
+            updateLevel(select.value);
+            try {
+                localStorage.setItem(CEFR_STORAGE_KEY, select.value);
+            } catch (error) {
+                console.error('[practice] Could not save selected CEFR level.', error);
+                updateLevel(readCefrLevel());
+            }
+        });
     }
 
     function todayKey() {
@@ -1003,6 +1049,7 @@
 
     initWordBank();
     initCoach();
+    initCefrSelector();
     renderCourseChip();
     renderDynamicCourseNav();
     renderHero();

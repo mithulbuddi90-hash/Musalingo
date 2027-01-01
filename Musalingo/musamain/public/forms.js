@@ -12,6 +12,14 @@
 
     if (!form || !messageEl || !submitBtn) return;
 
+    const requestedCourse = new URLSearchParams(window.location.search).get('course')?.trim().slice(0, 120);
+    if (requestedCourse) {
+        document.getElementById('formTitle').value = `Course request: ${requestedCourse}`.slice(0, 200);
+        document.getElementById('formType').value = 'feature';
+        document.getElementById('formContent').value =
+            `Please consider adding a course for "${requestedCourse}".`;
+    }
+
     function showMessage(text, type) {
         messageEl.textContent = text;
         messageEl.className = 'message' + (type ? ' ' + type : '');

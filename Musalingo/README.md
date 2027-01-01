@@ -42,3 +42,49 @@ dashboard itself uses a Firebase user with the `admin: true` custom claim.
 
 The root `render.yaml` configures the Render web service. Add its environment
 variables in the Render dashboard before deploying.
+
+### Weekly leagues
+
+Weekly leagues use Firebase Cloud Functions, in addition to the existing Render
+server. Enable billing for the Firebase project, install the Firebase CLI, and
+log in before deploying from the repository root:
+
+```bash
+firebase login
+firebase use --add
+firebase deploy --only firestore:rules,firestore:indexes,functions
+```
+
+The functions run in `us-central1` on Node.js 22. New user profiles are assigned
+to bronze and placed into a cohort automatically; the first leaderboard visit
+also ensures membership for existing profiles. The scheduled league reset runs
+at Monday 00:00 UTC, ranks each cohort, resets weekly XP, and creates the next
+set of cohorts. The Firestore composite index may take several minutes to build
+after deployment.
+
+Deploy the updated Express server through the configured Render service as
+well; it supplies the authenticated XP-award endpoint.
+
+Signed-in lesson XP is awarded by `/api/award-lesson-xp` on the Render server.
+Firestore rules block direct client changes to total XP, weekly XP, league tier,
+and cohort ID. The award endpoint verifies Firebase ID tokens, de-duplicates
+event IDs, limits individual awards to 100 XP, and caps awards at 500 XP per UTC
+day. This prevents direct Firestore tampering; lesson completion itself is still
+reported by the browser, not independently re-graded by the server.
+
+Run the focused league ranking tests from the functions directory:
+
+```bash
+cd functions
+npm test
+```
+
+For an end-to-end check, deploy to a Firebase staging project, sign in with a
+test account, verify its `duolingo.leagueTier` and `duolingo.cohortId`, and
+confirm its live board contains only that cohort. Verify a direct client write
+to `leagueTier`, `cohortId`, or `weeklyXp` is rejected, while a lesson award
+changes weekly XP through the server endpoint. Exercise the weekly reset in
+staging by temporarily changing its schedule to a near-future UTC time and
+deploying functions; verify tier changes, weekly XP reset, and new cohorts,
+then restore the Monday schedule and redeploy. Do not run that test against
+production user data.
